@@ -872,7 +872,18 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 
   <div style="position:relative">
  <div id="needscroll-${isArchive?'archive-':'upcoming-'}${esc(c.key)}-${index}" style="display:flex;gap:8px;overflow-x:auto;padding:2px 38px 7px 0;-webkit-overflow-scrolling:touch">
-   ${[...c.needs].sort((a,b)=>{
+   ${c.key==='accommodation'&&!isArchive?c.needs.map(n=>`
+    <div style="min-width:240px;max-width:300px;display:grid;gap:8px;border:1px solid #dce3ea;border-radius:12px;padding:12px">
+     <b>🏠 Accommodation offer</b>
+     <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
+     <input id="accCapacity_${esc(n.need_id)}" type="number" min="1" max="20" step="1" class="field" placeholder="1–20">
+     <label for="accType_${esc(n.need_id)}">Type of guests</label>
+     <select id="accType_${esc(n.need_id)}" class="field">
+      <option value="">Choose one</option><option value="only_brother">Only brother</option><option value="only_sister">Only sister</option><option value="couple">Couple</option><option value="family">Family</option>
+     </select>
+     <button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>
+     ${n.my_offer?`<button type="button" class="mini" onclick="event.stopPropagation();guestWithdraw('${esc(n.need_id)}')">Withdraw offer</button>`:''}
+    </div>`).join(''):[...c.needs].sort((a,b)=>{
   const getDate=n=>{
     const m=String(n.need_type||'').match(/(\d{4}-\d{2}-\d{2})$/);
     return m?m[1]:'9999-12-31';
@@ -972,6 +983,14 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   ${cards||'<div class="card muted">No upcoming hospitality needs at the moment.</div>'}
   ${past.length?'<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:800">📁 Past hospitality ('+past.length+')</summary><div style="margin-top:12px">'+archiveCards+'</div></details>':''}
  `;
+}
+async function guestAccommodationOffer(needId){
+ const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}
+ const cap=Number($('accCapacity_'+needId)?.value||0),type=$('accType_'+needId)?.value||'';
+ if(!Number.isInteger(cap)||cap<1||cap>20||!['only_brother','only_sister','couple','family'].includes(type)){$('guestMsg').textContent='Select 1–20 guests and a guest type.';return}
+ const {error}=await sb.rpc('volunteer_portal_accommodation_offer',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey,p_capacity:cap,p_guest_type:type});
+ $('guestMsg').textContent=error?'Could not save accommodation: '+error.message:'Your accommodation offer has been sent to the Hospitality Coordinator.';
+ if(!error)await loadGuestNeeds();
 }
 async function guestOffer(needId){const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}const {error}=await sb.rpc('volunteer_portal_offer',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey});$('guestMsg').textContent=error?('Could not save your offer: '+error.message):'Thank you. Your offer has been sent to the Hospitality Coordinator.';if(!error)await loadGuestNeeds()}
 async function guestWithdraw(needId){const {error}=await sb.rpc('volunteer_portal_withdraw',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey});$('guestMsg').textContent=error?('Could not withdraw your offer: '+error.message):'Your offer has been withdrawn.';if(!error)await loadGuestNeeds()}
