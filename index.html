@@ -877,10 +877,11 @@ const guests=Number(first.total_visitors||first.total_persons||0);
      <b>🏠 Accommodation offer</b>
      <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
      <input id="accCapacity_${esc(n.need_id)}" type="number" min="1" max="20" step="1" class="field" placeholder="1–20">
-     <label for="accType_${esc(n.need_id)}">Type of guests</label>
-     <select id="accType_${esc(n.need_id)}" class="field">
-      <option value="">Choose one</option><option value="only_brother">Only brother</option><option value="only_sister">Only sister</option><option value="couple">Couple</option><option value="family">Family</option>
-     </select>
+     <label>Types of guests you can accommodate (select all that apply)</label>
+     <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="only_brother"> Only brother</label>
+     <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="only_sister"> Only sister</label>
+     <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="couple"> Couple</label>
+     <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="family"> Family</label>
      <button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>
      ${n.my_offer?`<button type="button" class="mini" onclick="event.stopPropagation();guestWithdraw('${esc(n.need_id)}')">Withdraw offer</button>`:''}
     </div>`).join(''):[...c.needs].sort((a,b)=>{
@@ -986,9 +987,9 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 }
 async function guestAccommodationOffer(needId){
  const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}
- const cap=Number($('accCapacity_'+needId)?.value||0),type=$('accType_'+needId)?.value||'';
- if(!Number.isInteger(cap)||cap<1||cap>20||!['only_brother','only_sister','couple','family'].includes(type)){$('guestMsg').textContent='Select 1–20 guests and a guest type.';return}
- const {error}=await sb.rpc('volunteer_portal_accommodation_offer',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey,p_capacity:cap,p_guest_type:type});
+ const cap=Number($('accCapacity_'+needId)?.value||0),types=[...document.querySelectorAll('[data-acc-type="'+needId+'"]:checked')].map(x=>x.value);
+ if(!Number.isInteger(cap)||cap<1||cap>20||!types.length){$('guestMsg').textContent='Select 1–20 guests and a guest type.';return}
+ const {error}=await sb.rpc('volunteer_portal_accommodation_offer_multi',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey,p_capacity:cap,p_guest_types:types});
  $('guestMsg').textContent=error?'Could not save accommodation: '+error.message:'Your accommodation offer has been sent to the Hospitality Coordinator.';
  if(!error)await loadGuestNeeds();
 }
@@ -1853,7 +1854,7 @@ function missingHospitality(v){const a=[];if(!v.total_visitors)a.push('number of
 async function loadHospitality(){renderModuleTasksV3251('hospitality');
  if(!canHosp())return;                           
  $('hospitalityList').innerHTML='<div class="card muted">Loading Hospitality from Supabase…</div>';
- const [vr,mt,cm,nr,or,ar,pr,gr,ac]=await Promise.all([
+ const [vr,mt,cm,nr,or,ar,pr,gr,ac,alloc]=await Promise.all([
   sb.from('hospitality_visit_details').select('*,public_talks(id,talk_date,total_persons,speaker_id,admin_status,event_title,special_event_contact_name,special_event_contact_phone,special_event_start_date,special_event_end_date,speakers(full_name,congregation,city,state_region,country,phone,email))').order('created_at'),
   sb.from('hospitality_message_templates').select('*').eq('active',true).order('sort_order'),
   sb.from('hospitality_communications').select('*').order('created_at',{ascending:false}),
@@ -1862,7 +1863,8 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
   sb.from('hospitality_volunteer_assignments').select('*'),
   sb.from('profiles').select('id,full_name,email,role,active').eq('active',true),
   sb.rpc('volunteer_manager_guest_offers'),
-  sb.rpc('volunteer_manager_accommodation_offers')
+  sb.rpc('volunteer_manager_accommodation_offers_v2'),
+  sb.rpc('volunteer_manager_accommodation_allocations')
  ]);                       
  if(vr.error){
   $('hospitalitySummary').innerHTML='';
@@ -1884,6 +1886,7 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
 hospitalityNeeds=nr.data||[];volunteerOffers=or.error?[]:(or.data||[]);
 volunteerAssignments=ar.error?[]:(ar.data||[]);publisherProfiles=pr.error?[]:(pr.data||[]);
  guestVolunteerOffers=gr.error?[]:(gr.data||[]);
+ accommodationAllocations=alloc.error?[]:(alloc.data||[]);
  if(!ac.error){const details=new Map((ac.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(details.get(x.id)||{})}));}
  renderHospitality();
  if(canVolunteer()) await loadVolunteerBoard();
@@ -2250,7 +2253,7 @@ function assignmentManager(needId,type){
   }).join('');
 
   const guestOpts=guests.map(o=>
-    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[o.accommodation_guest_type]||''):'guest volunteer'}</option>`
+    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+(o.accommodation_guest_types||[]).map(t=>({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[t]||t)).join(', '):'guest volunteer'}</option>`
   ).join('');
 
   const count=offers.length+guests.length;
