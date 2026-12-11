@@ -1853,7 +1853,7 @@ function missingHospitality(v){const a=[];if(!v.total_visitors)a.push('number of
 async function loadHospitality(){renderModuleTasksV3251('hospitality');
  if(!canHosp())return;                           
  $('hospitalityList').innerHTML='<div class="card muted">Loading Hospitality from Supabase…</div>';
- const [vr,mt,cm,nr,or,ar,pr,gr]=await Promise.all([
+ const [vr,mt,cm,nr,or,ar,pr,gr,ac]=await Promise.all([
   sb.from('hospitality_visit_details').select('*,public_talks(id,talk_date,total_persons,speaker_id,admin_status,event_title,special_event_contact_name,special_event_contact_phone,special_event_start_date,special_event_end_date,speakers(full_name,congregation,city,state_region,country,phone,email))').order('created_at'),
   sb.from('hospitality_message_templates').select('*').eq('active',true).order('sort_order'),
   sb.from('hospitality_communications').select('*').order('created_at',{ascending:false}),
@@ -1861,7 +1861,8 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
   sb.from('hospitality_volunteer_offers').select('*'),
   sb.from('hospitality_volunteer_assignments').select('*'),
   sb.from('profiles').select('id,full_name,email,role,active').eq('active',true),
-  sb.rpc('volunteer_manager_guest_offers')
+  sb.rpc('volunteer_manager_guest_offers'),
+  sb.rpc('volunteer_manager_accommodation_offers')
  ]);                       
  if(vr.error){
   $('hospitalitySummary').innerHTML='';
@@ -1883,6 +1884,7 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
 hospitalityNeeds=nr.data||[];volunteerOffers=or.error?[]:(or.data||[]);
 volunteerAssignments=ar.error?[]:(ar.data||[]);publisherProfiles=pr.error?[]:(pr.data||[]);
  guestVolunteerOffers=gr.error?[]:(gr.data||[]);
+ if(!ac.error){const details=new Map((ac.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(details.get(x.id)||{})}));}
  renderHospitality();
  if(canVolunteer()) await loadVolunteerBoard();
  if(hiddenJoins>0){
@@ -2248,7 +2250,7 @@ function assignmentManager(needId,type){
   }).join('');
 
   const guestOpts=guests.map(o=>
-    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — guest volunteer</option>`
+    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[o.accommodation_guest_type]||''):'guest volunteer'}</option>`
   ).join('');
 
   const count=offers.length+guests.length;
