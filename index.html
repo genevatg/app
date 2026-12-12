@@ -771,7 +771,10 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
 const publicTripSurveyToken=new URLSearchParams(location.search).get('tripSurvey')||'';
 const guestToken=new URLSearchParams(location.search).get('volunteer')||'';
 const speakerInviteTokenV326=new URLSearchParams(location.search).get('speakerInvite')||'';
-const guestOfferKey=localStorage.getItem('genevaTGGuestOfferKey')||crypto.randomUUID();
+const guestDeepLink=new URLSearchParams(location.hash.slice(1));
+const guestDeepOffer=guestDeepLink.get('offer')||'';
+const guestDeepNeed=guestDeepLink.get('need')||'';
+const guestOfferKey=/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(guestDeepOffer)?guestDeepOffer:(localStorage.getItem('genevaTGGuestOfferKey')||crypto.randomUUID());
 localStorage.setItem('genevaTGGuestOfferKey',guestOfferKey);
 function guestMode(){return !!guestToken}
 function guestName(){return {first_name:($('gFirst')?.value||'').trim(),last_name:($('gLast')?.value||'').trim()}}
@@ -781,7 +784,7 @@ async function saveGuestContact(needId){const c=validateGuestContact();const {er
 function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuestName',JSON.stringify(n));return n}
 function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||''}catch(e){}}
 function guestNeedLabel(n){return String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
-async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();await loadGuestNeeds()}
+async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}history.replaceState(null,'',location.pathname+location.search)}}
 async function loadGuestNeeds(){
  const box=$('guestNeeds');
  box.innerHTML='<div class="card muted">Loading opportunities…</div>';
