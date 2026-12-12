@@ -885,13 +885,14 @@ const guests=Number(first.total_visitors||first.total_persons||0);
      <b>🏠 Accommodation</b>
      ${(()=>{const p=accommodationProgress.get(n.need_id);return p?`<div style="background:#edf5fc;padding:9px;border-radius:10px;font-size:12px"><b>${p.remaining_places===null?'Capacity pending':p.remaining_places+' places still needed'}</b><div class="fieldhint">${p.confirmed_places} confirmed · ${p.offered_places} offered capacity</div></div>`:'';})()}
      ${n.my_offer?'<div style="color:#278047;font-size:12px;font-weight:700">✓ Your offer is recorded</div>':''}
-     <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
+     ${n.my_offer?'':`     <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
      <input id="accCapacity_${esc(n.need_id)}" type="number" min="1" max="20" step="1" class="field" placeholder="1–20">
      <label>Types of guests you can accommodate (select all that apply)</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="only_brother"> Only brother</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="only_sister"> Only sister</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="couple"> Couple</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="family"> Family</label>
+`}
      ${n.my_offer?'':`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>`}
      ${n.my_offer?`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationWithdraw('${esc(n.need_id)}')">Withdraw offer</button>`:''}
     </div>`).join(''):[...c.needs].sort((a,b)=>{
@@ -984,7 +985,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   ${myOffers.length?`
    <div class="card" style="margin-bottom:14px;background:#f2fbf5;border-color:#b7dfc5">
     <b>✓ My offers</b>
-    <div class="fieldhint" style="margin-top:4px">You have offered to help with ${myOffers.length} opportunit${myOffers.length===1?'y':'ies'}.</div>
+    <div class="fieldhint" style="margin-top:4px">Your ${myOffers.length} offer${myOffers.length===1?' is':'s are'} recorded. A coordinator will confirm assignments separately.</div>
    </div>
   `:''}
 
