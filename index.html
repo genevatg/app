@@ -776,7 +776,8 @@ localStorage.setItem('genevaTGGuestOfferKey',guestOfferKey);
 function guestMode(){return !!guestToken}
 function guestName(){return {first_name:($('gFirst')?.value||'').trim(),last_name:($('gLast')?.value||'').trim()}}
 function guestContact(){return {email:($('gEmail')?.value||'').trim(),phone:($('gPhone')?.value||'').trim()}}
-async function saveGuestContact(needId){const c=guestContact();if(!c.email&&!c.phone)throw Error('Enter an email or phone number first.');if(c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email))throw Error('Enter a valid email address.');const {error}=await sb.rpc('volunteer_portal_save_contact',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey,p_email:c.email,p_phone:c.phone});if(error)throw Error(error.message);localStorage.setItem('genevaTGGuestContact',JSON.stringify(c));}
+function validateGuestContact(){const c=guestContact();if(!c.email&&!c.phone)throw Error('Enter an email or phone number first.');if(c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email))throw Error('Enter a valid email address.');return c}
+async function saveGuestContact(needId){const c=validateGuestContact();const {error}=await sb.rpc('volunteer_portal_save_contact',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey,p_email:c.email,p_phone:c.phone});if(error)throw Error(error.message);localStorage.setItem('genevaTGGuestContact',JSON.stringify(c));}
 function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuestName',JSON.stringify(n));return n}
 function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||'';$('gPhone').value=c.phone||''}catch(e){}}
 function guestNeedLabel(n){return String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
@@ -997,13 +998,14 @@ async function guestCancelAssignment(needId){
 }
 async function guestAccommodationOffer(needId){
  const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}
+ try{validateGuestContact()}catch(e){$('guestMsg').textContent=e.message;return}
  const cap=Number($('accCapacity_'+needId)?.value||0),types=[...document.querySelectorAll('[data-acc-type="'+needId+'"]:checked')].map(x=>x.value);
  if(!Number.isInteger(cap)||cap<1||cap>20||!types.length){$('guestMsg').textContent='Select 1–20 guests and a guest type.';return}
  const {error}=await sb.rpc('volunteer_portal_accommodation_offer_multi',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey,p_capacity:cap,p_guest_types:types});
  $('guestMsg').textContent=error?'Could not save accommodation: '+error.message:'Your accommodation offer has been sent to the Hospitality Coordinator.';
  if(!error){try{await saveGuestContact(needId)}catch(e){$('guestMsg').textContent='Offer saved, but contact not saved: '+e.message}await loadGuestNeeds();}
 }
-async function guestOffer(needId){const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}const {error}=await sb.rpc('volunteer_portal_offer',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey});$('guestMsg').textContent=error?('Could not save your offer: '+error.message):'Thank you. Your offer has been sent to the Hospitality Coordinator.';if(!error)await loadGuestNeeds()}
+async function guestOffer(needId){const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}try{validateGuestContact()}catch(e){$('guestMsg').textContent=e.message;return}const {error}=await sb.rpc('volunteer_portal_offer',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey});$('guestMsg').textContent=error?('Could not save your offer: '+error.message):'Thank you. Your offer has been sent to the Hospitality Coordinator.';if(!error){try{await saveGuestContact(needId)}catch(e){$('guestMsg').textContent='Offer saved, but contact not saved: '+e.message}await loadGuestNeeds()}}
 async function guestAccommodationWithdraw(needId){
  const {error}=await sb.rpc('volunteer_portal_accommodation_withdraw',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey});
  $('guestMsg').textContent=error?error.message:'Your accommodation offer has been withdrawn.';
@@ -1869,7 +1871,7 @@ function missingHospitality(v){const a=[];if(!v.total_visitors)a.push('number of
 async function loadHospitality(){renderModuleTasksV3251('hospitality');
  if(!canHosp())return;                           
  $('hospitalityList').innerHTML='<div class="card muted">Loading Hospitality from Supabase…</div>';
- const [vr,mt,cm,nr,or,ar,pr,gr,ac,alloc]=await Promise.all([
+ const [vr,mt,cm,nr,or,ar,pr,gr,ac,alloc,contacts]=await Promise.all([
   sb.from('hospitality_visit_details').select('*,public_talks(id,talk_date,total_persons,speaker_id,admin_status,event_title,special_event_contact_name,special_event_contact_phone,special_event_start_date,special_event_end_date,speakers(full_name,congregation,city,state_region,country,phone,email))').order('created_at'),
   sb.from('hospitality_message_templates').select('*').eq('active',true).order('sort_order'),
   sb.from('hospitality_communications').select('*').order('created_at',{ascending:false}),
@@ -1879,7 +1881,8 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
   sb.from('profiles').select('id,full_name,email,role,active').eq('active',true),
   sb.rpc('volunteer_manager_guest_offers'),
   sb.rpc('volunteer_manager_accommodation_offers_v2'),
-  sb.rpc('volunteer_manager_accommodation_allocations')
+  sb.rpc('volunteer_manager_accommodation_allocations'),
+  sb.rpc('volunteer_manager_guest_contacts')
  ]);                       
  if(vr.error){
   $('hospitalitySummary').innerHTML='';
@@ -1901,6 +1904,7 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
 hospitalityNeeds=nr.data||[];volunteerOffers=or.error?[]:(or.data||[]);
 volunteerAssignments=ar.error?[]:(ar.data||[]);publisherProfiles=pr.error?[]:(pr.data||[]);
  guestVolunteerOffers=gr.error?[]:(gr.data||[]);
+ if(!contacts.error){const contactMap=new Map((contacts.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(contactMap.get(x.id)||{})}));}
  accommodationAllocations=alloc.error?[]:(alloc.data||[]);
  if(!ac.error){const details=new Map((ac.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(details.get(x.id)||{})}));}
  renderHospitality();
@@ -2301,7 +2305,7 @@ function assignmentManager(needId,type){
   }).join('');
 
   const guestOpts=guests.map(o=>
-    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+(o.accommodation_guest_types||[]).map(t=>({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[t]||t)).join(', '):'guest volunteer'}</option>`
+    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+(o.accommodation_guest_types||[]).map(t=>({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[t]||t)).join(', ') :'guest volunteer'}${o.contact_email?' · '+esc(o.contact_email):''}${o.contact_phone?' · '+esc(o.contact_phone):''}</option>`
   ).join('');
 
   const count=offers.length+guests.length;
