@@ -598,7 +598,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <header><div class="headrow"><div class="brand"><b>Geneva TG Volunteer</b><span>Hospitality volunteer portal</span></div><div class="userchip">Guest access</div></div></header>
 <div class="guestwrap"><div class="guestintro"><h1 style="margin-bottom:5px">Volunteer</h1><p class="muted">See current hospitality needs and offer your help. No account is required.</p></div>
 <div class="privacybox"><b>Privacy</b><br>We collect your name and the email address or telephone number you choose to provide for hospitality coordination and confirmations. These details are available only to authorized coordinators and administrators and are used only for this coordination purpose. You may ask a coordinator to correct or delete your information.</div>
-<div class="card"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Automatic emails are not active yet.</div></div>
+<div class="card"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Email confirmations are not active yet; no email is sent at present.</div></div>
 <h2>Current needs</h2><div id="guestNeeds"></div><div id="guestMsg" class="guestmsg muted"></div></div></section>
 <div id="app" class="hidden">
 <header><div class="headrow"><div class="brand"><b>Geneva TG Coordination</b><span>Shared coordination workspace · RC2.3 Production Candidate</span></div><div id="userChip" class="userchip"></div></div></header>
@@ -786,18 +786,20 @@ async function loadGuestNeeds(){
  const box=$('guestNeeds');
  box.innerHTML='<div class="card muted">Loading opportunities…</div>';
 
- const [needsResult,assignedResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
+ const [needsResult,assignedResult,progressResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
   p_token:guestToken,
   p_offer_key:guestOfferKey
- }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey})]);
+ }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken})]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
+ const accommodationProgress=new Map((progressResult.error?[]:(progressResult.data||[])).map(x=>[x.need_id,x]));
+ const assignedIds=new Set(myAssignments.map(x=>x.need_id));
  if(error){
   box.innerHTML='<div class="card error">This volunteer link is invalid or no longer active.</div>';
   return;
  }
 
- const rows=data||[];
+ const rows=(data||[]).filter(n=>!assignedIds.has(n.need_id));
 
  if(!rows.length&&!myAssignments.length){
   box.innerHTML='<div class="card"><b>Everything is covered 🎉</b><div class="fieldhint">There are no open hospitality opportunities at the moment. Thank you for your willingness to help.</div></div>';
@@ -862,6 +864,8 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   }
 
   const offered=needs.filter(n=>n.my_offer).length;
+  const accommodationNeed=needs.find(n=>n.need_type==='accommodation');
+  const hostProgress=accommodationNeed?accommodationProgress.get(accommodationNeed.need_id):null;
 
   const summary=[...cats.values()].map(c=>
    `<span style="display:inline-flex;align-items:center;gap:4px;margin:3px 8px 3px 0">${c.icon} ${esc(c.label)} <b>${c.needs.length}</b></span>`
@@ -875,10 +879,12 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   </div>
 
   <div style="position:relative">
- <div id="needscroll-${isArchive?'archive-':'upcoming-'}${esc(c.key)}-${index}" style="display:flex;gap:8px;overflow-x:auto;padding:2px 38px 7px 0;-webkit-overflow-scrolling:touch">
+ <div id="needscroll-${isArchive?'archive-':'upcoming-'}${esc(c.key)}-${index}" style="display:flex;gap:10px;overflow-x:auto;padding:5px 8px 12px 0;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory">
    ${c.key==='accommodation'&&!isArchive?c.needs.map(n=>`
-    <div style="min-width:240px;max-width:300px;display:grid;gap:8px;border:1px solid #dce3ea;border-radius:12px;padding:12px">
-     <b>🏠 Accommodation offer</b>
+    <div style="flex:0 0 190px;min-width:190px;max-width:220px;display:grid;gap:8px;border:1px solid #dce3ea;border-radius:14px;padding:13px;scroll-snap-align:start;background:#fff">
+     <b>🏠 Accommodation</b>
+     ${(()=>{const p=accommodationProgress.get(n.need_id);return p?`<div style="background:#edf5fc;padding:9px;border-radius:10px;font-size:12px"><b>${p.remaining_places===null?'Capacity pending':p.remaining_places+' places still needed'}</b><div class="fieldhint">${p.confirmed_places} confirmed · ${p.offered_places} offered capacity</div></div>`:'';})()}
+     ${n.my_offer?'<div style="color:#278047;font-size:12px;font-weight:700">✓ Your offer is recorded</div>':''}
      <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
      <input id="accCapacity_${esc(n.need_id)}" type="number" min="1" max="20" step="1" class="field" placeholder="1–20">
      <label>Types of guests you can accommodate (select all that apply)</label>
@@ -886,7 +892,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="only_sister"> Only sister</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="couple"> Couple</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="family"> Family</label>
-     <button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>
+     ${n.my_offer?'':`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>`}
      ${n.my_offer?`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationWithdraw('${esc(n.need_id)}')">Withdraw offer</button>`:''}
     </div>`).join(''):[...c.needs].sort((a,b)=>{
   const getDate=n=>{
@@ -903,7 +909,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
        :`guestOffer('${esc(n.need_id)}')`}"`}
       style="
        flex:0 0 auto;
-       min-width:96px;
+       min-width:120px;max-width:170px;scroll-snap-align:start;
        padding:8px 10px;
        border-radius:12px;
        border:1px solid ${n.my_offer?'#86c99d':'#dce3ea'};
@@ -958,6 +964,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 
      <div style="margin-top:7px;font-size:12px;color:#667085">
       ${summary}
+      ${hostProgress?`<div style="margin-top:5px;font-weight:750;color:#17608f">🏠 ${hostProgress.remaining_places===null?'Accommodation total not set':hostProgress.remaining_places+' accommodation places remaining'}</div>`:''}
      </div>
     </summary>
 
