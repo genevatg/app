@@ -789,13 +789,14 @@ async function loadGuestNeeds(){
  const box=$('guestNeeds');
  box.innerHTML='<div class="card muted">Loading opportunities…</div>';
 
- const [needsResult,assignedResult,progressResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
+ const [needsResult,assignedResult,progressResult,statusResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
   p_token:guestToken,
   p_offer_key:guestOfferKey
- }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken})]);
+ }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken})]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
  const accommodationProgress=new Map((progressResult.error?[]:(progressResult.data||[])).map(x=>[x.need_id,x]));
+ const needStatuses=new Map((statusResult.error?[]:(statusResult.data||[])).map(x=>[x.need_id,x.need_status]));
  const assignedIds=new Set(myAssignments.map(x=>x.need_id));
  if(error){
   box.innerHTML='<div class="card error">This volunteer link is invalid or no longer active.</div>';
@@ -887,8 +888,8 @@ const guests=Number(first.total_visitors||first.total_persons||0);
     <div style="flex:0 0 190px;min-width:190px;max-width:220px;display:grid;gap:8px;border:1px solid #dce3ea;border-radius:14px;padding:13px;scroll-snap-align:start;background:#fff">
      <b>🏠 Accommodation</b>
      ${(()=>{const p=accommodationProgress.get(n.need_id);return p?`<div style="background:#edf5fc;padding:9px;border-radius:10px;font-size:12px"><b>${p.remaining_places===null?'Capacity pending':p.remaining_places+' places still needed'}</b><div class="fieldhint">${p.confirmed_places} confirmed · ${p.offered_places} offered capacity</div></div>`:'';})()}
-     ${n.my_offer?'<div style="color:#278047;font-size:12px;font-weight:700">✓ Your offer is recorded</div>':''}
-     ${n.my_offer?'':`     <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
+     ${needStatuses.get(n.need_id)==='assigned'?'<div style="color:#286b43;font-size:12px;font-weight:700">✓ Accommodation already assigned · contact Jonathan for changes</div>':n.my_offer?'<div style="color:#278047;font-size:12px;font-weight:700">✓ Your offer is recorded</div>':''}
+     ${n.my_offer||needStatuses.get(n.need_id)==='assigned'?'':`     <label for="accCapacity_${esc(n.need_id)}">Number of people you can host</label>
      <input id="accCapacity_${esc(n.need_id)}" type="number" min="1" max="20" step="1" class="field" placeholder="1–20">
      <label>Types of guests you can accommodate (select all that apply)</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="only_brother"> Only brother</label>
@@ -896,8 +897,8 @@ const guests=Number(first.total_visitors||first.total_persons||0);
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="couple"> Couple</label>
      <label><input type="checkbox" data-acc-type="${esc(n.need_id)}" value="family"> Family</label>
 `}
-     ${n.my_offer?'':`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>`}
-     ${n.my_offer?`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationWithdraw('${esc(n.need_id)}')">Withdraw offer</button>`:''}
+     ${n.my_offer||needStatuses.get(n.need_id)==='assigned'?'':`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationOffer('${esc(n.need_id)}')">Offer accommodation</button>`}
+     ${n.my_offer&&needStatuses.get(n.need_id)!=='assigned'?`<button type="button" class="mini" onclick="event.stopPropagation();guestAccommodationWithdraw('${esc(n.need_id)}')">Withdraw offer</button>`:''}
     </div>`).join(''):[...c.needs].sort((a,b)=>{
   const getDate=n=>{
     const m=String(n.need_type||'').match(/(\d{4}-\d{2}-\d{2})$/);
@@ -908,7 +909,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
     const d=needDate(n);
     return `
      <button
-      ${isArchive?'disabled aria-disabled="true"':`onclick="event.stopPropagation();${n.my_offer
+      ${isArchive||needStatuses.get(n.need_id)==='assigned'?'disabled aria-disabled="true"':`onclick="event.stopPropagation();${n.my_offer
        ?`guestWithdraw('${esc(n.need_id)}')`
        :`guestOffer('${esc(n.need_id)}')`}"`}
       style="
@@ -921,12 +922,12 @@ const guests=Number(first.total_visitors||first.total_persons||0);
        color:#17212b;
        text-align:left;
        cursor:${isArchive?'default':'pointer'};
-       opacity:${isArchive?'.65':'1'};
+       opacity:${isArchive||needStatuses.get(n.need_id)==='assigned'?'.65':'1'};
       ">
        ${d?`<span style="display:block;font-size:11px;font-weight:800;color:#1684e8;margin-bottom:4px">${esc(d)}</span>`:''}
        <span style="display:block;font-weight:800">${esc(guestNeedLabel(n))}</span>
        <span style="display:block;font-size:11px;margin-top:3px;color:${n.my_offer?'#25834a':'#73808c'}">
- ${isArchive?'Past event':n.my_offer?'✓ Offered':'Tap to help'}
+ ${isArchive?'Past event':needStatuses.get(n.need_id)==='assigned'?'✓ Already assigned':n.my_offer?'✓ Offered':'Tap to help'}
 </span>
 <span style="display:block;font-size:10px;margin-top:5px;color:${Number(n.offer_count)>0?'#667085':'#98a2ad'}">
  ${Number(n.offer_count)>0
