@@ -598,7 +598,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <header><div class="headrow"><div class="brand"><b>Geneva TG Volunteer</b><span>Hospitality volunteer portal</span></div><div class="userchip">Guest access</div></div></header>
 <div class="guestwrap"><div class="guestintro"><h1 style="margin-bottom:5px">Volunteer</h1><p class="muted">See current hospitality needs and offer your help. No account is required.</p></div>
 <div class="privacybox"><b>Privacy</b><br>We collect your name and the email address or telephone number you choose to provide for hospitality coordination and confirmations. These details are available only to authorized coordinators and administrators and are used only for this coordination purpose. You may ask a coordinator to correct or delete your information.</div>
-<div class="card"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"><input id="gPhone" class="field" type="tel" autocomplete="tel" placeholder="Phone number (with country code)"></div><div class="fieldhint">Provide at least an email or phone number. Email delivery requires activation of a messaging provider.</div></div>
+<div class="card"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Automatic emails are not active yet.</div></div>
 <h2>Current needs</h2><div id="guestNeeds"></div><div id="guestMsg" class="guestmsg muted"></div></div></section>
 <div id="app" class="hidden">
 <header><div class="headrow"><div class="brand"><b>Geneva TG Coordination</b><span>Shared coordination workspace · RC2.3 Production Candidate</span></div><div id="userChip" class="userchip"></div></div></header>
@@ -775,11 +775,11 @@ const guestOfferKey=localStorage.getItem('genevaTGGuestOfferKey')||crypto.random
 localStorage.setItem('genevaTGGuestOfferKey',guestOfferKey);
 function guestMode(){return !!guestToken}
 function guestName(){return {first_name:($('gFirst')?.value||'').trim(),last_name:($('gLast')?.value||'').trim()}}
-function guestContact(){return {email:($('gEmail')?.value||'').trim(),phone:($('gPhone')?.value||'').trim()}}
-function validateGuestContact(){const c=guestContact();if(!c.email&&!c.phone)throw Error('Enter an email or phone number first.');if(c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email))throw Error('Enter a valid email address.');return c}
+function guestContact(){return {email:($('gEmail')?.value||'').trim(),phone:''}}
+function validateGuestContact(){const c=guestContact();if(c.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email))throw Error('Enter a valid email address.');return c}
 async function saveGuestContact(needId){const c=validateGuestContact();const {error}=await sb.rpc('volunteer_portal_save_contact',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey,p_email:c.email,p_phone:c.phone});if(error)throw Error(error.message);localStorage.setItem('genevaTGGuestContact',JSON.stringify(c));}
 function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuestName',JSON.stringify(n));return n}
-function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||'';$('gPhone').value=c.phone||''}catch(e){}}
+function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||''}catch(e){}}
 function guestNeedLabel(n){return String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
 async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();await loadGuestNeeds()}
 async function loadGuestNeeds(){
@@ -789,7 +789,7 @@ async function loadGuestNeeds(){
  const [needsResult,assignedResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
   p_token:guestToken,
   p_offer_key:guestOfferKey
- }),sb.rpc('volunteer_portal_my_assignments',{p_token:guestToken,p_offer_key:guestOfferKey})]);
+ }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey})]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
  if(error){
@@ -973,7 +973,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  const myOffers=upcoming.flatMap(([,needs])=>needs).filter(n=>n.my_offer);
 
  box.innerHTML=`
-  ${myAssignments.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${myAssignments.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div>`).join('')}</div>`:''}
+  ${myAssignments.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${myAssignments.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button><button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
   ${myOffers.length?`
    <div class="card" style="margin-bottom:14px;background:#f2fbf5;border-color:#b7dfc5">
     <b>✓ My offers</b>
@@ -989,6 +989,27 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   ${cards||'<div class="card muted">No upcoming hospitality needs at the moment.</div>'}
   ${past.length?'<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:800">📁 Past hospitality ('+past.length+')</summary><div style="margin-top:12px">'+archiveCards+'</div></details>':''}
  `;
+}
+function guestCalendarDateV331(iso){
+ const d=String(iso||'').slice(0,10);
+ return /^\d{4}-\d{2}-\d{2}$/.test(d)?d.replaceAll('-',''):null;
+}
+function guestCalendarNextV331(date){
+ const d=new Date(date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6,8)+'T12:00:00Z');
+ d.setUTCDate(d.getUTCDate()+1);
+ return d.toISOString().slice(0,10).replaceAll('-','');
+}
+function guestCalendarGoogleV331(date,title){
+ const d=guestCalendarDateV331(date);if(!d)return '';
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+d+'/'+guestCalendarNextV331(d)+'&details='+encodeURIComponent('Geneva Tagalog Group hospitality volunteer assignment. All-day reminder; confirm the actual time with the coordinator.');
+}
+function guestCalendarDownloadV331(date,title){
+ const d=guestCalendarDateV331(date);if(!d)return;
+ const clean=x=>String(x||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,' ');
+ const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Geneva TG//Hospitality//EN','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@genevatg.github.io','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),
+ 'DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+guestCalendarNextV331(d),'SUMMARY:'+clean(title),'DESCRIPTION:'+clean('Hospitality volunteer assignment. All-day reminder; confirm the actual time with the coordinator.'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const blob=new Blob([body],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='geneva-tg-volunteer-'+d+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 async function guestCancelAssignment(needId){
  if(!confirm('Cancel this assigned task? The Hospitality Coordinator will need to find a replacement.'))return;
