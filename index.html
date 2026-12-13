@@ -7,6 +7,10 @@
 <title>Geneva TG Coordination · V3.9 Volunteer Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function guestJumpToSectionV336(id){
+ const el=document.getElementById(id);
+ if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function guestNavJumpV335(id,el){
  const node=document.getElementById(id);
  if(node)node.scrollIntoView({behavior:'smooth',block:'start'});
@@ -111,6 +115,12 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-mobile-nav a.guest-nav-active{color:#0877c8;font-weight:800}
 .guestportal #guest-home,.guestportal #guest-visits,.guestportal #guest-hospitality,.guestportal #guest-photos,.guestportal #guest-more{scroll-margin-top:105px}
 @media(min-width:850px){.guest-mobile-nav{left:50%;right:auto;width:min(100%,620px);transform:translateX(-50%);border:1px solid #d9e4ee;border-bottom:0;border-radius:16px 16px 0 0}}
+
+/* Volunteer quick access: no new authentication or data access */
+.guest-quicklinks-v336{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.guest-quicklinks-v336 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:79px;padding:10px 4px;border:1px solid #d5e3f0;border-radius:13px;background:#fff;color:#1b4e7c;box-shadow:0 2px 7px #163b5d0c;cursor:pointer;font:inherit}
+.guest-quicklinks-v336 strong{font-size:23px;line-height:1;color:#126eb2}.guest-quicklinks-v336 span{font-size:11px;font-weight:700;text-align:center}
+#guest-my-tasks,#guest-my-offers,#guest-available{scroll-margin-top:110px}
 </style>
 <style>
 .trip-create-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:12px}.trip-suggestions{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid #cad7e3;border-radius:12px;box-shadow:0 12px 28px rgba(20,45,70,.16);max-height:240px;overflow:auto}.trip-suggestion{padding:10px 12px;border-bottom:1px solid #edf1f5;cursor:pointer;font-size:14px}.trip-suggestion:last-child{border-bottom:0}.trip-suggestion:active{background:#eef5fb}#tripRouteInfo{min-height:18px;margin-top:6px;line-height:1.35}
@@ -1020,8 +1030,16 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  const cards=renderGuestCards(upcoming);
  const archiveCards=renderGuestCards([...past].reverse(),true);
  const myOffers=upcoming.flatMap(([,needs])=>needs).filter(n=>n.my_offer);
+ const guestQuickLinksV336=`<div class="guest-quicklinks-v336" aria-label="My hospitality shortcuts">
+  <button type="button" onclick="guestJumpToSectionV336('guest-my-tasks')"><strong>${currentAssignmentsV334.length}</strong><span>My tasks</span></button>
+  <button type="button" onclick="guestJumpToSectionV336('guest-my-offers')"><strong>${myOffers.length}</strong><span>My offers</span></button>
+  <button type="button" onclick="guestJumpToSectionV336('guest-available')"><strong>↗</strong><span>Available needs</span></button>
+ </div>`;
+
 
  box.innerHTML=`
+  ${guestQuickLinksV336}
+  <div id="guest-my-tasks"></div>
   ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button><button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
   ${pastAssignmentsV334.length?`<details class="card" style="margin-bottom:14px;border-color:#dce4ed"><summary style="cursor:pointer;font-weight:800">📁 Past assignments (${pastAssignmentsV334.length})</summary><div class="fieldhint" style="margin:8px 0">Completed dates are archived automatically. Your history remains available here.</div>${pastAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb"><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''} · Past assignment</div></div>`).join('')}</details>`:''}
   ${myOffers.length?`
@@ -1031,7 +1049,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
    </div>
   `:''}
 
-  <div style="margin-bottom:10px">
+  <div id="guest-available" style="margin-bottom:10px">
    <b style="font-size:18px">Upcoming opportunities</b>
    <div class="fieldhint">Choose a visit to see where help is still needed.</div>
   </div>
