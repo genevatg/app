@@ -2204,7 +2204,7 @@ function renderHospitalityActionCenter(future){
    const offers=x.offered.map(n=>{
      const r=actionOffersForNeed(n),best=r[0];
      const alternates=r.slice(1);
-     return `<div class="quick-offer"><div><b>${esc(actionNeedName(n))}</b><br><span>${offerNameWithDetailV3226(best,n)}</span> <span class="backup-note">Suggested · ${best.score} previous assignment${best.score===1?'':'s'}</span>${alternates.length?`<div class="backup-note"><b>Other offers:</b> ${alternates.map(x=>offerNameWithDetailV3226(x,n)).join(' · ')}</div>`:''}</div><button class="quick-assign" onclick="event.stopPropagation();quickAssign('${n.id}','${best.kind}','${best.id}')">Assign</button></div>`;
+     return `<div class="quick-offer"><div><b>${esc(actionNeedName(n))}</b><br><span>${offerNameWithDetailV3226(best,n)}</span> <span class="backup-note">Suggested · ${best.score} previous assignment${best.score===1?'':'s'}</span>${alternates.length?`<div class="backup-note"><b>Other offers:</b> ${alternates.map(x=>offerNameWithDetailV3226(x,n)).join(' · ')}</div>`:''}</div>${n.need_type==='accommodation'?`<label style="font-size:12px;display:grid;gap:3px">Places to assign<input class="field" id="quickAccCount_${n.id}" type="number" min="1" max="${Math.min(Number(n.quantity)||20,Number((guestVolunteerOffers||[]).find(g=>g.id===best.id)?.accommodation_capacity)||20)}" value="${Math.min(Number(n.quantity)||1,Number((guestVolunteerOffers||[]).find(g=>g.id===best.id)?.accommodation_capacity)||1)}" style="width:90px" onclick="event.stopPropagation()"></label>`:''}<button class="quick-assign" onclick="event.stopPropagation();quickAssign('${n.id}','${best.kind}','${best.id}')">Assign</button></div>`;
    }).join('');
    const still=x.open.map(actionNeedName);
    // Read-only audit: withdrawn accommodation offers must never count as assignable.
@@ -2246,12 +2246,43 @@ async function bulkAssignAllSuggested(){
  }
  await loadHospitality();
 }
-async function quickAssign(needId,kind,id){const old=volunteerAssignments.find(x=>x.need_id===needId&&x.active!==false);if(old)await sb.from('hospitality_volunteer_assignments').update({active:false,updated_at:new Date().toISOString()}).eq('id',old.id);const payload={need_id:needId,assigned_by:profile.id,active:true,volunteer_id:kind==='profile'?id:null,guest_offer_id:kind==='guest'?id:null};const r=await sb.from('hospitality_volunteer_assignments').insert(payload);if(r.error){alert('Assignment failed: '+r.error.message);return}await sb.from('hospitality_needs').update({status:'assigned',updated_at:new Date().toISOString()}).eq('id',needId);await loadHospitality()}
+async function quickAssign(needId,kind,id){
+ const need=hospitalityNeeds.find(n=>String(n.id)===String(needId));
+ if(need?.need_type==='accommodation'){
+  if(kind!=='guest'){alert('Use the accommodation allocation manager for this volunteer.');return}
+  const offer=guestVolunteerOffers.find(o=>String(o.id)===String(id));
+  const input=$('quickAccCount_'+needId);
+  const count=Number(input?.value);
+  const existing=accommodationAllocations.filter(a=>a.need_id===needId);
+  const current=Number(existing.find(a=>a.guest_offer_id===id)?.allocated_count||0);
+  const allocated=existing.reduce((sum,a)=>sum+Number(a.allocated_count||0),0);
+  const required=Number(need.quantity||0);
+  if(!required||!Number.isInteger(count)||count<1||count>Number(offer?.accommodation_capacity||0)||allocated-current+count>required){
+   alert('Enter a valid number of places (within the volunteer capacity and remaining accommodation need).');return
+  }
+  if(!confirm('Confirm '+count+' accommodation place(s) for '+[offer.first_name,offer.last_name].filter(Boolean).join(' ')+'?'))return;
+  const {error}=await sb.rpc('volunteer_manager_allocate_accommodation',{p_need_id:needId,p_guest_offer_id:id,p_count:count});
+  if(error){alert('Accommodation assignment failed: '+error.message);return}
+  const already=volunteerAssignments.some(a=>a.need_id===needId&&a.guest_offer_id===id&&a.active!==false);
+  if(!already){
+   const {error:assignmentError}=await sb.from('hospitality_volunteer_assignments').insert({need_id:needId,assigned_by:profile.id,active:true,volunteer_id:null,guest_offer_id:id});
+   if(assignmentError){alert('Places saved, but volunteer assignment needs review: '+assignmentError.message)}
+  }
+  await loadHospitality();return;
+ }
+ const old=volunteerAssignments.find(x=>x.need_id===needId&&x.active!==false);
+ if(old)await sb.from('hospitality_volunteer_assignments').update({active:false,updated_at:new Date().toISOString()}).eq('id',old.id);
+ const payload={need_id:needId,assigned_by:profile.id,active:true,volunteer_id:kind==='profile'?id:null,guest_offer_id:kind==='guest'?id:null};
+ const r=await sb.from('hospitality_volunteer_assignments').insert(payload);
+ if(r.error){alert('Assignment failed: '+r.error.message);return}
+ await sb.from('hospitality_needs').update({status:'assigned',updated_at:new Date().toISOString()}).eq('id',needId);
+ await loadHospitality();
+}
 async function bulkAssignMergedVisitV3227(idsCsv){
  const ids=String(idsCsv||'').split(',').filter(Boolean);
  for(const id of ids)await bulkAssignVisit(id);
 }
-async function bulkAssignVisit(visitId){const needs=visitNeeds({id:visitId}).filter(n=>!activeAssignment(n)&&actionOffersForNeed(n).length);if(!needs.length)return;const used={};for(const n of needs){const choices=actionOffersForNeed(n).map(o=>({...o,weighted:o.score+(used[normalizeVolunteerName(o.name)]||0)*2})).sort((a,b)=>a.weighted-b.weighted||a.name.localeCompare(b.name));const best=choices[0];if(!best)continue;await quickAssignSilent(n.id,best.kind,best.id);used[best.kind+':'+best.id]=(used[best.kind+':'+best.id]||0)+1}await loadHospitality()}
+async function bulkAssignVisit(visitId){const needs=visitNeeds({id:visitId}).filter(n=>n.need_type!=='accommodation'&&!activeAssignment(n)&&actionOffersForNeed(n).length);if(!needs.length)return;const used={};for(const n of needs){const choices=actionOffersForNeed(n).map(o=>({...o,weighted:o.score+(used[normalizeVolunteerName(o.name)]||0)*2})).sort((a,b)=>a.weighted-b.weighted||a.name.localeCompare(b.name));const best=choices[0];if(!best)continue;await quickAssignSilent(n.id,best.kind,best.id);used[best.kind+':'+best.id]=(used[best.kind+':'+best.id]||0)+1}await loadHospitality()}
 async function quickAssignSilent(needId,kind,id){const old=volunteerAssignments.find(x=>x.need_id===needId&&x.active!==false);if(old)await sb.from('hospitality_volunteer_assignments').update({active:false,updated_at:new Date().toISOString()}).eq('id',old.id);const payload={need_id:needId,assigned_by:profile.id,active:true,volunteer_id:kind==='profile'?id:null,guest_offer_id:kind==='guest'?id:null};const r=await sb.from('hospitality_volunteer_assignments').insert(payload);if(!r.error)await sb.from('hospitality_needs').update({status:'assigned',updated_at:new Date().toISOString()}).eq('id',needId)}
 function renderHospitality(){const today=appTodayLocalV3232();const future=hospitalityVisits.filter(v=>v.public_talks?.talk_date>=today&&v.status==='information_needed');const past=hospitalityVisits.filter(v=>v.public_talks?.talk_date<today&&v.status!=='cancelled').sort((a,b)=>b.public_talks.talk_date.localeCompare(a.public_talks.talk_date));const incomplete=future.filter(v=>missingHospitality(v).length);$('hospitalitySummary').innerHTML=`<div class="card metric blue"><div class="t">Upcoming visits</div><div class="n">${future.length}</div></div><div class="card metric orange"><div class="t">Information needed</div><div class="n">${incomplete.length}</div></div>`;const visitCards=future.length?future.sort((a,b)=>a.public_talks.talk_date.localeCompare(b.public_talks.talk_date)).map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers,miss=missingHospitality(v);return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:#e8f3ff;color:#1684e8;border:1px solid #b9dcff">NEW</span><span class="pill ${miss.length?'orange':'green'}">${miss.length?'Information needed':'Ready to save'}</span></div></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div>${miss.length?`<div class="fieldhint missing">Missing: ${esc(miss.join(' · '))}</div>`:''}</div>`}).join(''):'<div class="card"><b>No new visits to process.</b></div>';const historyBox=$('hospitalityHistoryList');if(historyBox)historyBox.innerHTML=past.length?past.map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><span class="pill">Archived</span></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div></div>`}).join(''):'<div class="card muted">No past visits yet.</div>';
 $('hospitalityList').innerHTML=`<div id="hospUpcomingDetails" class="hosp-disclosure"><button class="hosp-disclosure-btn" onclick="toggleHospDisclosureV3182('hospUpcomingDetails')"><span>Upcoming visits · ${future.length}</span><span class="chev">⌄</span></button><div class="hosp-disclosure-body">${visitCards}</div></div>`;
