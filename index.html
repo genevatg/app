@@ -795,6 +795,17 @@ async function loadGuestNeeds(){
  }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken})]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
+ // Archive assignments automatically once their event date has passed.
+ // Keep history visible, but do not offer cancellation for completed tasks.
+ const guestTodayV334=appTodayLocalV3232();
+ const guestAssignmentIsPastV334=a=>{
+  const d=String(a.event_date||'').slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d)&&d<guestTodayV334;
+ };
+ const currentAssignmentsV334=myAssignments.filter(a=>!guestAssignmentIsPastV334(a));
+ const pastAssignmentsV334=myAssignments.filter(guestAssignmentIsPastV334)
+   .sort((a,b)=>String(b.event_date||'').localeCompare(String(a.event_date||'')));
+
  const accommodationProgress=new Map((progressResult.error?[]:(progressResult.data||[])).map(x=>[x.need_id,x]));
  const needStatuses=new Map((statusResult.error?[]:(statusResult.data||[])).map(x=>[x.need_id,x.need_status]));
  const assignedIds=new Set(myAssignments.map(x=>x.need_id));
@@ -985,7 +996,8 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  const myOffers=upcoming.flatMap(([,needs])=>needs).filter(n=>n.my_offer);
 
  box.innerHTML=`
-  ${myAssignments.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${myAssignments.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button><button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
+  ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button><button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
+  ${pastAssignmentsV334.length?`<details class="card" style="margin-bottom:14px;border-color:#dce4ed"><summary style="cursor:pointer;font-weight:800">📁 Past assignments (${pastAssignmentsV334.length})</summary><div class="fieldhint" style="margin:8px 0">Completed dates are archived automatically. Your history remains available here.</div>${pastAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb"><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''} · Past assignment</div></div>`).join('')}</details>`:''}
   ${myOffers.length?`
    <div class="card" style="margin-bottom:14px;background:#f2fbf5;border-color:#b7dfc5">
     <b>✓ My offers</b>
