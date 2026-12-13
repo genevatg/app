@@ -625,7 +625,22 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div class="guestwrap"><div class="guestintro"><h1 style="margin-bottom:5px">Volunteer</h1><p class="muted">See current hospitality needs and offer your help. No account is required.</p></div>
 <div class="privacybox"><b>Privacy</b><br>We collect your name and the email address or telephone number you choose to provide for hospitality coordination and confirmations. These details are available only to authorized coordinators and administrators and are used only for this coordination purpose. You may ask a coordinator to correct or delete your information.</div>
 <div class="card" id="guest-more"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Email confirmations are not active yet; no email is sent at present.</div></div>
-<section id="guest-photos" class="memories-preview-v1" aria-labelledby="memoriesTitleV1"><div class="memories-head-v1"><div><span class="memories-eyebrow-v1">HOSPITALITY MEMORIES</span><h2 id="memoriesTitleV1">📷 Moments together</h2><p>Photos from meals, outings and ministry during our visiting speakers' stays.</p></div><span class="memories-cloud-v1">Google Drive</span></div><div class="memories-grid-v1"><div><strong>Albums by visit</strong><span>Each speaker's visit will have its own private album.</span></div><div><strong>Upload & download</strong><span>Available after email verification and Drive connection.</span></div></div><div class="memories-notice-v1">🔒 Coming soon · Private photo sharing is not active yet. No files are uploaded or shared from this page.</div></section><h2 id="guest-visits">Current needs</h2><div id="guest-hospitality"><div id="guestNeeds"></div><div id="guestMsg" class="guestmsg muted"></div></div></div>
+<section id="guest-photos" class="memories-preview-v1" aria-labelledby="memoriesTitleV1"><div class="memories-head-v1"><div><span class="memories-eyebrow-v1">HOSPITALITY MEMORIES</span><h2 id="memoriesTitleV1">📷 Moments together</h2><p>Photos from meals, outings and ministry during our visiting speakers' stays.</p></div><span class="memories-cloud-v1">Google Drive</span></div><div class="memories-grid-v1"><div><strong>Albums by visit</strong><span>Each speaker's visit will have its own private album.</span></div><div><strong>Upload & download</strong><span>Available after email verification and Drive connection.</span></div></div><div class="memories-notice-v1">🔒 Coming soon · Private photo sharing is not active yet. No files are uploaded or shared from this page.</div></section><h2 id="guest-visits">Current needs</h2><div id="guest-hospitality"><dialog id="guestMealDialog" aria-labelledby="guestMealTitle" style="border:1px solid #dce3ea;border-radius:16px;padding:20px;width:min(360px,calc(100% - 32px));color:#17212b">
+  <h2 id="guestMealTitle" style="margin:0 0 14px">Meal offer</h2>
+  <form id="guestMealForm" style="display:grid;gap:10px">
+    <label for="guestMealStyle">How would you like to host this meal?</label>
+    <select id="guestMealStyle" class="field" required>
+      <option value="">Select an option</option>
+      <option value="restaurant">Restaurant</option>
+      <option value="home">At home</option>
+      <option value="picnic">Picnic</option>
+    </select>
+    <div id="guestMealError" class="fieldhint" role="status"></div>
+    <button class="primary" type="submit">Offer this meal</button>
+    <button class="secondary" type="button" onclick="$('guestMealDialog').close()">Close</button>
+  </form>
+</dialog>
+<div id="guestNeeds"></div><div id="guestMsg" class="guestmsg muted"></div></div></div>
 <nav class="guest-mobile-nav" aria-label="Volunteer navigation">
  <a href="#guest-home" onclick="guestNavJumpV335('guest-home',this)" class="guest-nav-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/></svg><span>Home</span></a>
  <a href="#guest-visits" onclick="guestNavJumpV335('guest-visits',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg><span>Visits</span></a>
@@ -849,8 +864,9 @@ async function loadGuestNeeds(){
 
  // A partially assigned accommodation need remains visible until all places are covered.
  // Other assigned needs continue to be hidden from the volunteer opportunities list.
- const rows=(data||[]).filter(n=>!assignedIds.has(n.need_id)||
-  (n.need_type==='accommodation'&&Number(accommodationProgress.get(n.need_id)?.remaining_places)>0));
+ const rows=(data||[]).filter(n=>n.need_type!=='restaurant_invitation'||n.my_offer)
+  .filter(n=>!assignedIds.has(n.need_id)||
+    (n.need_type==='accommodation'&&Number(accommodationProgress.get(n.need_id)?.remaining_places)>0));
 
  if(!rows.length&&!myAssignments.length){
   box.innerHTML='<div class="card"><b>Everything is covered 🎉</b><div class="fieldhint">There are no open hospitality opportunities at the moment. Thank you for your willingness to help.</div></div>';
@@ -955,10 +971,12 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 }).map(n=>{
     const d=needDate(n);
     return `
-     <button
+     <button type="button" data-meal-need="${esc(n.need_id)}" data-meal-label="${esc([guestNeedLabel(n),d].filter(Boolean).join(' · '))}"
       ${isArchive||(needStatuses.get(n.need_id)==='assigned' && !(accommodationProgress.get(n.need_id)?.remaining_places>0))?'disabled aria-disabled="true"':`onclick="event.stopPropagation();${n.my_offer
        ?`guestWithdraw('${esc(n.need_id)}')`
-       :`guestOffer('${esc(n.need_id)}')`}"`}
+       :c.key==='meals'
+        ? 'openGuestMealOffer(this)'
+        :`guestOffer('${esc(n.need_id)}')`}"`}
       style="
        flex:0 0 auto;
        min-width:120px;max-width:170px;scroll-snap-align:start;
@@ -1095,7 +1113,48 @@ async function guestAccommodationOffer(needId){
  $('guestMsg').textContent=error?'Could not save accommodation: '+error.message:'Your accommodation offer has been recorded for the Hospitality Coordinator. No confirmation email has been sent yet.';
  if(!error){try{await saveGuestContact(needId)}catch(e){$('guestMsg').textContent='Offer saved, but contact not saved: '+e.message}await loadGuestNeeds();}
 }
-async function guestOffer(needId){const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}try{validateGuestContact()}catch(e){$('guestMsg').textContent=e.message;return}const {error}=await sb.rpc('volunteer_portal_offer',{p_token:guestToken,p_need_id:needId,p_first_name:n.first_name,p_last_name:n.last_name,p_offer_key:guestOfferKey});$('guestMsg').textContent=error?('Could not save your offer: '+error.message):'Thank you. Your offer has been recorded for the Hospitality Coordinator. No confirmation email has been sent yet.';if(!error){try{await saveGuestContact(needId)}catch(e){$('guestMsg').textContent='Offer saved, but contact not saved: '+e.message}await loadGuestNeeds()}}
+const mealStyleLabels={restaurant:'Restaurant',home:'At home',picnic:'Picnic'};
+function openGuestMealOffer(tile){
+ const dialog=$('guestMealDialog');
+ const form=$('guestMealForm');
+ form.reset();
+ $('guestMealTitle').textContent=tile.dataset.mealLabel;
+ $('guestMealError').textContent='';
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const submit=form.querySelector('[type="submit"]');
+  submit.disabled=true;
+  try{
+   await guestOffer(tile.dataset.mealNeed,$('guestMealStyle').value);
+   dialog.close();
+  }catch(error){
+   $('guestMealError').textContent=error.message;
+  }finally{
+   submit.disabled=false;
+  }
+ };
+ dialog.showModal();
+}
+async function guestOffer(needId,mealStyle){
+ const message=$('guestMsg');
+ try{
+  const name=saveGuestName();
+  if(!name.first_name||!name.last_name)throw Error('Please enter your first and last name first.');
+  validateGuestContact();
+  const args={p_token:guestToken,p_need_id:needId,p_first_name:name.first_name,p_last_name:name.last_name,p_offer_key:guestOfferKey};
+  const rpc=mealStyle?'volunteer_portal_offer_meal':'volunteer_portal_offer';
+  if(mealStyle)args.p_meal_style=mealStyle;
+  const {error}=await sb.rpc(rpc,args);
+  if(error)throw Error('Could not save your offer: '+error.message);
+ }catch(error){
+  if(mealStyle)throw error;
+  message.textContent=error.message;
+  return;
+ }
+ message.textContent='Thank you. Your offer has been recorded for the Hospitality Coordinator. No confirmation email has been sent yet.';
+ try{await saveGuestContact(needId)}catch(error){message.textContent='Offer saved, but contact not saved: '+error.message}
+ await loadGuestNeeds();
+}
 async function guestAccommodationWithdraw(needId){
  const {error}=await sb.rpc('volunteer_portal_accommodation_withdraw',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey});
  $('guestMsg').textContent=error?error.message:'Your accommodation offer has been withdrawn.';
@@ -1969,7 +2028,7 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
   sb.from('hospitality_volunteer_offers').select('*'),
   sb.from('hospitality_volunteer_assignments').select('*'),
   sb.from('profiles').select('id,full_name,email,role,active').eq('active',true),
-  sb.rpc('volunteer_manager_guest_offers'),
+  sb.rpc('volunteer_manager_guest_offers_v2'),
   sb.rpc('volunteer_manager_accommodation_offers_v2'),
   sb.rpc('volunteer_manager_accommodation_allocations'),
   sb.rpc('volunteer_manager_guest_contacts')
@@ -2079,7 +2138,7 @@ function actionOffersForNeed(n){
       const gn=g?String([g.first_name,g.last_name].filter(Boolean).join(' ')||g.volunteer_name||g.name||'').toLowerCase():'';
       return gn&&gn===name.toLowerCase();
     }).length;
-    return {kind:'guest',id:gid,name,score};
+    return {kind:'guest',id:gid,name,score,meal_style:o.meal_style};
   }).filter(Boolean);
  const merged=dedupeVolunteerChoices([...auth,...guests]);
  merged.forEach(x=>x.score=Math.max(x.score,historicalAssignmentsForName(x.name)));
@@ -2088,6 +2147,7 @@ function actionOffersForNeed(n){
 function offerDetailV3226(o,n){
  if(!o)return '';
  const type=String(n?.need_type||'').toLowerCase();
+ if(type.startsWith('meal_')&&mealStyleLabels[o.meal_style])return mealStyleLabels[o.meal_style];
  if(type.startsWith('meal_')&&o.volunteer_comment)return 'Dish: '+o.volunteer_comment;
  if(type.includes('accommodation')&&o.host_capacity)return 'Can host '+o.host_capacity+' guest'+(Number(o.host_capacity)===1?'':'s');
  if(type.includes('city')||type.includes('field')){
@@ -2098,7 +2158,7 @@ function offerDetailV3226(o,n){
 }
 function offerNameWithDetailV3226(o,n){const d=offerDetailV3226(o,n);return esc(o.name)+(d?` <span class="offer-detail-v3226">${esc(d)}</span>`:'')}
 function activeAssignment(n){return volunteerAssignments.find(a=>a.need_id===n.id&&a.active!==false)}
-function assignedDisplay(a){if(!a)return '';if(a.guest_offer_id){const g=guestVolunteerOffers.find(x=>x.id===a.guest_offer_id);return g?(g.first_name+' '+g.last_name):'Guest volunteer'}return personName(a.volunteer_id)}
+function assignedDisplay(a){if(!a)return '';if(a.guest_offer_id){const g=guestVolunteerOffers.find(x=>x.id===a.guest_offer_id);return g?[g.first_name+' '+g.last_name,mealStyleLabels[g.meal_style]].filter(Boolean).join(' · '):'Guest volunteer'}return personName(a.volunteer_id)}
 function visitNeeds(v){return hospitalityNeeds.filter(n=>n.visit_id===v.id&&n.status!=='not_required'&&n.status!=='completed')}
 function needDateV323(n){
  if(n?.need_date)return n.need_date;
@@ -2465,14 +2525,12 @@ function assignmentManager(needId,type){
   }).join('');
 
   const guestOpts=guests.map(o=>
-    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+(o.accommodation_guest_types||[]).map(t=>({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[t]||t)).join(', ') :'guest volunteer'}${o.contact_email?' · '+esc(o.contact_email):''}${o.contact_phone?' · '+esc(o.contact_phone):''}</option>`
+    `<option value="guest:${esc(o.id)}" ${a?.guest_offer_id===o.id?'selected':''}>${esc(o.first_name+' '+o.last_name)} — ${o.accommodation_capacity?'Can host '+o.accommodation_capacity+' · '+(o.accommodation_guest_types||[]).map(t=>({'only_brother':'Only brother','only_sister':'Only sister','couple':'Couple','family':'Family'}[t]||t)).join(', ') :esc(mealStyleLabels[o.meal_style]||'guest volunteer')}${o.contact_email?' · '+esc(o.contact_email):''}${o.contact_phone?' · '+esc(o.contact_phone):''}</option>`
   ).join('');
 
   const count=offers.length+guests.length;
 
-  const assignedName=a?.guest_offer_id
-    ? (guestVolunteerOffers.find(x=>x.id===a.guest_offer_id)?.first_name+' '+guestVolunteerOffers.find(x=>x.id===a.guest_offer_id)?.last_name)
-    : personName(a?.volunteer_id);
+  const assignedName=assignedDisplay(a);
 
   return `<div class="assignbox">
     <select class="field" id="assign_${needId}">
