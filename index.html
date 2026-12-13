@@ -816,7 +816,7 @@ function validateGuestContact(){const c=guestContact();if(c.email&&!/^[^@\s]+@[^
 async function saveGuestContact(needId){const c=validateGuestContact();const {error}=await sb.rpc('volunteer_portal_save_contact',{p_token:guestToken,p_need_id:needId,p_offer_key:guestOfferKey,p_email:c.email,p_phone:c.phone});if(error)throw Error(error.message);localStorage.setItem('genevaTGGuestContact',JSON.stringify(c));}
 function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuestName',JSON.stringify(n));return n}
 function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||''}catch(e){}}
-function guestNeedLabel(n){return String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
+function guestNeedLabel(n){return n.need_type==='restaurant_invitation'?'Restaurant invitation':String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
 async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}history.replaceState(null,'',location.pathname+location.search)}}
 async function loadGuestNeeds(){
  const box=$('guestNeeds');
@@ -2111,6 +2111,7 @@ function actionNeedName(n){
  else if(/^meal_lunch_/.test(t))label='Lunch';
  else if(/^meal_dinner_/.test(t))label='Dinner';
  else if(/^picnic_/.test(t))label='Picnic';
+ else if(t==='restaurant_invitation')label='Restaurant invitation';
  else if(t)label=t.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace('Dropoff','Drop-off');
  else label=displayNeedTitle(n);
  const d=shortNeedDateV323(n);return label+(d?' · '+d:'');
@@ -2369,10 +2370,11 @@ function defaultNeedDateV323(v,type){
  const talk=v?.public_talks?.talk_date||'';
  if(type==='pickup'||type==='accommodation')return $('hArrivalDate')?.value||talk;
  if(type==='dropoff')return $('hDepartureDate')?.value||talk;
+ if(type==='restaurant_invitation')return talk;
  return talk;
 }
 function renderNeeds(v){
- const types=[['accommodation','Accommodation','essential'],['pickup','Pickup','essential'],['dropoff','Drop-off','essential'],['city_visit','City visit','nice_to_have'],['field_service','Field service','nice_to_have']];
+ const types=[['accommodation','Accommodation','essential'],['pickup','Pickup','essential'],['dropoff','Drop-off','essential'],['city_visit','City visit','nice_to_have'],['field_service','Field service','nice_to_have'],['restaurant_invitation','Restaurant invitation','nice_to_have']];
  const rows=types.map(([type,title,importance])=>{
    const n=hospitalityNeeds.find(
   x=>String(x.visit_id)===String(v.id)&&x.need_type===type
@@ -2384,7 +2386,7 @@ const hasActiveAssignment=n&&type!=='accommodation'
     )
   : false;
 
-const defaultStatus=(type==='field_service'||type==='city_visit')
+const defaultStatus=(type==='field_service'||type==='city_visit'||type==='restaurant_invitation')
   ? 'not_required'
   : 'open';
 
