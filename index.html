@@ -814,7 +814,10 @@ async function loadGuestNeeds(){
   return;
  }
 
- const rows=(data||[]).filter(n=>!assignedIds.has(n.need_id));
+ // A partially assigned accommodation need remains visible until all places are covered.
+ // Other assigned needs continue to be hidden from the volunteer opportunities list.
+ const rows=(data||[]).filter(n=>!assignedIds.has(n.need_id)||
+  (n.need_type==='accommodation'&&Number(accommodationProgress.get(n.need_id)?.remaining_places)>0));
 
  if(!rows.length&&!myAssignments.length){
   box.innerHTML='<div class="card"><b>Everything is covered 🎉</b><div class="fieldhint">There are no open hospitality opportunities at the moment. Thank you for your willingness to help.</div></div>';
