@@ -24,3 +24,17 @@ main{max-width:640px;padding:13px 14px 105px}.section>h2{font-size:24px;letter-s
 .heart.on{color:#cf2b54}
 @media(min-width:700px){.nav{max-width:640px;margin:auto}.app-header{border-radius:0 0 18px 18px}.hero{min-height:390px}}
 @media(max-width:370px){.brand h1{font-size:19px}.brand-mark{width:45px}.hero h2{font-size:27px}.tile{min-height:132px}}
+
+
+/* Approved visual references: photo-led Geneva branding, navy header, crisp white cards */
+:root{color:#12243a;background:#f4f7fb}body{background:#f3f7fc}
+.app-header{background:#083d78;box-shadow:none;padding:12px 16px 14px}.brand{gap:9px}.brand h1{font-size:20px;line-height:1.08}.brand small{font-size:9px;letter-spacing:1.1px}.brand-mark{border:0;border-radius:0;width:64px;height:65px}.geneva-logo{width:100%;height:100%}.header-verse{margin-top:5px;font-size:11px;color:#e4edf9}
+main{padding-top:8px}.demo{background:transparent;border:0;color:#718397;padding:4px 3px;font-size:10px}
+.card{border:1px solid #dfe8f3;border-radius:16px;box-shadow:0 2px 9px #163e6910}
+.hero{background:linear-gradient(180deg,#082b5659 0%,#082b5685 55%,#082b56e8 100%),url("https://commons.wikimedia.org/wiki/Special:FilePath/Jet%20d%27eau%2C%20Geneva.jpg?width=1280") center 48%/cover no-repeat;min-height:340px;border:0;border-radius:18px;padding:28px 22px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero:before,.hero:after{display:none}.hero-content{position:relative;z-index:1}.hero .eyebrow{color:#e4edf9;font-size:11px;letter-spacing:1.4px}.hero h2{font-size:35px;max-width:420px;margin:12px 0 12px;line-height:1.05;color:white}.hero-sub{font-size:15px!important;max-width:340px;line-height:1.5;color:#fff!important;font-style:normal!important}.hero-cta{margin:22px 0 0;background:linear-gradient(180deg,#0879e2,#00459f);color:white;max-width:270px;border:1px solid #b8d6f1;box-shadow:0 3px 8px #001d4580}.hero-credit{font-size:9px;color:#e4eefa;opacity:.75;text-align:right;margin-top:18px}
+.tile{background:white;box-shadow:0 2px 8px #092a4c12;border:1px solid #dce7f2}.tile span{background:#e8f2fc;color:#0865b7}.tile:nth-child(4) span{background:#e8f2fc;color:#0865b7}
+.ui-icon{width:27px;height:27px;display:block}.tile .ui-icon{width:34px;height:34px}.nav{background:#fff;border-top:1px solid #dce5f0;border-radius:0;box-shadow:0 -3px 12px #112e4810}.nav button{color:#162538}.nav button.active{color:#0968c5}.nav button b{height:26px}.nav .ui-icon{width:24px;height:24px}
+.btn{background:linear-gradient(180deg,#087ce7,#00479e);color:white;border:1px solid #a9c8e7;box-shadow:0 2px 5px #0c47851a}.btn.ghost{background:#eff5fc;border-color:#d9e6f4;color:#095aa9;box-shadow:none}
+.chip.active{background:linear-gradient(180deg,#087ce7,#00479e)}.section>h2{font-size:23px}
+@media(max-width:390px){.hero h2{font-size:31px}.hero{min-height:330px}.brand h1{font-size:19px}}
