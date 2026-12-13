@@ -683,9 +683,9 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div id="hospitalityActionCenter" class="action-center"></div>
 <div id="hospitalityList" class="talklist"></div>
 <details id="hospitalityVolunteerV3281" class="hosp-volunteer-v3281">
- <summary><div>Volunteer Coordination<br><span>Open needs, offers and assignments</span></div><span>Open ›</span></summary>
+ <summary><div>Volunteer opportunities<br><span>Offer your help or review your own offers</span></div><span>Open ›</span></summary>
  <div class="hosp-volunteer-body-v3281">
-  <div class="hosp-volunteer-head-v3281"><div class="fieldhint">Volunteer responses are managed inside Hospitality.</div><button type="button" onclick="loadVolunteerBoard()">↻ Refresh</button></div>
+  <div class="hosp-volunteer-head-v3281"><button type="button" onclick="loadVolunteerBoard()">↻ Refresh opportunities</button></div>
   <div id="volunteerList" class="talklist"></div>
  </div>
 </details>
@@ -2565,9 +2565,9 @@ function volunteerNeedShortV3223(n){
  }
  return displayNeedTitle(n);
 }
-function volunteerNeedRowV3223(n,fallbackDate){
- const mine=volunteerOffers.find(o=>o.need_id===n.id&&o.volunteer_id===profile.id&&o.status==='offered');
- const assigned=volunteerAssignments.find(a=>a.need_id===n.id&&a.active!==false);
+function volunteerNeedRowV3223(n,fallbackDate,offers,assignments){
+ const mine=offers.find(o=>o.need_id===n.id&&o.volunteer_id===profile.id&&o.status==='offered');
+ const assigned=assignments.find(a=>a.need_id===n.id&&a.active!==false);
  const assignedName=assigned?.guest_offer_id?'Guest volunteer':personName(assigned?.volunteer_id);
  const cat=volunteerNeedGroupV3223(n),day=volunteerNeedDateV3224(n,fallbackDate);
  const extra=!assigned&&!mine&&(cat==='Meals'||cat==='Accommodation'||cat==='City Visit'||cat==='Field Service')?`<div class="vol-extra-v3224">
@@ -2614,13 +2614,19 @@ async function loadVolunteerBoard(){
    sb.from('hospitality_visit_details').select('id,public_talks(talk_date,speakers(full_name))')
  ]);
  if(nr.error){$('volunteerList').innerHTML='<div class="card error">Volunteer setup required: '+esc(nr.error.message)+'</div>';return}
- const volunteerBoardNeeds=nr.data||[]; volunteerOffers=or.error?[]:(or.data||[]); volunteerAssignments=ar.error?[]:(ar.data||[]);
- const visits=vr.error?[]:(vr.data||[]);
- const visible=volunteerBoardNeeds.filter(n=>n.status!=='assigned'||volunteerAssignments.some(a=>a.need_id===n.id&&a.volunteer_id===profile.id&&a.active!==false));
+ const offers=or.error?[]:(or.data||[]);
+ const assignments=ar.error?[]:(ar.data||[]);
+ const visits=new Map((vr.data||[]).map(v=>[v.id,v]));
+ const today=appTodayLocalV3232();
+ const visible=(nr.data||[]).filter(n=>n.status!=='assigned'||assignments.some(a=>a.need_id===n.id&&a.volunteer_id===profile.id&&a.active!==false));
  const groups=new Map();
  visible.forEach(n=>{
-   const v=visits.find(x=>x.id===n.visit_id),t=v?.public_talks,sp=Array.isArray(t?.speakers)?t.speakers[0]:t?.speakers;
+   const t=visits.get(n.visit_id)?.public_talks;
    const date=t?.talk_date||'9999-12-31';
+   const needDate=n.need_date||n.need_type?.match(/\d{4}-\d{2}-\d{2}$/)?.[0]||t?.talk_date;
+   if(needDate&&needDate<today)return;
+   if(n.need_type==='restaurant_invitation'&&!offers.some(o=>o.need_id===n.id&&o.volunteer_id===profile.id&&o.status==='offered')&&!assignments.some(a=>a.need_id===n.id&&a.volunteer_id===profile.id&&a.active!==false))return;
+   const sp=Array.isArray(t?.speakers)?t.speakers[0]:t?.speakers;
    const key=String(n.visit_id||date+'-'+(sp?.full_name||''));
    if(!groups.has(key))groups.set(key,{date,speaker:sp?.full_name||'Visiting speaker',needs:[]});
    groups.get(key).needs.push(n);
@@ -2633,7 +2639,7 @@ async function loadVolunteerBoard(){
    const body=cats.map(cat=>{
      const rows=g.needs.filter(n=>volunteerNeedGroupV3223(n)===cat);
      if(!rows.length)return '';
-     return `<div class="vol-category-v3223"><div class="vol-category-title-v3223">${cat}<span>${rows.length}</span></div>${rows.map(n=>volunteerNeedRowV3223(n,g.date)).join('')}</div>`;
+     return `<div class="vol-category-v3223"><div class="vol-category-title-v3223">${cat}<span>${rows.length}</span></div>${rows.map(n=>volunteerNeedRowV3223(n,g.date,offers,assignments)).join('')}</div>`;
    }).join('');
    return `<details class="vol-date-v3223">
      <summary><div><b>${esc(d)}</b><span>${esc(g.speaker)}</span></div><div class="vol-counts-v3223">${open?`<em>${open} open</em>`:''}${assigned?`<i>${assigned} assigned</i>`:''}</div></summary>
