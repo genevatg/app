@@ -164,6 +164,12 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 #guestPhotoSignIn button[type="submit"]:disabled{opacity:.65}
 .guest-photo-instructions{padding:9px 10px;border-radius:8px;background:#edf5fc;color:#284962}
 #guestPhotoStatus:empty{display:none}
+.photo-portal-dialog{box-sizing:border-box;width:min(600px,calc(100% - 24px));max-height:86dvh;padding:16px;border:1px solid #d7e5f2;border-radius:16px;color:#15324f;background:white;overflow:auto}
+.photo-portal-dialog::backdrop{background:#102746a8}
+.photo-portal-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.photo-portal-top h2{margin:0 0 8px;font-size:1.22rem}
+#guestPhotoPreview{display:block;width:100%;max-height:46vh;object-fit:contain;background:#102746;border-radius:8px}
+#guestAlbumUpload button[type=submit]{background:#1556a0;color:#fff;border-color:#1556a0}
+#photoReviewButton{margin:8px 0}
 #guestPortal:has(:is(#guest-visits,#guest-hospitality,#guest-photos,#guest-more):not([hidden])) #guestMsg:not(:empty){padding:8px 10px;border-radius:8px;color:#15324f;background:#f4f9ff}
 
 #guestPortal .guestwrap:has(> #guest-home:not([hidden])){max-width:none;padding:0}
@@ -751,7 +757,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div class="privacybox"><b>Privacy</b><br>We collect your name and the email address or telephone number you choose to provide for hospitality coordination and confirmations. These details are available only to authorized coordinators and administrators and are used only for this coordination purpose. You may ask a coordinator to correct or delete your information.</div>
 </section>
 <section data-guest-page hidden id="guest-photos" aria-labelledby="guestPhotosTitle">
- <h1 class="guest-page-title" id="guestPhotosTitle">Photos</h1>
+ <h1 class="guest-page-title" id="guestPhotosTitle">My Photos</h1>
  <div class="memories-preview-v1">
   <div class="memories-head-v1"><div><h2>Moments together</h2><p>Private photo albums from hospitality visits.</p></div></div>
   <div id="guestPhotoAlbums" aria-live="polite"></div>
@@ -762,6 +768,17 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
   </form>
   <button id="guestPhotoSwitch" type="button" class="mini hidden" onclick="switchGuestPhotoEmail()">Switch email</button>
   <p class="fieldhint" id="guestPhotoStatus" role="status"></p>
+  <dialog id="guestAlbumDialog" class="photo-portal-dialog" aria-labelledby="guestAlbumTitle">
+   <div class="photo-portal-top"><h2 id="guestAlbumTitle"></h2><button class="mini" type="button" onclick="$('guestAlbumDialog').close()">Close</button></div>
+   <form id="guestAlbumUpload" onsubmit="event.preventDefault();uploadPortalPhoto(this)">
+    <label>Add a photo <input class="field" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,.heic,.heif" required></label>
+    <button type="submit" class="mini">Upload</button>
+    <p class="fieldhint">Up to 6 MB per photo.</p>
+   </form>
+   <p id="guestAlbumStatus" class="fieldhint" role="status"></p>
+   <img id="guestPhotoPreview" class="hidden" alt="">
+   <div id="guestAlbumFiles"></div>
+  </dialog>
  </div>
 </section>
 <dialog id="guestMealDialog" aria-labelledby="guestMealTitle" style="border:1px solid #dce3ea;border-radius:16px;padding:20px;width:min(360px,calc(100% - 32px));color:#17212b">
@@ -817,7 +834,13 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div id="ptCommListV3242"></div></div>
 <div id="planningToolV3243" class="pt-tool-panel-v3242 pt-planning-v3243 hidden"><div class="pt-tool-head-v3242"><b>Public Talk Planning</b><span>Monthly schedule</span></div><div class="toolbar"><input id="search" placeholder="Search speaker, event or talk…"><select id="statusFilter"><option value="">All statuses</option><option value="speaker_needed">Speaker Needed</option><option value="details_missing">Details Missing</option><option value="confirmed">Confirmed</option><option value="special_event">Special Event</option></select></div><div class="talk-month-wrap-v3233"><div id="talkMonthNavV3233" class="talk-month-nav-v3233"></div><button id="talkCurrentMonthV3233" class="talk-current-v3233" onclick="goCurrentTalkMonthV3233()">Current month</button></div><div id="talkList" class="talklist"></div></div>
 </section>
-<section id="hospitality" class="page"><div id="hospitalityTasksV3251" class="module-tasks-v3251"></div><div class="hero"><div><h1>Hospitality</h1><p class="muted">Speaker visits, arrangements and communications</p></div><button class="refresh" onclick="loadHospitality()">↻ Refresh</button></div><div id="hospitalitySummary" class="grid"></div>
+<section id="hospitality" class="page">
+ <button id="photoReviewButton" class="mini hidden" type="button" onclick="openPhotoApprovalRequests()">Photo access requests</button>
+ <dialog id="photoApprovalDialog" class="photo-portal-dialog" aria-labelledby="photoApprovalTitle">
+  <div class="photo-portal-top"><h2 id="photoApprovalTitle">Photo access requests</h2><button class="mini" type="button" onclick="$('photoApprovalDialog').close()">Close</button></div>
+  <p class="fieldhint">One approval grants this volunteer permission to view, upload and download photos for that album.</p>
+  <div id="photoApprovalRows" aria-live="polite"></div>
+ </dialog><div id="hospitalityTasksV3251" class="module-tasks-v3251"></div><div class="hero"><div><h1>Hospitality</h1><p class="muted">Speaker visits, arrangements and communications</p></div><button class="refresh" onclick="loadHospitality()">↻ Refresh</button></div><div id="hospitalitySummary" class="grid"></div>
 <div id="hospitalityUrgencyV3291" class="ops-dashboard-v3291"></div>
 <div id="hospitalityActionCenter" class="action-center"></div>
 <div id="hospitalityList" class="talklist"></div>
@@ -966,11 +989,13 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
   <details id="hPhotoDriveAutomation" ontoggle="if(this.open)loadPhotoDriveSyncStatus()">
    <summary>Automatic Drive folders</summary>
    <p id="hPhotoDriveSyncStatus" class="fieldhint" role="status"></p>
-   <p class="fieldhint">One private draft folder is created per upcoming in-person visit. The coordinator chooses when to share and publish each album.</p>
+   <p class="fieldhint">One private folder is created for each in-person visit. Photos and access approvals then stay in the portal.</p>
    <p><a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1U7q2P2D-7FJk5AxLunmoW3zl0lzEOBIs">Open the parent folder ↗</a></p>
+   <label for="hDriveWebApp">Apps Script web app URL</label><input id="hDriveWebApp" class="field" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+   <button type="button" class="mini" onclick="savePhotoDriveEndpoint(this)">Connect Google Drive</button>
    <button type="button" class="mini" onclick="preparePhotoDriveSetup(this)">Generate activation script</button>
    <div id="hPhotoDriveSetup" class="hidden">
-    <p class="fieldhint">As the Drive folder owner, <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">create an Apps Script project</a>, replace the editor contents with the script below and run <b>installHospitalityDriveSync</b>. Approve access to Drive when prompted. The code includes a private activation key.</p>
+    <p class="fieldhint">As the Drive folder owner, <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">create an Apps Script project</a>, replace the editor contents with the script below and run <b>installHospitalityDriveSync</b>. Approve access to Drive, then deploy as a Web app with Execute as Me and access set to Anyone. Paste that deployment’s /exec URL below. The endpoint checks a private key stored in the portal and the script.</p>
     <textarea id="hPhotoDriveSetupCode" class="field" rows="8" readonly aria-label="Private activation script" onclick="this.select()"></textarea>
    </div>
   </details>
@@ -1000,7 +1025,19 @@ function syncHospitalityPhotoFolders() {
       const person = visit.speaker.replace(/[\r\n/]+/g, ' ').trim().slice(0, 130);
       const name = visit.talk_date + ' - ' + person + ' [' + visit.visit_id.slice(0, 8) + ']';
       const matches = parent.getFoldersByName(name);
-      const folder = matches.hasNext() ? matches.next() : parent.createFolder(name);
+      let folder=matches.hasNext()?matches.next():null;
+      if(!folder){
+        const normalized=text=>text.normalize('NFKC').replace(/[–—]/g,'-').replace(/\s+/g,' ').trim().toLowerCase();
+        const names=parent.getFolders();
+        const candidates=[];
+        const expected=normalized(visit.talk_date+' - '+person);
+        while(names.hasNext()){
+          const existing=names.next();
+          if(normalized(existing.getName())===expected)candidates.push(existing);
+        }
+        if(candidates.length>1)throw new Error('Several folders match '+expected+'; keep a single visit folder.');
+        folder=candidates[0]||parent.createFolder(name);
+      }
       hospitalityDriveRpc('hospitality_photo_drive_register', {
         p_visit_id: visit.visit_id,
         p_drive_folder_id: folder.getId()
@@ -1011,6 +1048,68 @@ function syncHospitalityPhotoFolders() {
   } finally {
     lock.releaseLock();
   }
+}
+
+function doPost(e) {
+  let reply;
+  try {
+    const request=JSON.parse(e.postData.contents);
+    const candidate=String(request.token||'');
+    let diff=candidate.length ^ SYNC.token.length;
+    for(let i=0;i<SYNC.token.length;i++)diff|=(candidate.charCodeAt(i)||0)^SYNC.token.charCodeAt(i);
+    if(diff)throw new Error('Drive access denied.');
+    reply={ok:true,result:manageHospitalityPhoto(request)};
+  }catch(error){
+    reply={ok:false,error:error.message||'Drive operation failed.'};
+  }
+  return ContentService.createTextOutput(JSON.stringify(reply)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function manageHospitalityPhoto(request) {
+  const folder=DriveApp.getFolderById(request.folderId);
+  if(!containsDirectParent(folder,SYNC.parentId))throw new Error('This album is outside the private hospitality folder.');
+  const maxBytes=6*1024*1024;
+  const photoMime=/^image\/(?:jpeg|png|webp|gif|heic|heif|avif)$/i;
+  if(request.action==='list'){
+    const photos=[], files=folder.getFiles();
+    while(files.hasNext()&&photos.length<200){
+      const file=files.next();
+      if(!file.isTrashed()&&photoMime.test(file.getMimeType()))photos.push({id:file.getId(),name:file.getName(),size:file.getSize()});
+    }
+    return photos.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  if(request.action==='upload'){
+    const bytes=Utilities.base64Decode(request.base64);
+    if(bytes.length>maxBytes||!photoMime.test(request.mime))throw new Error('Choose a supported image under 6 MB.');
+    const signed=bytes.slice(0,12).map(x=>x&255);
+    const kind=signed.map(x=>String.fromCharCode(x)).join('');
+    const magic=(request.mime==='image/jpeg'&&signed[0]===255&&signed[1]===216&&signed[2]===255)||
+      (request.mime==='image/png'&&signed[0]===137&&kind.slice(1,4)==='PNG')||
+      (request.mime==='image/gif'&&kind.startsWith('GIF8'))||
+      (request.mime==='image/webp'&&kind.startsWith('RIFF')&&kind.slice(8)==='WEBP')||
+      (/^image\/(heic|heif|avif)$/.test(request.mime)&&kind.slice(4,8)==='ftyp');
+    if(!magic)throw new Error('The file does not match a supported photo format.');
+    const file=folder.createFile(Utilities.newBlob(bytes,request.mime,request.name));
+    return {id:file.getId(),name:file.getName(),size:file.getSize()};
+  }
+  if(request.action!=='view'&&request.action!=='download')throw new Error('Unknown photo action.');
+  const file=DriveApp.getFileById(request.fileId);
+  if(file.isTrashed()||!containsDirectParent(file,folder.getId())||!photoMime.test(file.getMimeType()))throw new Error('The photo does not belong to this album.');
+  if(request.action==='view'){
+    const thumbnail=file.getThumbnail();
+    if(thumbnail&&/^image\/(jpeg|png|webp|gif)$/i.test(thumbnail.getContentType())&&thumbnail.getBytes().length<=maxBytes){
+      return {name:file.getName(),mime:thumbnail.getContentType(),base64:Utilities.base64Encode(thumbnail.getBytes())};
+    }
+    if(!/^image\/(jpeg|png|webp|gif|avif)$/i.test(file.getMimeType()))throw new Error('A preview is not available yet. You can download the original.');
+  }
+  if(file.getSize()>maxBytes)throw new Error('This photo exceeds the 6 MB in-app transfer limit.');
+  return {name:file.getName(),mime:file.getMimeType(),base64:Utilities.base64Encode(file.getBlob().getBytes())};
+}
+
+function containsDirectParent(item,parentId) {
+  const parents=item.getParents();
+  while(parents.hasNext())if(parents.next().getId()===parentId)return true;
+  return false;
 }
 
 function hospitalityDriveRpc(name, args) {
@@ -1282,12 +1381,144 @@ async function loadGuestPhotoAlbums(){
   return;
  }
  form.classList.add('hidden');
- const {data,error}=await sb.rpc('hospitality_photo_albums_for_member');
+ const {data,error}=await sb.rpc('hospitality_photo_my_albums');
  if(request!==guestAlbumLoad)return;
- if(error){box.textContent='Albums could not be loaded. Try reopening Photos.';return}
- box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div><a class="mini" href="${esc(driveFolderLink(album.folder_id))}" target="_blank" rel="noopener noreferrer">${album.drive_access_requests?'Open or request access ↗':'Open in Google Drive ↗'}</a></article>`).join('')||'<p class="fieldhint">No albums are available for this email yet. The coordinator must share a visit album with you.</p>';
- if(data?.length)box.insertAdjacentHTML('afterbegin','<p class="fieldhint guest-photo-instructions">Open your visit album in Google Drive. If Drive asks for permission, tap Request access. The folder owner will receive your request by email. With permission to add photos, use + → File upload in the Drive app.</p>');
+ if(error){box.textContent='Albums could not be loaded. Try reopening My Photos.';return}
+ box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div>
+ ${album.access==='approved'?`<button type="button" class="mini" data-visit="${esc(album.id)}" data-title="${esc(album.title)}" onclick="openPortalAlbum(this)">Open album</button>`:
+ album.access==='declined'?'<span class="fieldhint">Access declined</span>':
+ `<button type="button" class="mini" data-visit="${esc(album.id)}" onclick="requestPortalAlbum(this)">${album.access==='pending'?'Pending · resend if needed':'Request access'}</button>`}
+ </article>`).join('')||'<p class="fieldhint">No photo albums are available yet.</p>';
 }
+async function photoPortalAction(action,visitId,args={}){
+ const {data,error}=await sb.functions.invoke('hospitality-photos',{body:{action,visitId,...args}});
+ if(error){
+  let message='The photo service could not complete the request.';
+  try{message=(await error.context.json()).error||message;}catch{}
+  throw Error(message);
+ }
+ return data;
+}
+async function requestPortalAlbum(button){
+ const status=$('guestPhotoStatus');
+ button.disabled=true;
+ try{
+  await photoPortalAction('request',button.dataset.visit);
+  await loadGuestPhotoAlbums();
+  status.textContent='Request recorded. A coordinator must approve access.';
+ }catch(error){status.textContent=error.message}
+ finally{button.disabled=false}
+}
+let portalPhotoUrl='';
+function clearPortalPhotoPreview(){
+ if(portalPhotoUrl)URL.revokeObjectURL(portalPhotoUrl);
+ portalPhotoUrl='';
+ const img=$('guestPhotoPreview');
+ img.removeAttribute('src');
+ img.alt='';
+ img.classList.add('hidden');
+}
+async function openPortalAlbum(button){
+ const dialog=$('guestAlbumDialog');
+ dialog.dataset.visit=button.dataset.visit;
+ $('guestAlbumTitle').textContent=button.dataset.title;
+ clearPortalPhotoPreview();
+ $('guestAlbumUpload').reset();
+ dialog.onclose=clearPortalPhotoPreview;
+ dialog.showModal();
+ await refreshPortalAlbum();
+}
+async function refreshPortalAlbum(){
+ const files=$('guestAlbumFiles');
+ const status=$('guestAlbumStatus');
+ const dialog=$('guestAlbumDialog');
+ const visit=dialog.dataset.visit;
+ files.innerHTML='';
+ status.textContent='Loading photos…';
+ try{
+  const data=await photoPortalAction('list',visit);
+  if(!dialog.open||dialog.dataset.visit!==visit)return;
+  status.textContent='';
+  files.innerHTML=(data||[]).map(file=>`<article class="photo-album-row"><b>${esc(file.name)}</b><div>
+  <button type="button" class="mini" data-id="${esc(file.id)}" onclick="readPortalPhoto(this,'view')">View</button>
+  <button type="button" class="mini" data-id="${esc(file.id)}" onclick="readPortalPhoto(this,'download')">Download</button>
+  </div></article>`).join('')||'<p class="fieldhint">This album is empty.</p>';
+ }catch(error){if(dialog.open&&dialog.dataset.visit===visit)status.textContent=error.message}
+}
+async function readPortalPhoto(button,action){
+ const dialog=$('guestAlbumDialog');
+ const visit=dialog.dataset.visit;
+ const status=$('guestAlbumStatus');
+ button.disabled=true;
+ status.textContent='Loading photo…';
+ try{
+  const data=await photoPortalAction(action,visit,{fileId:button.dataset.id});
+  if(!dialog.open||dialog.dataset.visit!==visit)return;
+  const bytes=Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([bytes],{type:data.mime}));
+  if(action==='view'){
+   clearPortalPhotoPreview();
+   portalPhotoUrl=url;
+   const img=$('guestPhotoPreview');
+   img.src=url;img.alt=data.name;img.classList.remove('hidden');
+   img.scrollIntoView({block:'nearest'});
+  }else{
+   const link=document.createElement('a');
+   link.href=url;link.download=data.name;document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  status.textContent='';
+ }catch(error){if(dialog.open&&dialog.dataset.visit===visit)status.textContent=error.message}
+ finally{button.disabled=false}
+}
+async function uploadPortalPhoto(form){
+ const file=form.elements.photo.files[0];
+ const button=form.querySelector('button');
+ const status=$('guestAlbumStatus');
+ if(!file)return;
+ if(file.size>6*1024*1024){status.textContent='Choose a photo under 6 MB.';return}
+ const mime=file.type||(/\.(heic|heif)$/i.test(file.name)?'image/'+file.name.split('.').pop().toLowerCase():'');
+ const dialog=$('guestAlbumDialog');
+ const visit=dialog.dataset.visit;
+ button.disabled=true;
+ status.textContent='Uploading photo…';
+ try{
+  const base64=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(String(reader.result).split(',',2)[1]);
+   reader.onerror=()=>reject(Error('Could not read this photo.'));
+   reader.readAsDataURL(file);
+  });
+  await photoPortalAction('upload',visit,{name:file.name,mime,base64});
+  if(dialog.open&&dialog.dataset.visit===visit){form.reset();await refreshPortalAlbum();}
+ }catch(error){if(dialog.open&&dialog.dataset.visit===visit)status.textContent=error.message}
+ finally{button.disabled=false}
+}
+async function openPhotoApprovalRequests(){
+ if(!canHosp())return;
+ const dialog=$('photoApprovalDialog'),rows=$('photoApprovalRows');
+ if(!dialog.open)dialog.showModal();
+ rows.textContent='Loading requests…';
+ const {data,error}=await sb.rpc('hospitality_photo_pending_member_access');
+ if(!dialog.open)return;
+ if(error){rows.textContent=error.message;return}
+ rows.innerHTML=(data||[]).map(req=>`<article class="photo-album-row"><div><b>${esc(req.email)}</b><div class="fieldhint">${esc(req.title)} · ${esc(req.date)}</div></div>
+ <div data-visit="${esc(req.visit_id)}" data-member="${esc(req.user_id)}">
+ <button type="button" class="mini" onclick="decidePhotoApproval(this,true)">Approve</button>
+ <button type="button" class="mini" onclick="decidePhotoApproval(this,false)">Decline</button></div></article>`).join('')||'<p class="fieldhint">No pending requests.</p>';
+}
+async function decidePhotoApproval(button,approve){
+ if(!canHosp())return;
+ const row=button.parentElement;
+ const buttons=row.querySelectorAll('button');
+ buttons.forEach(node=>node.disabled=true);
+ try{
+  const {error}=await sb.rpc('hospitality_photo_decide_member_access',{p_visit_id:row.dataset.visit,p_user_id:row.dataset.member,p_approve:approve});
+  if(error){alert(error.message);return}
+  await openPhotoApprovalRequests();
+ }finally{buttons.forEach(node=>node.disabled=false)}
+}
+
 async function switchGuestPhotoEmail(){
  const {error}=await sb.auth.signOut({scope:'local'});
  if(error){$('guestPhotoStatus').textContent=error.message;return}
@@ -1320,7 +1551,16 @@ let albumSettingsLoad=0;
 async function loadPhotoDriveSyncStatus(){
  const status=$('hPhotoDriveSyncStatus');
  const {data,error}=await sb.rpc('hospitality_photo_drive_status');
- status.textContent=error?'Could not load Drive sync status.':!data?'Drive authorization required.':data.last_check?'Last portal connection: '+new Date(data.last_check).toLocaleString('en-GB',{timeZone:'Europe/Zurich'}):'Activation script issued. Waiting for the first connection from Google Drive.';
+ if(!error)$('hDriveWebApp').value=data?.portal_url||'';
+ status.textContent=error?'Could not load Drive sync status.':data?.portal_url?'Drive connection saved.':!data?'Drive authorization required.':'Activation script issued. Paste the /exec URL after deployment.';
+}
+async function savePhotoDriveEndpoint(button){
+ button.disabled=true;
+ try{
+  const {error}=await sb.rpc('hospitality_photo_drive_set_endpoint',{p_url:$('hDriveWebApp').value.trim()});
+  if(error){$('hPhotoDriveSyncStatus').textContent=error.message;return}
+  await loadPhotoDriveSyncStatus();
+ }finally{button.disabled=false}
 }
 async function preparePhotoDriveSetup(button){
  if(!canHosp())return;
@@ -1789,7 +2029,7 @@ async function sendMagic(){
  const {data:{session}}=await sb.auth.getSession();
  if(session){$('authMsg').textContent='Existing session recovered. Opening the app…';await start();if(btn)btn.disabled=false;return}
  $('authMsg').textContent='Sending secure sign-in link…';
- const redirect=location.origin+location.pathname;
+ const redirect=location.origin+location.pathname+(new URLSearchParams(location.search).has('photoApproval')?'?photoApproval=1':'');
  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});
  if(error){
    const rate=/rate limit|too many/i.test(error.message||'');
@@ -1826,7 +2066,14 @@ async function start(){
 }profile=data;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userChip').textContent=(profile.full_name||profile.email)+' · '+profile.role.replaceAll('_',' ');$('accountInfo').innerHTML='<b>'+esc(profile.full_name||'')+'</b><br>'+esc(profile.email)+'<br><span class="muted">Role: '+esc(profile.role.replaceAll('_',' '))+'</span>';{
  const modules=profile.role==='admin'?'Dashboard · Public Talks · Hospitality · Trips · Account':profile.role==='hospitality_coordinator'?'Dashboard · Hospitality · Account':profile.role==='trip_coordinator'?'Dashboard · Trips · Account':'Dashboard · Hospitality · Account';
  $('buildDiagnostic').innerHTML='<b>App V3.28.3</b><br><b>Signed in as:</b> '+esc(profile.full_name||profile.email)+'<br><b>Email:</b> '+esc(profile.email||'—')+'<br><b>Role:</b> '+esc(profile.role.replaceAll('_',' '))+'<br><b>Access:</b> '+esc(modules)+'<br><b>Data:</b> Supabase · '+esc(SUPABASE_URL.replace('https://',''));
-}buildNav();if(canVolunteer()){const pr=await sb.from('profiles').select('id,full_name,email,role,active').eq('active',true);publisherProfiles=pr.error?[]:(pr.data||[])}if(canHosp())await loadVolunteerPortalUrl();await loadAll()}
+}buildNav();if(canVolunteer()){const pr=await sb.from('profiles').select('id,full_name,email,role,active').eq('active',true);publisherProfiles=pr.error?[]:(pr.data||[])}$('photoReviewButton').classList.toggle('hidden',!canHosp());
+ if(canHosp())await loadVolunteerPortalUrl();
+ await loadAll();
+ if(canHosp()&&new URLSearchParams(location.search).has('photoApproval')){
+  const url=new URL(location.href);url.searchParams.delete('photoApproval');history.replaceState(null,'',url);
+  showPage('hospitality');await openPhotoApprovalRequests();
+ }
+}
 function buildNav(){let items=[['dashboard','Dashboard']];if(canTalks())items.push(['talks','Public Talks']);if(canHosp()||canVolunteer())items.push(['hospitality','Hospitality']);if(canTrips())items.push(['trips','Trips']);items.push(['account','Account']);$('nav').innerHTML=items.map((x,i)=>`<button class="${i===0?'active':''}" data-page="${x[0]}">${x[1]}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>showPage(b.dataset.page,b))}
 function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='hospitality'){if(canHosp())loadHospitality();if(canVolunteer())loadVolunteerBoard()}}
 async function loadAll(){if(canTalks()){const [tr,sr,br,tc,sc,th]=await Promise.all([sb.from('public_talks').select('id,talk_date,meeting_time,speaker_id,talk_number,song_number,delivery_method,total_persons,final_prayer_mode,final_prayer_brother_id,admin_status,event_title,special_event_contact_name,special_event_contact_phone,special_event_start_date,special_event_end_date,admin_comments,speakers(full_name,congregation,city,state_region,country,timezone,email,phone)').order('talk_date'),sb.from('speakers').select('id,full_name,congregation,city,state_region,country,timezone,email,phone,active').eq('active',true).order('full_name'),sb.from('local_brothers').select('id,full_name,appointment,active').eq('active',true).order('full_name'),sb.from('talk_catalog').select('*').order('talk_number'),sb.from('song_catalog').select('song_number,title,active').eq('active',true).order('song_number'),sb.from('talk_history_entries').select('talk_date,talk_number,speaker_name,congregation,delivery_method').order('talk_date')]);if(tr.error){$('upcoming').innerHTML='<div class="card error">'+esc(tr.error.message)+'</div>';return}talks=tr.data||[];speakers=(sr.data||[]).map(x=>({...x,available_talks:x.available_talks||[]}));localBrothers=br.data||[];talkCatalog=tc.data||[];songCatalog=sc.data||[];talkHistory=th.error?[]:(th.data||[]);renderMetrics();renderTalks();fillSpeakers();fillLocalBrothers();fillCatalogs()}else{$('mNeed').textContent='—';$('mMissing').textContent='—';$('mConfirmed').textContent='—';$('mSpecial').textContent='—';$('upcoming').innerHTML='<div class="card muted">Your role does not include Public Talk management.</div>'}}
