@@ -682,7 +682,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div id="hospitalityUrgencyV3291" class="ops-dashboard-v3291"></div>
 <div id="hospitalityActionCenter" class="action-center"></div>
 <div id="hospitalityList" class="talklist"></div>
-<details id="hospitalityVolunteerV3281" class="hosp-volunteer-v3281">
+<details id="hospitalityVolunteerV3281" class="hosp-volunteer-v3281 hidden">
  <summary><div>Volunteer opportunities<br><span>Offer your help or review your own offers</span></div><span>Open ›</span></summary>
  <div class="hosp-volunteer-body-v3281">
   <div class="hosp-volunteer-head-v3281"><button type="button" onclick="loadVolunteerBoard()">↻ Refresh opportunities</button></div>
@@ -2057,7 +2057,7 @@ volunteerAssignments=ar.error?[]:(ar.data||[]);publisherProfiles=pr.error?[]:(pr
  accommodationAllocations=alloc.error?[]:(alloc.data||[]);
  if(!ac.error){const details=new Map((ac.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(details.get(x.id)||{})}));}
  renderHospitality();
- if(canVolunteer()) await loadVolunteerBoard();
+ $('hospitalityVolunteerV3281').classList.add('hidden');
  if(hiddenJoins>0){
   $('hospitalityList').insertAdjacentHTML('afterbegin','<div class="notice"><b>Access check:</b> '+hiddenJoins+' Hospitality visit(s) still cannot read their linked Public Talk. Please verify the Hospitality read policy.</div>');
  }
@@ -2226,41 +2226,19 @@ function openWithdrawalWhatsApp(visitId,needId){
  const a=n?activeAssignment(n):null;if(!v||!n||!a)return alert('Withdraw error: visit='+(!!v)+' need='+(!!n)+' assignment='+(!!a));
  location.assign(whatsappTextUrl(withdrawalWhatsAppText(v,n,assignedDisplay(a))));
 }
-  async function withdrawAssignment(visitId,needId,assignmentId){
-  if(!assignmentId){
-    alert('Assignment ID missing.');
-    return;
-  }
-
-  if(!confirm('Withdraw this assignment and reopen the need?'))return;
-
-  const {error}=await sb
-    .from('hospitality_volunteer_assignments')
-    .update({
-      active:false,
-      updated_at:new Date().toISOString()
-    })
-    .eq('id',assignmentId);
-
-  if(error){
-    alert('Could not withdraw assignment: '+error.message);
-    return;
-  }
-
-  const {error:needError}=await sb
-    .from('hospitality_needs')
-    .update({
-      status:'open',
-      updated_at:new Date().toISOString()
-    })
-    .eq('id',needId);
-
-  if(needError){
-    alert('Assignment withdrawn, but need could not be reopened: '+needError.message);
-    return;
-  }
-
+async function withdrawAssignment(needId,assignmentId,guestOfferId,button){
+ if(!canHosp()||!confirm('Withdraw this assignment and reopen the need if help is still required?'))return;
+ button.disabled=true;
+ try{
+  const {error}=await sb.rpc('volunteer_manager_withdraw_assignment',{
+   p_need_id:needId,p_assignment_id:assignmentId||null,p_guest_offer_id:guestOfferId||null
+  });
+  if(error){alert('Could not withdraw assignment: '+error.message);return}
   await loadHospitality();
+  $('hospVolunteerDetails')?.classList.add('open');
+ }finally{
+  button.disabled=false;
+ }
 }
   function toggleHospDisclosureV3182(id){
  const el=document.getElementById(id); if(el)el.classList.toggle('open');
@@ -2338,6 +2316,14 @@ function renderHospitalityActionCenter(future){
      const alternates=r.slice(1);
      return `<div class="quick-offer"><div><b>${esc(actionNeedName(n))}</b><br><span>${offerNameWithDetailV3226(best,n)}</span> <span class="backup-note">Suggested · ${best.score} previous assignment${best.score===1?'':'s'}</span>${alternates.length?`<div class="backup-note"><b>Other offers:</b> ${alternates.map(x=>offerNameWithDetailV3226(x,n)).join(' · ')}</div>`:''}</div>${n.need_type==='accommodation'?`<label style="font-size:12px;display:grid;gap:3px">Places to assign<input class="field" id="quickAccCount_${n.id}" type="number" min="1" max="${Math.min(Number(n.quantity)||20,Number((guestVolunteerOffers||[]).find(g=>g.id===best.id)?.accommodation_capacity)||20)}" value="${Math.min(Number(n.quantity)||1,Number((guestVolunteerOffers||[]).find(g=>g.id===best.id)?.accommodation_capacity)||1)}" style="width:90px" onclick="event.stopPropagation()"></label>`:''}<button class="quick-assign" onclick="event.stopPropagation();quickAssign('${n.id}','${best.kind}','${best.id}')">Assign</button></div>`;
    }).join('');
+   const confirmedAssignments=x.needs.flatMap(need=>{
+     const assignments=volunteerAssignments.filter(a=>a.need_id===need.id&&a.active!==false);
+     const allocations=need.need_type==='accommodation'?accommodationAllocations.filter(a=>a.need_id===need.id):[];
+     return [
+       ...assignments.map(assignment=>({need,assignment,allocation:allocations.find(a=>a.guest_offer_id===assignment.guest_offer_id)})),
+       ...allocations.filter(a=>!assignments.some(assignment=>assignment.guest_offer_id===a.guest_offer_id)).map(allocation=>({need,allocation}))
+     ];
+   });
    const still=x.open.map(actionNeedName);
    // Read-only audit: withdrawn accommodation offers must never count as assignable.
    const withdrawnAccommodation=x.needs.filter(n=>String(n.need_type||'').toLowerCase().includes('accommodation')).flatMap(n=>
@@ -2352,10 +2338,10 @@ function renderHospitalityActionCenter(future){
      ${visitTransportStatus}
      ${offers}
      ${x.offered.length?`<button class="quick-assign visit-bulk" onclick="event.stopPropagation();bulkAssignMergedVisitV3227('${x.visitIds.join(',')}')">Assign suggested for this visit</button>`:''}
-     ${x.assigned.length?`<details class="coord-sub-v3227"><summary>Assigned · ${x.assigned.length}</summary><div class="action-summary">${x.assigned.map(n=>{const alts=alternateOffersForAssignedNeed(n);const aa=activeAssignment(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa))}</b></span><div class="assignment-actions-v3222"><button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${x.v.id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button><button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${x.v.id}','${n.id}','${aa?.id||''}')" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
+     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assigned · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}</span><div class="assignment-actions-v3222">${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
      ${still.length?`<details class="coord-sub-v3227"><summary>Still needed · ${still.length}</summary><div class="action-summary">${esc(still.join(' · '))}</div></details>`:''}
      ${withdrawnAccommodation.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Withdrawn accommodation offers · ${withdrawnAccommodation.length}</summary><div class="action-summary">${withdrawnAccommodation.map(o=>`<div style="padding:8px 0;border-bottom:1px solid #e7edf3"><b>${esc(o.name)}</b> · Withdrawn${o.capacity?' · Capacity: '+esc(String(o.capacity)):''}${o.types.length?' · '+esc(o.types.join(', ')):''}${o.date?' · '+esc(new Date(o.date).toLocaleDateString('en-GB')):''}<div class="backup-note">Historical record only — not available for assignment.</div></div>`).join('')}</div></details>`:''}
-     <div class="status-chips"><span class="status-chip">${x.open.length} open</span><span class="status-chip">${x.offered.length} offered</span><span class="status-chip">${x.assigned.length} assigned</span></div>
+     <div class="status-chips"><span class="status-chip">${x.open.length} open</span><span class="status-chip">${x.offered.length} offered</span><span class="status-chip">${confirmedAssignments.length} assigned</span></div>
    </div>`;
  }).join('');
  box.innerHTML=top+`<div id="hospVolunteerDetails" class="hosp-disclosure"><button class="hosp-disclosure-btn" onclick="toggleHospDisclosureV3182('hospVolunteerDetails')"><span>Volunteer coordination · ${coordinationRows.length} visit${coordinationRows.length===1?'':'s'}</span><span class="chev">⌄</span></button><div class="hosp-disclosure-body">${cards||'<div class="card muted">No volunteer coordination currently required.</div>'}</div></div>`;
@@ -2606,7 +2592,8 @@ async function offerHelpV3224(needId,cat){
  await loadVolunteerBoard();
 }
 async function loadVolunteerBoard(){
- if(!canVolunteer())return;
+ if(!canVolunteer()||canHosp())return;
+ $('hospitalityVolunteerV3281').classList.remove('hidden');
  const [nr,or,ar,vr]=await Promise.all([
    sb.from('hospitality_needs').select('*').in('status',['open','offers_received','assigned']).order('created_at'),
    sb.from('hospitality_volunteer_offers').select('*'),
