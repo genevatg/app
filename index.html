@@ -7,15 +7,40 @@
 <title>Geneva TG Coordination · V3.9 Volunteer Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function guestPortalPage(){
+ const id=location.hash.slice(1);
+ return ['guest-home','guest-visits','guest-hospitality','guest-photos','guest-more'].includes(id)?id:'guest-home';
+}
+function renderGuestPortalPage(){
+ const portal=document.getElementById('guestPortal');
+ if(!portal||portal.classList.contains('hidden'))return;
+ const id=guestPortalPage();
+ portal.querySelectorAll('[data-guest-page]').forEach(page=>{page.hidden=page.id!==id});
+ portal.querySelectorAll('.guest-mobile-nav a').forEach(link=>{
+  const active=link.hash==='#'+id;
+  link.classList.toggle('guest-nav-active',active);
+  if(active)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ });
+}
+function guestNavJumpV335(id,event){
+ event?.preventDefault();
+ if(guestPortalPage()!==id){
+  history.pushState(null,'','#'+id);
+  const feedback=document.getElementById('guestMsg');
+  if(feedback)feedback.textContent='';
+ }
+ renderGuestPortalPage();
+ window.scrollTo(0,0);
+}
 function guestJumpToSectionV336(id){
- const el=document.getElementById(id);
- if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+ const target=document.getElementById(id);
+ const page=target?.closest('[data-guest-page]');
+ if(page&&page.id!==guestPortalPage())guestNavJumpV335(page.id);
+ target?.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function guestNavJumpV335(id,el){
- const node=document.getElementById(id);
- if(node)node.scrollIntoView({behavior:'smooth',block:'start'});
- document.querySelectorAll('.guest-mobile-nav a').forEach(a=>a.classList.toggle('guest-nav-active',a===el));
-}
+window.addEventListener('popstate',renderGuestPortalPage);
+window.addEventListener('hashchange',renderGuestPortalPage);
 </script>
 <script>
   // V3.9.5 — grouped Hospitality Action Center with bulk suggested assignment.
@@ -113,6 +138,18 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;color:#38536c;text-decoration:none;font-size:11px;font-weight:600}
 .guest-mobile-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .guest-mobile-nav a.guest-nav-active{color:#0877c8;font-weight:800}
+#guestPortal [data-guest-page][hidden]{display:none!important}
+#guestPortal .guest-page-title{font-size:1.5rem;color:#123153;margin:14px 0}
+.guest-home-banner{padding:19px 18px;margin:12px 0 16px;border-radius:16px;background:linear-gradient(125deg,#103153,#1b5a89);color:white}
+.guest-home-banner h1{margin:0;font-size:1.6rem;color:inherit}
+.guest-home-programme h2{margin:0 0 6px;font-size:1.25rem;color:#123153}
+.guest-home-programme h3{margin:8px 0 5px;font-size:1.05rem}
+.guest-home-programme ul{list-style:none;margin:10px 0 0;padding:0}
+.guest-home-programme li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #e3eaf2}
+.guest-home-programme li span{font-size:.8rem;color:#415b73;text-align:right}
+.guest-home-programme time{display:inline-block;color:#124985;font-weight:700}
+#guestPortal .guest-mobile-nav a span{text-align:center;line-height:1.15}
+
 .guestportal #guest-home,.guestportal #guest-visits,.guestportal #guest-hospitality,.guestportal #guest-photos,.guestportal #guest-more{scroll-margin-top:105px}
 @media(min-width:850px){.guest-mobile-nav{left:50%;right:auto;width:min(100%,620px);transform:translateX(-50%);border:1px solid #d9e4ee;border-bottom:0;border-radius:16px 16px 0 0}}
 
@@ -645,10 +682,17 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 </section>
 <section id="guestPortal" class="guestportal hidden">
 <header><div class="headrow"><div class="brand"><b>Geneva TG Volunteer</b><span>Hospitality volunteer portal</span></div><div class="userchip">Guest access</div></div></header>
-<div class="guestwrap"><div class="guestintro"><h1 style="margin-bottom:5px">Volunteer</h1><p class="muted">See current hospitality needs and offer your help. No account is required.</p></div>
+<div class="guestwrap">
+<section id="guest-home" data-guest-page>
+ <div class="guest-home-banner"><h1>Welcome to Geneva TG</h1></div>
+ <div id="guestHomeProgramme" class="card guest-home-programme" aria-live="polite">Loading the next meeting…</div>
+</section>
+<section id="guest-more" data-guest-page hidden><h1 class="guest-page-title">More</h1>
+<div class="card"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Email confirmations are not active yet; no email is sent at present.</div></div>
 <div class="privacybox"><b>Privacy</b><br>We collect your name and the email address or telephone number you choose to provide for hospitality coordination and confirmations. These details are available only to authorized coordinators and administrators and are used only for this coordination purpose. You may ask a coordinator to correct or delete your information.</div>
-<div class="card" id="guest-more"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Email confirmations are not active yet; no email is sent at present.</div></div>
-<section id="guest-photos" class="memories-preview-v1" aria-labelledby="memoriesTitleV1"><div class="memories-head-v1"><div><span class="memories-eyebrow-v1">HOSPITALITY MEMORIES</span><h2 id="memoriesTitleV1">📷 Moments together</h2><p>Photos from meals, outings and ministry during our visiting speakers' stays.</p></div><span class="memories-cloud-v1">Google Drive</span></div><div class="memories-grid-v1"><div><strong>Albums by visit</strong><span>Each speaker's visit will have its own private album.</span></div><div><strong>Upload & download</strong><span>Available after email verification and Drive connection.</span></div></div><div class="memories-notice-v1">🔒 Coming soon · Private photo sharing is not active yet. No files are uploaded or shared from this page.</div></section><h2 id="guest-visits">Current needs</h2><div id="guest-hospitality"><dialog id="guestMealDialog" aria-labelledby="guestMealTitle" style="border:1px solid #dce3ea;border-radius:16px;padding:20px;width:min(360px,calc(100% - 32px));color:#17212b">
+</section>
+<section data-guest-page hidden id="guest-photos" class="memories-preview-v1" aria-labelledby="memoriesTitleV1"><div class="memories-head-v1"><div><span class="memories-eyebrow-v1">HOSPITALITY MEMORIES</span><h2 id="memoriesTitleV1">📷 Moments together</h2><p>Photos from meals, outings and ministry during our visiting speakers' stays.</p></div><span class="memories-cloud-v1">Google Drive</span></div><div class="memories-grid-v1"><div><strong>Albums by visit</strong><span>Each speaker's visit will have its own private album.</span></div><div><strong>Upload & download</strong><span>Available after email verification and Drive connection.</span></div></div><div class="memories-notice-v1">🔒 Coming soon · Private photo sharing is not active yet. No files are uploaded or shared from this page.</div></section>
+<dialog id="guestMealDialog" aria-labelledby="guestMealTitle" style="border:1px solid #dce3ea;border-radius:16px;padding:20px;width:min(360px,calc(100% - 32px));color:#17212b">
   <h2 id="guestMealTitle" style="margin:0 0 14px">Meal offer</h2>
   <form id="guestMealForm" style="display:grid;gap:10px">
     <label for="guestMealStyle">How would you like to host this meal?</label>
@@ -663,13 +707,13 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
     <button class="secondary" type="button" onclick="$('guestMealDialog').close()">Close</button>
   </form>
 </dialog>
-<div id="guestNeeds"></div><div id="guestMsg" class="guestmsg muted"></div></div></div>
+<div id="guestNeeds"></div><div id="guestMsg" class="guestmsg muted" role="status"></div></div>
 <nav class="guest-mobile-nav" aria-label="Volunteer navigation">
- <a href="#guest-home" onclick="guestNavJumpV335('guest-home',this)" class="guest-nav-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/></svg><span>Home</span></a>
- <a href="#guest-visits" onclick="guestNavJumpV335('guest-visits',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg><span>Visits</span></a>
- <a href="#guest-hospitality" onclick="guestNavJumpV335('guest-hospitality',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-3a6 6 0 0 1 12 0v3M15 15a5 5 0 0 1 7 5v1"/></svg><span>Hospitality</span></a>
- <a href="#guest-photos" onclick="guestNavJumpV335('guest-photos',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-6 4 4 3-3 5 5"/></svg><span>Photos</span></a>
- <a href="#guest-more" onclick="guestNavJumpV335('guest-more',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>More</span></a>
+ <a href="#guest-home" onclick="guestNavJumpV335('guest-home',event)" class="guest-nav-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/></svg><span>Home</span></a>
+ <a href="#guest-visits" onclick="guestNavJumpV335('guest-visits',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg><span>Visits</span></a>
+ <a href="#guest-hospitality" onclick="guestNavJumpV335('guest-hospitality',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-3a6 6 0 0 1 12 0v3M15 15a5 5 0 0 1 7 5v1"/></svg><span>My Hospitality</span></a>
+ <a href="#guest-photos" onclick="guestNavJumpV335('guest-photos',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-6 4 4 3-3 5 5"/></svg><span>Photos</span></a>
+ <a href="#guest-more" onclick="guestNavJumpV335('guest-more',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span>More</span></a>
 </nav></section>
 <div id="app" class="hidden">
 <header><div class="headrow"><div class="brand"><b>Geneva TG Coordination</b><span>Shared coordination workspace · RC2.3 Production Candidate</span></div><div id="userChip" class="userchip"></div></div></header>
@@ -855,7 +899,7 @@ async function saveGuestContact(needId){const c=validateGuestContact();const {er
 function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuestName',JSON.stringify(n));return n}
 function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||''}catch(e){}}
 function guestNeedLabel(n){return n.need_type==='restaurant_invitation'?'Restaurant invitation':String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
-async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}history.replaceState(null,'',location.pathname+location.search)}}
+async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();renderGuestPortalPage();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){guestNavJumpV335('guest-hospitality');target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}}}
 
 function restaurantMapsSearchUrl(query){
  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
@@ -1050,14 +1094,39 @@ async function saveGuestRestaurantVenue(id,form){
  const rpc=form.dataset.organizer==='true'?'hospitality_restaurant_save_venue':'hospitality_restaurant_suggest';
  await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),rpc,{p_name:data.get('venueName'),p_url:url});
 }
+function guestProgrammeDate(iso){
+ const [year,month,day]=iso.split('-').map(Number);
+ return new Date(year,month-1,day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function guestHomeHospitality(result){
+ const programme=result.data;
+ const header='<h2>Next meeting</h2>';
+ if(result.error)return header+'<p class="fieldhint">The programme could not be loaded.</p>';
+ if(!programme)return header+'<p class="fieldhint">No upcoming meeting is listed.</p>';
+ const items=programme.items||[];
+ const statuses={open:'Help needed',offers_received:'Offers received',assigned:'Assigned',completed:'Completed'};
+ return `${header}<time datetime="${esc(programme.date)}">${esc(guestProgrammeDate(programme.date))}</time>
+  ${programme.time?' · '+esc(programme.time.slice(0,5)):''}
+  ${programme.speaker||programme.event?`<h3>${esc(programme.speaker||programme.event)}</h3>`:''}
+  <h3>Hospitality programme</h3>
+  ${items.length?`<ul>${items.map(item=>{
+   const meal=item.type?.match(/^meal_(breakfast|lunch|dinner)_/);
+   const title=meal?(meal[1][0].toUpperCase()+meal[1].slice(1)):item.title||item.type.replaceAll('_',' ');
+   const date=item.date!==programme.date?guestProgrammeDate(item.date)+' · ':'';
+   return `<li><div><b>${esc(title)}</b>${item.restaurant?`<div class="fieldhint">${esc(item.restaurant)}</div>`:''}</div><span>${esc(date+statuses[item.status])}</span></li>`;
+  }).join('')}</ul>`:'<p class="fieldhint">No hospitality programme has been posted for this meeting yet.</p>'}`;
+}
 async function loadGuestNeeds(){
  const box=$('guestNeeds');
- box.innerHTML='<div class="card muted">Loading opportunities…</div>';
+ $('guestHomeProgramme').innerHTML='<h2>Next meeting</h2><p class="fieldhint">Loading the programme…</p>';
+ box.innerHTML='<div id="guest-visits" data-guest-page hidden class="card muted">Loading visits…</div><div id="guest-hospitality" data-guest-page hidden class="card muted">Loading your assignments…</div>';
+ renderGuestPortalPage();
 
- const [needsResult,assignedResult,progressResult,statusResult,restaurantResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
+ const [needsResult,assignedResult,progressResult,statusResult,restaurantResult,programmeResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
   p_token:guestToken,
   p_offer_key:guestOfferKey
- }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken}),loadGuestRestaurantMeals()]);
+ }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken}),loadGuestRestaurantMeals(),sb.rpc('volunteer_portal_next_hospitality',{p_token:guestToken})]);
+ $('guestHomeProgramme').innerHTML=guestHomeHospitality(programmeResult);
  const restaurantMeals=restaurantResult.error?[]:(restaurantResult.data||[]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
@@ -1076,7 +1145,8 @@ async function loadGuestNeeds(){
  const needStatuses=new Map((statusResult.error?[]:(statusResult.data||[])).map(x=>[x.need_id,x.need_status]));
  const assignedIds=new Set(myAssignments.map(x=>x.need_id));
  if(error){
-  box.innerHTML='<div class="card error">This volunteer link is invalid or no longer active.</div>';
+  box.innerHTML='<div id="guest-visits" data-guest-page hidden class="card error">This volunteer link is invalid or no longer active.</div><div id="guest-hospitality" data-guest-page hidden class="card error">This volunteer link is invalid or no longer active.</div>';
+  renderGuestPortalPage();
   return;
  }
 
@@ -1085,11 +1155,6 @@ async function loadGuestNeeds(){
  const rows=(data||[]).filter(n=>n.need_type!=='restaurant_invitation'||n.my_offer)
   .filter(n=>!assignedIds.has(n.need_id)||
     (n.need_type==='accommodation'&&Number(accommodationProgress.get(n.need_id)?.remaining_places)>0));
-
- if(!rows.length&&!myAssignments.length&&!restaurantMeals.length&&!restaurantResult.error){
-  box.innerHTML='<div class="card"><b>Everything is covered 🎉</b><div class="fieldhint">There are no open hospitality opportunities at the moment. Thank you for your willingness to help.</div></div>';
-  return;
- }
 
  const groups=new Map();
 
@@ -1266,19 +1331,17 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  const cards=renderGuestCards(upcoming);
  const archiveCards=renderGuestCards([...past].reverse(),true);
  const myOffers=upcoming.flatMap(([,needs])=>needs).filter(n=>n.my_offer);
- const guestQuickLinksV336=`<div class="guest-quicklinks-v336" aria-label="My hospitality shortcuts">
-  <button type="button" onclick="guestJumpToSectionV336('guest-my-tasks')"><strong>${currentAssignmentsV334.length}</strong><span>My tasks</span></button>
-  <button type="button" onclick="guestJumpToSectionV336('guest-my-offers')"><strong>${myOffers.length}</strong><span>My offers</span></button>
-  <button type="button" onclick="guestJumpToSectionV336('guest-available')"><strong>↗</strong><span>Available needs</span></button>
- </div>`;
-
-
  box.innerHTML=`
-  ${guestQuickLinksV336}
+  <section id="guest-hospitality" data-guest-page hidden>
+   <h1 class="guest-page-title">My Hospitality</h1>
   <div id="guest-my-tasks"></div>
-  ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button>${restaurantMeals.some(m=>m.need_id===a.need_id&&m.organizer)?`<button type="button" class="mini" onclick="guestJumpToSectionV336('restaurant_${esc(restaurantMeals.find(m=>m.need_id===a.need_id&&m.organizer).id)}')">Manage restaurant</button>`:''}<button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
+  ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>Upcoming assignments</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div id="guestAssignment_${esc(a.need_id)}" style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button>${restaurantMeals.some(m=>m.need_id===a.need_id&&m.organizer)?`<button type="button" class="mini" onclick="guestJumpToSectionV336('restaurant_${esc(restaurantMeals.find(m=>m.need_id===a.need_id&&m.organizer).id)}')">Manage restaurant</button>`:''}<button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
   ${pastAssignmentsV334.length?`<details class="card" style="margin-bottom:14px;border-color:#dce4ed"><summary style="cursor:pointer;font-weight:800">📁 Past assignments (${pastAssignmentsV334.length})</summary><div class="fieldhint" style="margin:8px 0">Completed dates are archived automatically. Your history remains available here.</div>${pastAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb"><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''} · Past assignment</div></div>`).join('')}</details>`:''}
-  <div id="guest-my-offers"></div>
+  ${!myAssignments.length?'<div class="card muted">You have no hospitality assignments yet.</div>':''}
+  </section>
+  <section id="guest-visits" data-guest-page hidden>
+   <h1 class="guest-page-title">Visits</h1>
+   <div id="guest-my-offers"></div>
   ${myOffers.length?`
    <div class="card" style="margin-bottom:14px;background:#f2fbf5;border-color:#b7dfc5">
     <b>✓ My offers</b>
@@ -1287,6 +1350,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   `:''}
 
   <div id="guest-available" style="margin-bottom:10px">
+  ${!guestName().first_name||!guestName().last_name?'<button type="button" class="mini" onclick="guestNavJumpV335(\'guest-more\')">Add your name to offer help</button>':''}
   <div id="guestRestaurantMeals">${restaurantResult.error?'<p class="fieldhint">Restaurant meals could not be loaded.</p>':guestRestaurantCards(restaurantMeals)}</div>
    <b style="font-size:18px">Upcoming opportunities</b>
    <div class="fieldhint">Choose a visit to see where help is still needed.</div>
@@ -1294,7 +1358,9 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 
   ${cards||'<div class="card muted">No upcoming hospitality needs at the moment.</div>'}
   ${past.length?'<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:800">📁 Past hospitality ('+past.length+')</summary><div style="margin-top:12px">'+archiveCards+'</div></details>':''}
+  </section>
  `;
+ renderGuestPortalPage();
 }
 function guestCalendarDateV331(iso){
  const d=String(iso||'').slice(0,10);
@@ -1324,7 +1390,7 @@ async function guestCancelAssignment(needId){
  if(!error)await loadGuestNeeds();
 }
 async function guestAccommodationOffer(needId){
- const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Please enter your first and last name first.';return}
+ const n=saveGuestName();if(!n.first_name||!n.last_name){$('guestMsg').textContent='Enter your first and last name in More before offering help.';return}
  try{validateGuestContact()}catch(e){$('guestMsg').textContent=e.message;return}
  const cap=Number($('accCapacity_'+needId)?.value||0),types=[...document.querySelectorAll('[data-acc-type="'+needId+'"]:checked')].map(x=>x.value);
  if(!Number.isInteger(cap)||cap<1||cap>20||!types.length){$('guestMsg').textContent='Select 1–20 guests and a guest type.';return}
@@ -1358,7 +1424,7 @@ async function guestOffer(needId,mealStyle){
  const message=$('guestMsg');
  try{
   const name=saveGuestName();
-  if(!name.first_name||!name.last_name)throw Error('Please enter your first and last name first.');
+  if(!name.first_name||!name.last_name)throw Error('Enter your first and last name in More before offering help.');
   validateGuestContact();
   const args={p_token:guestToken,p_need_id:needId,p_first_name:name.first_name,p_last_name:name.last_name,p_offer_key:guestOfferKey};
   const rpc=mealStyle?'volunteer_portal_offer_meal':'volunteer_portal_offer';
