@@ -129,6 +129,9 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .restaurant-guide article{background:white;border:1px solid #dce6f1;border-radius:12px;padding:12px;margin:8px 0}
 .restaurant-guide nav{margin-top:12px}.restaurant-guide button[aria-pressed="true"]{background:#174b87;color:white}
 .restaurant-guide-actions{margin-top:8px}.restaurant-guide-actions a{display:inline-flex;padding:5px 2px}
+#guestRestaurantMeals form button.restaurant-confirm{background:#1556a0;color:#fff;border:1px solid #1556a0;font-weight:700;margin-top:6px}
+#guestRestaurantMeals form button.restaurant-confirm:disabled{opacity:.65}
+#guestRestaurantMeals form button.restaurant-confirm:focus-visible{outline:2px solid #1556a0;outline-offset:2px}
 
 </style>
 <style>
@@ -981,8 +984,10 @@ function guestRestaurantCards(meals){
      </div>
      <form style="margin-top:8px" data-organizer="${meal.organizer}" onsubmit="event.preventDefault();saveGuestRestaurantVenue('${id}',this)">
       <label>Restaurant name<input class="field" name="venueName" required maxlength="120" placeholder="Enter any restaurant" value="${esc(selection?.name||'')}"></label>
-      <label>Restaurant or Google Maps link (optional)<input class="field" name="venueUrl" type="url" maxlength="500" value="${esc(selection?.url||'')}"></label>
-      <button type="submit" class="mini">${meal.organizer?'Confirm restaurant':'Save suggestion'}</button>
+      <p class="fieldhint">In Google Maps, open the restaurant, choose Share, then copy the link. Return here to paste it.</p>
+      <label>Restaurant or Google Maps link (optional)<input class="field" name="venueUrl" type="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" onpaste="pasteRestaurantLink(event,this)" value="${esc(selection?.url||'')}"></label>
+      <button type="button" class="mini" onclick="pasteRestaurantMapsLink(this.form)">Paste Google Maps link</button>
+      <button type="submit" class="mini restaurant-confirm">${meal.organizer?'Confirm restaurant':'Save suggestion'}</button>
       ${!meal.organizer&&meal.my_suggestion?`<button type="button" class="mini" onclick="saveGuestRestaurantChange('${id}',this,'hospitality_restaurant_suggest',{p_name:null,p_url:null})">Remove my suggestion</button>`:''}
      </form>
     </details>
@@ -1024,6 +1029,59 @@ async function respondToRestaurant(id,joining,button){
   return;
  }
  await saveGuestRestaurantChange(id,button,'hospitality_restaurant_respond',{p_name:[name.first_name,name.last_name].join(' '),p_joining:joining});
+}
+function parseRestaurantMapsLink(text){
+ const links=String(text||'').match(/https:\/\/[^\s<>"']+/gi)||[];
+ for(const link of links){
+  try{
+   const url=new URL(link);
+   const host=url.hostname.toLowerCase();
+   const short=host==='maps.app.goo.gl'||(host==='goo.gl'&&url.pathname.startsWith('/maps/'));
+   const google=/^(?:(?:www|maps)\.)?google\.(?:com|ch|fr|de|it|co\.uk|com\.ph)$/.test(host);
+   if(url.protocol!=='https:'||url.username||url.password||url.href.length>500||
+    !(short||(google&&(host.startsWith('maps.')||/^\/maps(?:\/|$)/.test(url.pathname)))))continue;
+   const place=url.pathname.match(/^\/maps\/place\/([^/]+)/)?.[1];
+   let name='';
+   if(place){
+    try{name=decodeURIComponent(place.replace(/\+/g,' ')).trim()}catch{}
+    if(name.length>120||/^[-+\d.,\s]+$/.test(name)||/[<>\r\n]/.test(name))name='';
+   }
+   return {url:url.href,name};
+  }catch{}
+ }
+ return null;
+}
+function applyRestaurantMapsLink(form,place){
+ const name=form.elements.venueName;
+ const link=form.elements.venueUrl;
+ const message=form.closest('article').querySelector('[data-restaurant-message]');
+ if(place.name)name.value=place.name;
+ else if(link.value!==place.url&&name.value===name.defaultValue)name.value='';
+ link.value=place.url;
+ if(name.value.trim()){
+  message.textContent='Link added. Check the restaurant name, then save.';
+  form.querySelector('[type="submit"]').focus();
+ }else{
+  message.textContent='Link added. Enter the restaurant name, then save.';
+  name.focus();
+ }
+}
+function pasteRestaurantLink(event,input){
+ const place=parseRestaurantMapsLink(event.clipboardData?.getData('text/plain'));
+ if(!place)return;
+ event.preventDefault();
+ applyRestaurantMapsLink(input.form,place);
+}
+async function pasteRestaurantMapsLink(form){
+ const message=form.closest('article').querySelector('[data-restaurant-message]');
+ try{
+  const place=parseRestaurantMapsLink(await navigator.clipboard.readText());
+  if(place){applyRestaurantMapsLink(form,place);return}
+  message.textContent='Copy the restaurant link from Google Maps, then try again.';
+ }catch{
+  message.textContent='Touch and hold the link field, then choose Paste.';
+ }
+ form.elements.venueUrl.focus();
 }
 async function saveGuestRestaurantVenue(id,form){
  const data=new FormData(form);
