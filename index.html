@@ -153,7 +153,7 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-home-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
 #guestPortal #guest-home::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#06274fca 0%,#0a315a66 45%,transparent 90%),linear-gradient(0deg,#061c3cd4 0%,transparent 78%);pointer-events:none}
 .guest-home-banner{width:min(100%,560px);margin:0 auto;min-height:clamp(245px,42svh,390px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 clamp(3px,3vw,18px) 22px}
-.guest-home-approved-logo{display:block;width:clamp(130px,43vw,205px);height:auto;max-width:100%;-webkit-mask-image:radial-gradient(ellipse 74% 69% at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 74% 69% at center,#000 62%,transparent 100%)}
+.guest-home-approved-logo{display:block;width:clamp(130px,43vw,205px);height:auto;max-width:100%;filter:drop-shadow(0 2px 5px #06244788)}
 .guest-home-banner blockquote{max-width:19rem;margin:13px 0 0;padding:7px 12px;border-left:3px solid #f3cc76;background:#08244793;border-radius:0 8px 8px 0;font-size:clamp(.91rem,3.6vw,1.05rem);line-height:1.42;color:#fff}
 .guest-home-banner cite{display:block;margin-top:4px;font-style:normal;color:#ffe2a2;font-size:.77rem;font-weight:700}
 .guest-home-banner cite a{color:inherit;text-underline-offset:2px}
@@ -162,6 +162,9 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-home-meeting .guest-home-day{display:grid;place-items:center;flex:none;width:48px;min-height:46px;padding:5px;border-radius:9px;background:#194b79;color:#fff;font-variant-numeric:tabular-nums;font-size:1.25rem}
 .guest-home-meeting .guest-home-time{display:block;margin-top:3px;color:#35536b;font-size:.83rem}
 .guest-home-meeting .guest-home-speaker{margin-top:3px;font-weight:700;color:#123153}
+.guest-home-zoom{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 8px;border-radius:999px;background:#dceafa;color:#163f71;font-size:.75rem;font-weight:700}
+.guest-home-zoom svg{width:14px;height:14px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none}
+.guest-home-zoom-note{margin:0;padding:9px 11px;border-left:3px solid #6e9bc8;border-radius:0 7px 7px 0;background:#f0f6fd;color:#294764;font-size:.84rem}
 #guestPortal .guest-home-visit-link{display:inline-flex;margin-top:13px;min-height:40px;align-items:center;padding:8px 13px;border-radius:9px;background:#174e85;color:#fff;text-decoration:none;font-weight:700;font-size:.88rem}
 .guest-home-programme h2{margin:0 0 6px;font-size:1.25rem;color:#123153}
 .guest-home-programme h3{margin:8px 0 5px;font-size:1.05rem}
@@ -717,7 +720,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <section id="guest-home" data-guest-page>
  <img class="guest-home-photo" src="./assets/hospitality-home-panorama.webp" width="552" height="642" alt="">
  <div class="guest-home-banner">
-  <h1 style="margin:0"><img class="guest-home-approved-logo" src="./assets/hospitality-approved-logo.webp" width="257" height="204" alt="Geneva TG Hospitality"></h1>
+  <h1 style="margin:0"><img class="guest-home-approved-logo" src="./assets/hospitality-logo-sunset.webp" width="480" height="381" alt="Geneva TG Hospitality"></h1>
   <blockquote lang="tl" cite="https://www.jw.org/tl/library/bibliya/nwt/mga-aklat/hebreo/13/">
    “Huwag ninyong kalilimutan ang pagkamapagpatuloy; dahil dito, may mga nag-asikaso ng mga anghel nang hindi nila nalalaman.”
    <cite><a href="https://www.jw.org/tl/library/bibliya/nwt/mga-aklat/hebreo/13/" target="_blank" rel="noopener noreferrer">Hebreo 13:2</a></cite>
@@ -1154,16 +1157,17 @@ function guestHomeHospitality(result){
    <div>
     <time datetime="${esc(programme.date)}">${esc(guestProgrammeDate(programme.date))}</time>
     ${programme.time?`<span class="guest-home-time">${esc(programme.time.slice(0,5))} · Geneva time</span>`:''}
+    ${programme.is_zoom?'<span class="guest-home-zoom"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="10" height="10" rx="2"/><path d="m12 8 6-3v10l-6-3" stroke-linejoin="round"/></svg>Zoom</span>':''}
     ${programme.speaker||programme.event?`<div class="guest-home-speaker">${esc(programme.speaker||programme.event)}</div>`:''}
    </div>
   </div>
-  <h3>Hospitality programme</h3>
+  ${programme.is_zoom?'<p class="guest-home-zoom-note">The speaker will give the talk via Zoom. No hospitality is needed for this talk.</p>':`<h3>Hospitality programme</h3>
   ${items.length?`<ul>${items.map(item=>{
    const meal=item.type?.match(/^meal_(breakfast|lunch|dinner)_/);
    const title=meal?(meal[1][0].toUpperCase()+meal[1].slice(1)):item.title||item.type.replaceAll('_',' ');
    const date=item.date!==programme.date?guestProgrammeDate(item.date)+' · ':'';
    return `<li><div><b>${esc(title)}</b>${item.restaurant?`<div class="fieldhint">${esc(item.restaurant)}</div>`:''}</div><span>${esc(date+statuses[item.status])}</span></li>`;
-  }).join('')}</ul>`:'<p class="fieldhint">No hospitality programme has been posted for this meeting yet.</p>'}
+  }).join('')}</ul>`:'<p class="fieldhint">No hospitality programme has been posted for this meeting yet.</p>'}`}
   <a class="guest-home-visit-link" href="#guest-visits" onclick="guestNavJumpV335('guest-visits',event)">Explore visits <span aria-hidden="true">&nbsp;→</span></a>`;
 }
 async function loadGuestNeeds(){
