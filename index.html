@@ -166,6 +166,19 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 #guestPhotoStatus:empty{display:none}
 .photo-portal-dialog{box-sizing:border-box;width:min(600px,calc(100% - 24px));max-height:86dvh;padding:16px;border:1px solid #d7e5f2;border-radius:16px;color:#15324f;background:white;overflow:auto}
 .photo-portal-dialog::backdrop{background:#102746a8}
+.photo-timeline{display:grid;gap:12px;margin:18px 0}
+.photo-week-card{padding:18px;border:1px solid #c9dced;border-top:4px solid #1b5688;border-radius:17px;background:#f3f8fd}
+.photo-week-card[data-period="current"]{border-top-color:#d9ad54;background:linear-gradient(150deg,#e5f1fb,#f9fcff)}
+.photo-week-period{margin:0 0 8px;color:#2b5d86;font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.075em}
+.photo-week-card h3{font-size:clamp(1.35rem,5.5vw,1.95rem);line-height:1.15;margin:0 0 6px;color:#133554;overflow-wrap:anywhere}
+.photo-week-date{color:#415e76;font-size:.93rem}
+.photo-week-card .mini{margin-top:12px;background:#fff}
+.photo-week-previews{display:flex;gap:8px;margin:12px 0 0}
+.photo-week-previews:empty{display:none}
+.photo-week-previews img{width:min(26%,72px);aspect-ratio:1;object-fit:cover;border-radius:9px;background:#d9e9f7}
+.photo-week-nav{display:flex;justify-content:space-between;gap:8px}
+.photo-week-nav .mini{min-height:40px}
+.photo-week-nav .mini:disabled{opacity:.45}
 .photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
 .photo-tile{min-width:0;background:#f4f8fc;border:1px solid #d7e5f2;border-radius:14px;overflow:hidden}
 .photo-tile-open{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#dfeaf4;border:0;border-radius:0;color:#294d70;font-size:.85rem;cursor:pointer}
@@ -1390,12 +1403,98 @@ function driveFolderLink(id){
  return 'https://drive.google.com/drive/folders/'+encodeURIComponent(id);
 }
 let guestAlbumLoad=0;
+let guestPhotoTimeline=[];
+let guestPhotoSelection=null;
+let guestPhotoCardRequest=0;
+let guestPhotoPreviewUrls=[];
+let guestPhotoCalendarKey='';
+const guestPhotoClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+function guestPhotoPeriodKey(){
+ const parts=Object.fromEntries(guestPhotoClock.formatToParts(new Date()).map(part=>[part.type,part.value]));
+ return [parts.year,parts.month,parts.day,parts.weekday==='Thu'&&Number(parts.hour)>=12].join('-');
+}
+function refreshGuestPhotoCalendar(){
+ if(document.hidden||$('guest-photos').hidden||$('guestAlbumDialog').open)return;
+ if(guestPhotoCalendarKey&&guestPhotoCalendarKey!==guestPhotoPeriodKey())loadGuestPhotoAlbums();
+}
+setInterval(refreshGuestPhotoCalendar,15000);
+document.addEventListener('visibilitychange',refreshGuestPhotoCalendar);
+function clearGuestPhotoCardPreviews(){
+ guestPhotoCardRequest++;
+ guestPhotoPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
+ guestPhotoPreviewUrls=[];
+}
+function guestPhotoAlbumButton(album){
+ if(album.access==='approved')return `<button type="button" class="mini" data-visit="${esc(album.id)}" data-title="${esc(album.title)}" onclick="openPortalAlbum(this)">Open album</button>`;
+ if(album.access==='preparing')return '<p class="fieldhint">Album is being prepared.</p>';
+ if(album.access==='declined')return '<p class="fieldhint">Access declined</p>';
+ return `<button type="button" class="mini" data-visit="${esc(album.id)}" onclick="requestPortalAlbum(this)">${album.access==='pending'?'Pending · resend if needed':'Request access'}</button>`;
+}
+function browseGuestPhotoTimeline(direction){
+ const next=guestPhotoSelection+direction;
+ if(next<0||next>=guestPhotoTimeline.length)return;
+ guestPhotoSelection=next;
+ renderGuestPhotoTimeline(direction);
+}
+function renderGuestPhotoTimeline(direction=0){
+ clearGuestPhotoCardPreviews();
+ const request=guestPhotoCardRequest;
+ const index=guestPhotoSelection;
+ const album=guestPhotoTimeline[index];
+ const box=$('guestPhotoAlbums');
+ const period=album?.period||'current';
+ const caption={past:'Past visit',current:'This week',next:'Next in-person visit'}[period];
+ box.innerHTML=`<div class="photo-timeline">
+  <article class="photo-week-card" data-period="${period}">
+   <p class="photo-week-period">${caption}</p>
+   ${album?`<h3>${esc(album.title)}</h3><time class="photo-week-date" datetime="${esc(album.date)}">${esc(guestProgrammeDate(album.date))}</time>
+    <div class="photo-week-previews" id="guestPhotoCardPreviews"></div><p class="fieldhint hidden" id="guestPhotoCardCount"></p>${guestPhotoAlbumButton(album)}`:'<h3>No in-person visit this week</h3>'}
+  </article>
+  <div class="photo-week-nav">
+   <button class="mini" id="guestPhotoPast" type="button" onclick="browseGuestPhotoTimeline(-1)" ${index===0?'disabled':''}>← Past</button>
+   <button class="mini" id="guestPhotoFuture" type="button" onclick="browseGuestPhotoTimeline(1)" ${index===guestPhotoTimeline.length-1?'disabled':''}>Next →</button>
+  </div></div>`;
+ if(direction){
+  const button=$(direction<0?'guestPhotoPast':'guestPhotoFuture');
+  const fallback=$(direction<0?'guestPhotoFuture':'guestPhotoPast');
+  (button.disabled?fallback:button).focus({preventScroll:true});
+ }
+ if(album?.access==='approved')loadGuestPhotoCardPreviews(album,request);
+}
+async function loadGuestPhotoCardPreviews(album,request){
+ try{
+  const files=await photoPortalAction('list',album.id);
+  if(request!==guestPhotoCardRequest)return;
+  const count=$('guestPhotoCardCount');
+  count.textContent=files.length?files.length+(files.length===1?' photo':' photos'):'No photos yet';
+  count.classList.remove('hidden');
+  const previews=$('guestPhotoCardPreviews');
+  await Promise.all(files.slice(0,3).map(async(file,index)=>{
+   try{
+    const photo=await photoPortalAction('view',album.id,{fileId:file.id});
+    if(request!==guestPhotoCardRequest)return;
+    const url=URL.createObjectURL(portalPhotoBlob(photo));
+    guestPhotoPreviewUrls.push(url);
+    const image=new Image();
+    image.src=url;
+    image.alt='';
+    image.dataset.index=index;
+    await image.decode();
+    if(request!==guestPhotoCardRequest)return;
+    const later=[...previews.children].find(child=>Number(child.dataset.index)>index);
+    previews.insertBefore(image,later||null);
+   }catch{}
+  }));
+ }catch{}
+}
 async function loadGuestPhotoAlbums(){
  const request=++guestAlbumLoad;
  const box=$('guestPhotoAlbums');
  const form=$('guestPhotoSignIn');
  const switchButton=$('guestPhotoSwitch');
+ clearGuestPhotoCardPreviews();
  box.textContent='Loading albums…';
+ guestPhotoCalendarKey=guestPhotoPeriodKey();
  const {data:{session}}=await sb.auth.getSession();
  if(request!==guestAlbumLoad)return;
  switchButton.classList.toggle('hidden',!session);
@@ -1409,11 +1508,13 @@ async function loadGuestPhotoAlbums(){
  const {data,error}=await sb.rpc('hospitality_photo_my_albums');
  if(request!==guestAlbumLoad)return;
  if(error){box.textContent='Albums could not be loaded. Try reopening My Photos.';return}
- box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div>
- ${album.access==='approved'?`<button type="button" class="mini" data-visit="${esc(album.id)}" data-title="${esc(album.title)}" onclick="openPortalAlbum(this)">Open album</button>`:
- album.access==='declined'?'<span class="fieldhint">Access declined</span>':
- `<button type="button" class="mini" data-visit="${esc(album.id)}" onclick="requestPortalAlbum(this)">${album.access==='pending'?'Pending · resend if needed':'Request access'}</button>`}
- </article>`).join('')||'<p class="fieldhint">No photo albums are available yet.</p>';
+ const albums=data||[];
+ const past=albums.filter(album=>album.period==='past').reverse();
+ const current=albums.find(album=>album.period==='current')||null;
+ const later=albums.find(album=>album.period==='next');
+ guestPhotoTimeline=[...past,current,...(later?[later]:[])];
+ guestPhotoSelection=past.length;
+ renderGuestPhotoTimeline();
 }
 async function photoPortalAction(action,visitId,args={}){
  const {data,error}=await sb.functions.invoke('hospitality-photos',{body:{action,visitId,...args}});
@@ -1456,7 +1557,17 @@ async function openPortalAlbum(button){
  dialog.dataset.visit=button.dataset.visit;
  $('guestAlbumTitle').textContent=button.dataset.title;
  $('guestAlbumUpload').reset();
- dialog.onclose=()=>{if(!dialog.open)disposePortalAlbum()};
+ dialog.onclose=()=>{
+  if(dialog.open)return;
+  disposePortalAlbum();
+  const album=guestPhotoTimeline[guestPhotoSelection];
+  if(album?.access==='approved'){
+   clearGuestPhotoCardPreviews();
+   $('guestPhotoCardPreviews')?.replaceChildren();
+   loadGuestPhotoCardPreviews(album,guestPhotoCardRequest);
+  }
+  refreshGuestPhotoCalendar();
+ };
  dialog.oncancel=event=>{
   if(!portalPhotoViewer)return;
   event.preventDefault();
