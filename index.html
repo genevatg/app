@@ -166,6 +166,19 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 #guestPhotoStatus:empty{display:none}
 .photo-portal-dialog{box-sizing:border-box;width:min(600px,calc(100% - 24px));max-height:86dvh;padding:16px;border:1px solid #d7e5f2;border-radius:16px;color:#15324f;background:white;overflow:auto}
 .photo-portal-dialog::backdrop{background:#102746a8}
+.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
+.photo-tile{min-width:0;background:#f4f8fc;border:1px solid #d7e5f2;border-radius:14px;overflow:hidden}
+.photo-tile-open{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#dfeaf4;border:0;border-radius:0;color:#294d70;font-size:.85rem;cursor:pointer}
+.photo-tile-open>*{grid-area:1/1}
+.photo-tile-open img{width:100%;height:100%;min-height:0;object-fit:cover}
+.photo-tile-info{padding:8px;display:grid;justify-items:start;gap:6px}
+.photo-tile-info span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
+.photo-gallery-actions,.photo-view-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.photo-gallery-actions .primary,.photo-view-controls .mini{min-height:44px}
+.photo-view-stage{margin:8px 0;background:#102746;color:white;border-radius:14px;min-height:180px;display:grid;place-items:center;text-align:center;padding:10px}
+.photo-view-stage img{width:100%;height:min(53dvh,510px);object-fit:contain}
+#guestPhotoCaption{overflow-wrap:anywhere}
+.photo-tile-open:focus-visible{outline:3px solid #086eb6;outline-offset:-4px}
 .photo-portal-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.photo-portal-top h2{margin:0 0 8px;font-size:1.22rem}
 #guestPhotoPreview{display:block;width:100%;max-height:46vh;object-fit:contain;background:#102746;border-radius:8px}
 #guestAlbumUpload button[type=submit]{background:#1556a0;color:#fff;border-color:#1556a0}
@@ -770,14 +783,26 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
   <p class="fieldhint" id="guestPhotoStatus" role="status"></p>
   <dialog id="guestAlbumDialog" class="photo-portal-dialog" aria-labelledby="guestAlbumTitle">
    <div class="photo-portal-top"><h2 id="guestAlbumTitle"></h2><button class="mini" type="button" onclick="$('guestAlbumDialog').close()">Close</button></div>
+   <div id="guestAlbumContent">
    <form id="guestAlbumUpload" onsubmit="event.preventDefault();uploadPortalPhoto(this)">
     <label>Add a photo <input class="field" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,.heic,.heif" required></label>
     <button type="submit" class="mini">Upload</button>
     <p class="fieldhint">Up to 6 MB per photo.</p>
    </form>
    <p id="guestAlbumStatus" class="fieldhint" role="status"></p>
-   <img id="guestPhotoPreview" class="hidden" alt="">
-   <div id="guestAlbumFiles"></div>
+   <div class="photo-gallery-actions"><button class="primary hidden" id="guestAlbumPlay" type="button" onclick="openPortalPhotoViewer(0,true)">Play slideshow</button></div>
+   <div id="guestAlbumFiles" class="photo-gallery"></div>
+   </div>
+   <section id="guestPhotoViewer" class="hidden" aria-label="Photo viewer">
+    <button class="mini" id="guestPhotoBack" type="button" onclick="closePortalPhotoViewer()">Back to album</button>
+    <div class="photo-view-stage"><img id="guestPhotoPreview" class="hidden" alt=""><p id="guestPhotoViewStatus" role="status"></p></div>
+    <p id="guestPhotoCaption" class="fieldhint"></p>
+    <div class="photo-view-controls" id="guestPhotoControls">
+     <button class="mini" type="button" onclick="stepPortalPhoto(-1)">Previous</button>
+     <button class="mini" id="guestPhotoPlayPause" type="button" onclick="togglePortalSlideshow()">Play slideshow</button>
+     <button class="mini" type="button" onclick="stepPortalPhoto(1)">Next</button>
+    </div>
+   </section>
   </dialog>
  </div>
 </section>
@@ -1409,66 +1434,196 @@ async function requestPortalAlbum(button){
  }catch(error){status.textContent=error.message}
  finally{button.disabled=false}
 }
-let portalPhotoUrl='';
-function clearPortalPhotoPreview(){
- if(portalPhotoUrl)URL.revokeObjectURL(portalPhotoUrl);
- portalPhotoUrl='';
- const img=$('guestPhotoPreview');
- img.removeAttribute('src');
- img.alt='';
- img.classList.add('hidden');
+let portalAlbum=null;
+let portalPhotoViewer=null;
+function portalPhotoBlob(data){
+ return new Blob([Uint8Array.from(atob(data.base64),character=>character.charCodeAt(0))],{type:data.mime});
+}
+function isCurrentPortalAlbum(album){
+ return portalAlbum===album&&$('guestAlbumDialog').open;
+}
+function disposePortalAlbum(){
+ closePortalPhotoViewer(false);
+ if(!portalAlbum)return;
+ portalAlbum.observer?.disconnect();
+ portalAlbum.urls.forEach(url=>URL.revokeObjectURL(url));
+ portalAlbum=null;
+ $('guestAlbumFiles').replaceChildren();
 }
 async function openPortalAlbum(button){
  const dialog=$('guestAlbumDialog');
+ disposePortalAlbum();
  dialog.dataset.visit=button.dataset.visit;
  $('guestAlbumTitle').textContent=button.dataset.title;
- clearPortalPhotoPreview();
  $('guestAlbumUpload').reset();
- dialog.onclose=clearPortalPhotoPreview;
+ dialog.onclose=()=>{if(!dialog.open)disposePortalAlbum()};
+ dialog.oncancel=event=>{
+  if(!portalPhotoViewer)return;
+  event.preventDefault();
+  closePortalPhotoViewer();
+ };
+ dialog.onkeydown=event=>{
+  if(!portalPhotoViewer||event.altKey||event.ctrlKey||event.metaKey)return;
+  const direction={ArrowLeft:-1,ArrowRight:1}[event.key];
+  if(!direction)return;
+  event.preventDefault();
+  stepPortalPhoto(direction);
+ };
  dialog.showModal();
  await refreshPortalAlbum();
+}
+function portalPhotoPreview(album,file){
+ if(album.previews.has(file.id))return album.previews.get(file.id);
+ const preview=(async()=>{
+  const data=await photoPortalAction('view',album.visit,{fileId:file.id});
+  if(!isCurrentPortalAlbum(album))return null;
+  const url=URL.createObjectURL(portalPhotoBlob(data));
+  album.urls.add(url);
+  try{
+   const image=new Image();
+   image.src=url;
+   await image.decode();
+   return isCurrentPortalAlbum(album)?url:null;
+  }catch(error){
+   URL.revokeObjectURL(url);
+   album.urls.delete(url);
+   throw error;
+  }
+ })();
+ album.previews.set(file.id,preview);
+ preview.catch(()=>album.previews.delete(file.id));
+ return preview;
+}
+async function loadPortalPhotoTile(album,button){
+ const file=album.files[Number(button.dataset.index)];
+ const image=button.querySelector('img');
+ const label=button.querySelector('span');
+ try{
+  const url=await portalPhotoPreview(album,file);
+  if(!url||!isCurrentPortalAlbum(album))return;
+  image.src=url;
+  image.classList.remove('hidden');
+  label.classList.add('hidden');
+ }catch{
+  if(isCurrentPortalAlbum(album))label.textContent='Open photo';
+ }
 }
 async function refreshPortalAlbum(){
  const files=$('guestAlbumFiles');
  const status=$('guestAlbumStatus');
- const dialog=$('guestAlbumDialog');
- const visit=dialog.dataset.visit;
- files.innerHTML='';
+ const play=$('guestAlbumPlay');
+ disposePortalAlbum();
+ const album={visit:$('guestAlbumDialog').dataset.visit,files:[],previews:new Map(),urls:new Set(),observer:null};
+ portalAlbum=album;
+ files.replaceChildren();
+ play.classList.add('hidden');
  status.textContent='Loading photos…';
  try{
-  const data=await photoPortalAction('list',visit);
-  if(!dialog.open||dialog.dataset.visit!==visit)return;
-  status.textContent='';
-  files.innerHTML=(data||[]).map(file=>`<article class="photo-album-row"><b>${esc(file.name)}</b><div>
-  <button type="button" class="mini" data-id="${esc(file.id)}" onclick="readPortalPhoto(this,'view')">View</button>
-  <button type="button" class="mini" data-id="${esc(file.id)}" onclick="readPortalPhoto(this,'download')">Download</button>
-  </div></article>`).join('')||'<p class="fieldhint">This album is empty.</p>';
- }catch(error){if(dialog.open&&dialog.dataset.visit===visit)status.textContent=error.message}
+  const data=await photoPortalAction('list',album.visit);
+  if(!isCurrentPortalAlbum(album))return;
+  album.files=data||[];
+  const count=album.files.length;
+  status.textContent=count?count+(count===1?' photo':' photos'):'This album is empty.';
+  play.classList.toggle('hidden',count<2);
+  files.innerHTML=album.files.map((file,index)=>`<article class="photo-tile">
+   <button type="button" class="photo-tile-open" data-index="${index}" aria-label="View ${esc(file.name)}" onclick="openPortalPhotoViewer(${index})">
+    <span aria-hidden="true">Loading preview…</span><img class="hidden" alt="">
+   </button>
+   <div class="photo-tile-info"><span title="${esc(file.name)}">${esc(file.name)}</span>
+    <button type="button" class="mini" data-id="${esc(file.id)}" aria-label="Download ${esc(file.name)}" onclick="downloadPortalPhoto(this)">Download</button>
+   </div></article>`).join('');
+  album.observer=new IntersectionObserver(entries=>{
+   if(!isCurrentPortalAlbum(album))return;
+   for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    album.observer.unobserve(entry.target);
+    loadPortalPhotoTile(album,entry.target);
+   }
+  },{root:$('guestAlbumDialog')});
+  files.querySelectorAll('.photo-tile-open').forEach(button=>album.observer.observe(button));
+ }catch(error){if(isCurrentPortalAlbum(album))status.textContent=error.message}
 }
-async function readPortalPhoto(button,action){
- const dialog=$('guestAlbumDialog');
- const visit=dialog.dataset.visit;
+function openPortalPhotoViewer(index,playing=false){
+ if(!portalAlbum?.files[index])return;
+ portalPhotoViewer={album:portalAlbum,index,playing,timer:null,request:0,focus:document.activeElement,scroll:$('guestAlbumDialog').scrollTop};
+ $('guestAlbumContent').classList.add('hidden');
+ $('guestPhotoViewer').classList.remove('hidden');
+ $('guestPhotoControls').classList.toggle('hidden',portalAlbum.files.length<2);
+ $('guestAlbumDialog').scrollTop=0;
+ $('guestPhotoBack').focus();
+ renderPortalPhoto();
+}
+function closePortalPhotoViewer(restore=true){
+ const viewer=portalPhotoViewer;
+ if(!viewer)return;
+ clearTimeout(viewer.timer);
+ portalPhotoViewer=null;
+ $('guestPhotoPreview').removeAttribute('src');
+ $('guestPhotoViewer').classList.add('hidden');
+ $('guestAlbumContent').classList.remove('hidden');
+ if(restore){
+  viewer.focus?.focus({preventScroll:true});
+  $('guestAlbumDialog').scrollTop=viewer.scroll;
+ }
+}
+function stepPortalPhoto(direction){
+ const viewer=portalPhotoViewer;
+ if(!viewer)return;
+ const length=viewer.album.files.length;
+ viewer.index=(viewer.index+direction+length)%length;
+ renderPortalPhoto();
+}
+function schedulePortalPhoto(viewer){
+ clearTimeout(viewer.timer);
+ if(viewer.playing&&!viewer.loading)viewer.timer=setTimeout(()=>stepPortalPhoto(1),4000);
+}
+function togglePortalSlideshow(){
+ const viewer=portalPhotoViewer;
+ if(!viewer)return;
+ viewer.playing=!viewer.playing;
+ $('guestPhotoPlayPause').textContent=viewer.playing?'Pause':'Play slideshow';
+ schedulePortalPhoto(viewer);
+}
+async function renderPortalPhoto(){
+ const viewer=portalPhotoViewer;
+ const request=++viewer.request;
+ clearTimeout(viewer.timer);
+ viewer.loading=true;
+ const file=viewer.album.files[viewer.index];
+ const img=$('guestPhotoPreview');
+ const status=$('guestPhotoViewStatus');
+ $('guestPhotoCaption').textContent=(viewer.index+1)+' / '+viewer.album.files.length+' · '+file.name;
+ $('guestPhotoPlayPause').textContent=viewer.playing?'Pause':'Play slideshow';
+ img.classList.add('hidden');
+ img.removeAttribute('src');
+ status.classList.remove('hidden');
+ status.textContent='Loading photo…';
+ let url;
+ try{url=await portalPhotoPreview(viewer.album,file)}catch{}
+ if(portalPhotoViewer!==viewer||viewer.request!==request||!isCurrentPortalAlbum(viewer.album))return;
+ if(url){
+  img.src=url;
+  img.alt=file.name;
+  img.classList.remove('hidden');
+  status.classList.add('hidden');
+ }else status.textContent='Preview unavailable. You can download the original from the album.';
+ viewer.loading=false;
+ schedulePortalPhoto(viewer);
+}
+async function downloadPortalPhoto(button){
+ const album=portalAlbum;
  const status=$('guestAlbumStatus');
  button.disabled=true;
  status.textContent='Loading photo…';
  try{
-  const data=await photoPortalAction(action,visit,{fileId:button.dataset.id});
-  if(!dialog.open||dialog.dataset.visit!==visit)return;
-  const bytes=Uint8Array.from(atob(data.base64),c=>c.charCodeAt(0));
-  const url=URL.createObjectURL(new Blob([bytes],{type:data.mime}));
-  if(action==='view'){
-   clearPortalPhotoPreview();
-   portalPhotoUrl=url;
-   const img=$('guestPhotoPreview');
-   img.src=url;img.alt=data.name;img.classList.remove('hidden');
-   img.scrollIntoView({block:'nearest'});
-  }else{
-   const link=document.createElement('a');
-   link.href=url;link.download=data.name;document.body.append(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }
+  const data=await photoPortalAction('download',album.visit,{fileId:button.dataset.id});
+  if(!isCurrentPortalAlbum(album))return;
+  const url=URL.createObjectURL(portalPhotoBlob(data));
+  const link=document.createElement('a');
+  link.href=url;link.download=data.name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent='';
- }catch(error){if(dialog.open&&dialog.dataset.visit===visit)status.textContent=error.message}
+ }catch(error){if(isCurrentPortalAlbum(album))status.textContent=error.message}
  finally{button.disabled=false}
 }
 async function uploadPortalPhoto(form){
