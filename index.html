@@ -158,9 +158,9 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-quicklinks-v336 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:79px;padding:10px 4px;border:1px solid #d5e3f0;border-radius:13px;background:#fff;color:#1b4e7c;box-shadow:0 2px 7px #163b5d0c;cursor:pointer;font:inherit}
 .guest-quicklinks-v336 strong{font-size:23px;line-height:1;color:#126eb2}.guest-quicklinks-v336 span{font-size:11px;font-weight:700;text-align:center}
 #guest-my-tasks,#guest-my-offers,#guest-available{scroll-margin-top:110px}
-#guestRestaurantMeals form button.restaurant-confirm{background:#1556a0;color:#fff;border:1px solid #1556a0;font-weight:700;margin-top:6px}
-#guestRestaurantMeals form button.restaurant-confirm:disabled{opacity:.65}
-#guestRestaurantMeals form button.restaurant-confirm:focus-visible{outline:2px solid #1556a0;outline-offset:2px}
+.restaurant-meals form button.restaurant-confirm{background:#1556a0;color:#fff;border:1px solid #1556a0;font-weight:700;margin-top:6px}
+.restaurant-meals form button.restaurant-confirm:disabled{opacity:.65}
+.restaurant-meals form button.restaurant-confirm:focus-visible{outline:2px solid #1556a0;outline-offset:2px}
 .restaurant-meals>h3{color:#123153;margin:18px 0 10px}
 .restaurant-meals .restaurant-meal-card{scroll-margin-top:110px;margin:0 0 14px;padding:16px;border:1px solid #cbdce9;border-top:4px solid #1556a0;border-radius:16px;background:#fff;box-shadow:0 5px 18px #12315310;color:#183048}
 .restaurant-meal-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:.85rem;font-weight:700;color:#34516c}
@@ -178,7 +178,7 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .restaurant-meal-editor>summary{cursor:pointer;padding:8px 0;font-weight:700;color:#184a81}
 .restaurant-rsvp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .restaurant-rsvp-actions button[aria-pressed=true]{background:#1556a0;color:#fff;border-color:#1556a0}
-#guestRestaurantMeals [data-restaurant-message]:not(:empty){padding-top:8px;color:#174778;font-weight:700}
+.restaurant-meals [data-restaurant-message]:not(:empty){padding-top:8px;color:#174778;font-weight:700}
 
 
 </style>
@@ -989,6 +989,10 @@ function guestRestaurantCards(meals){
   </article>`;
  }).join('')}</section>`;
 }
+function guestRestaurantTabCards(result,organizing){
+ if(result.error)return '<p class="fieldhint">Restaurant meals could not be loaded.</p>';
+ return guestRestaurantCards((result.data||[]).filter(meal=>Boolean(meal.organizer)===organizing));
+}
 async function loadGuestRestaurantMeals(){
  return sb.rpc('hospitality_restaurant_meals',{p_token:guestToken,p_offer_key:guestOfferKey});
 }
@@ -1002,7 +1006,8 @@ async function saveGuestRestaurantChange(id,button,rpc,args){
   if(error){message.textContent=error.message;return}
   const result=await loadGuestRestaurantMeals();
   if(result.error){message.textContent='Saved. Refresh to see the updated meal.';return}
-  $('guestRestaurantMeals').innerHTML=guestRestaurantCards(result.data||[]);
+  $('guestAssignedRestaurantMeals').innerHTML=guestRestaurantTabCards(result,true);
+  $('guestRestaurantMeals').innerHTML=guestRestaurantTabCards(result,false);
   const updated=$('restaurant_'+id);
   if(updated){
    if(editing)updated.querySelector('form').closest('details').open=true;
@@ -1334,6 +1339,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  box.innerHTML=`
   <section id="guest-hospitality" data-guest-page hidden>
    <h1 class="guest-page-title">My Hospitality</h1>
+   <div id="guestAssignedRestaurantMeals">${guestRestaurantTabCards(restaurantResult,true)}</div>
   <div id="guest-my-tasks"></div>
   ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>Upcoming assignments</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div id="guestAssignment_${esc(a.need_id)}" style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button>${restaurantMeals.some(m=>m.need_id===a.need_id&&m.organizer)?`<button type="button" class="mini" onclick="guestJumpToSectionV336('restaurant_${esc(restaurantMeals.find(m=>m.need_id===a.need_id&&m.organizer).id)}')">Manage restaurant</button>`:''}<button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
   ${pastAssignmentsV334.length?`<details class="card" style="margin-bottom:14px;border-color:#dce4ed"><summary style="cursor:pointer;font-weight:800">📁 Past assignments (${pastAssignmentsV334.length})</summary><div class="fieldhint" style="margin:8px 0">Completed dates are archived automatically. Your history remains available here.</div>${pastAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb"><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''} · Past assignment</div></div>`).join('')}</details>`:''}
@@ -1351,7 +1357,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 
   <div id="guest-available" style="margin-bottom:10px">
   ${!guestName().first_name||!guestName().last_name?'<button type="button" class="mini" onclick="guestNavJumpV335(\'guest-more\')">Add your name to offer help</button>':''}
-  <div id="guestRestaurantMeals">${restaurantResult.error?'<p class="fieldhint">Restaurant meals could not be loaded.</p>':guestRestaurantCards(restaurantMeals)}</div>
+  <div id="guestRestaurantMeals">${guestRestaurantTabCards(restaurantResult,false)}</div>
    <b style="font-size:18px">Upcoming opportunities</b>
    <div class="fieldhint">Choose a visit to see where help is still needed.</div>
   </div>
