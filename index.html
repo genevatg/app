@@ -833,14 +833,84 @@ function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuest
 function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||''}catch(e){}}
 function guestNeedLabel(n){return n.need_type==='restaurant_invitation'?'Restaurant invitation':String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
 async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}history.replaceState(null,'',location.pathname+location.search)}}
+function restaurantParticipantSummary(meal,showNames){
+ const names=showNames?(meal.participants||[]):[];
+ return `<div class="fieldhint">${meal.count} joining${names.length?' · '+esc(names.join(', ')):''}</div>`;
+}
+function restaurantVenueLabel(meal){
+ if(!meal.venue_name)return '<span class="fieldhint">Restaurant to be announced</span>';
+ const name=esc(meal.venue_name);
+ return /^https:\/\/[^\s]+$/.test(meal.venue_url||'')
+  ? `<a target="_blank" rel="noopener noreferrer" href="${esc(meal.venue_url)}">${name}</a>`
+  : name;
+}
+function guestRestaurantCards(meals){
+ if(!meals.length)return '';
+ return `<section aria-label="Restaurant meals"><h3>Restaurant meals</h3>${meals.map(meal=>{
+  const id=esc(meal.id);
+  const date=new Date(meal.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('restaurants in '+meal.city);
+  return `<article class="card" id="restaurant_${id}" style="scroll-margin-top:110px;margin-bottom:12px">
+    <b>${esc(meal.meal)} · ${esc(date)}</b>
+    <div class="fieldhint">${esc(meal.visit)}</div>
+    <div>${restaurantVenueLabel(meal)}</div>
+    ${restaurantParticipantSummary(meal,meal.organizer)}
+    ${meal.organizer?`<a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(maps)}">Find a restaurant</a>
+      <form style="margin-top:8px" onsubmit="event.preventDefault();saveGuestRestaurantVenue('${id}',this)">
+       <label>Restaurant name<input class="field" name="venueName" required maxlength="120" value="${esc(meal.venue_name||'')}"></label>
+       <label>Restaurant link (optional)<input class="field" name="venueUrl" type="url" maxlength="500" value="${esc(meal.venue_url||'')}"></label>
+       <button type="submit" class="mini">Save restaurant</button>
+      </form>`:`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="mini" aria-pressed="${meal.joining===true}" onclick="respondToRestaurant('${id}',true,this)">${meal.joining===true?'✓ ':''}Join the meal</button>
+      <button type="button" class="mini" aria-pressed="${meal.joining===false}" onclick="respondToRestaurant('${id}',false,this)">${meal.joining===false?'✓ ':''}I can’t join</button>
+     </div>`}
+    <div class="fieldhint" role="status" data-restaurant-message></div>
+  </article>`;
+ }).join('')}</section>`;
+}
+async function loadGuestRestaurantMeals(){
+ return sb.rpc('hospitality_restaurant_meals',{p_token:guestToken,p_offer_key:guestOfferKey});
+}
+async function saveGuestRestaurantChange(id,button,rpc,args){
+ const card=$('restaurant_'+id);
+ const message=card.querySelector('[data-restaurant-message]');
+ button.disabled=true;
+ try{
+  const {error}=await sb.rpc(rpc,{p_token:guestToken,p_offer_key:guestOfferKey,p_assignment_id:id,...args});
+  if(error){message.textContent=error.message;return}
+  const result=await loadGuestRestaurantMeals();
+  if(result.error){message.textContent='Saved. Refresh to see the updated meal.';return}
+  $('guestRestaurantMeals').innerHTML=guestRestaurantCards(result.data||[]);
+  const updated=$('restaurant_'+id);
+  if(updated)updated.querySelector('[data-restaurant-message]').textContent='Saved';
+ }finally{button.disabled=false}
+}
+async function respondToRestaurant(id,joining,button){
+ const name=saveGuestName();
+ if(!name.first_name||!name.last_name){
+  $('restaurant_'+id).querySelector('[data-restaurant-message]').textContent='Enter your first and last name at the top of the volunteer portal.';
+  return;
+ }
+ await saveGuestRestaurantChange(id,button,'hospitality_restaurant_respond',{p_name:[name.first_name,name.last_name].join(' '),p_joining:joining});
+}
+async function saveGuestRestaurantVenue(id,form){
+ const data=new FormData(form);
+ const url=String(data.get('venueUrl')||'').trim();
+ if(url&&!/^https:\/\/[^\s]+$/.test(url)){
+  form.closest('article').querySelector('[data-restaurant-message]').textContent='Enter a restaurant link starting with https://.';
+  return;
+ }
+ await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),'hospitality_restaurant_save_venue',{p_name:data.get('venueName'),p_url:url});
+}
 async function loadGuestNeeds(){
  const box=$('guestNeeds');
  box.innerHTML='<div class="card muted">Loading opportunities…</div>';
 
- const [needsResult,assignedResult,progressResult,statusResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
+ const [needsResult,assignedResult,progressResult,statusResult,restaurantResult]=await Promise.all([sb.rpc('volunteer_portal_needs',{
   p_token:guestToken,
   p_offer_key:guestOfferKey
- }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken})]);
+ }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken}),loadGuestRestaurantMeals()]);
+ const restaurantMeals=restaurantResult.error?[]:(restaurantResult.data||[]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
  // Archive assignments automatically once their event date has passed.
@@ -868,7 +938,7 @@ async function loadGuestNeeds(){
   .filter(n=>!assignedIds.has(n.need_id)||
     (n.need_type==='accommodation'&&Number(accommodationProgress.get(n.need_id)?.remaining_places)>0));
 
- if(!rows.length&&!myAssignments.length){
+ if(!rows.length&&!myAssignments.length&&!restaurantMeals.length&&!restaurantResult.error){
   box.innerHTML='<div class="card"><b>Everything is covered 🎉</b><div class="fieldhint">There are no open hospitality opportunities at the moment. Thank you for your willingness to help.</div></div>';
   return;
  }
@@ -1058,7 +1128,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  box.innerHTML=`
   ${guestQuickLinksV336}
   <div id="guest-my-tasks"></div>
-  ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button><button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
+  ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>My assigned tasks</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button>${restaurantMeals.some(m=>m.need_id===a.need_id&&m.organizer)?`<button type="button" class="mini" onclick="guestJumpToSectionV336('restaurant_${esc(restaurantMeals.find(m=>m.need_id===a.need_id&&m.organizer).id)}')">Manage restaurant</button>`:''}<button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
   ${pastAssignmentsV334.length?`<details class="card" style="margin-bottom:14px;border-color:#dce4ed"><summary style="cursor:pointer;font-weight:800">📁 Past assignments (${pastAssignmentsV334.length})</summary><div class="fieldhint" style="margin:8px 0">Completed dates are archived automatically. Your history remains available here.</div>${pastAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb"><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''} · Past assignment</div></div>`).join('')}</details>`:''}
   <div id="guest-my-offers"></div>
   ${myOffers.length?`
@@ -1069,6 +1139,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   `:''}
 
   <div id="guest-available" style="margin-bottom:10px">
+  <div id="guestRestaurantMeals">${restaurantResult.error?'<p class="fieldhint">Restaurant meals could not be loaded.</p>':guestRestaurantCards(restaurantMeals)}</div>
    <b style="font-size:18px">Upcoming opportunities</b>
    <div class="fieldhint">Choose a visit to see where help is still needed.</div>
   </div>
@@ -2017,10 +2088,11 @@ function hospitalityDisplayNameV3247e(t,sp){
  return 'Speaker';
 }
 function missingHospitality(v){const a=[];if(!v.total_visitors)a.push('number of visitors');if(!v.arrival_mode)a.push('means of arrival');if(!v.arrival_date)a.push('arrival date');if(!v.arrival_time)a.push('arrival time');if(!v.arrival_place)a.push('arrival place');if(!v.departure_date)a.push('departure date');if(!v.departure_time)a.push('departure time');return a}
+let coordinatorRestaurantMeals=[];
 async function loadHospitality(){renderModuleTasksV3251('hospitality');
  if(!canHosp())return;                           
  $('hospitalityList').innerHTML='<div class="card muted">Loading Hospitality from Supabase…</div>';
- const [vr,mt,cm,nr,or,ar,pr,gr,ac,alloc,contacts]=await Promise.all([
+ const [vr,mt,cm,nr,or,ar,pr,gr,ac,alloc,contacts,restaurantResult]=await Promise.all([
   sb.from('hospitality_visit_details').select('*,public_talks(id,talk_date,total_persons,speaker_id,admin_status,event_title,special_event_contact_name,special_event_contact_phone,special_event_start_date,special_event_end_date,speakers(full_name,congregation,city,state_region,country,phone,email))').order('created_at'),
   sb.from('hospitality_message_templates').select('*').eq('active',true).order('sort_order'),
   sb.from('hospitality_communications').select('*').order('created_at',{ascending:false}),
@@ -2031,7 +2103,8 @@ async function loadHospitality(){renderModuleTasksV3251('hospitality');
   sb.rpc('volunteer_manager_guest_offers_v2'),
   sb.rpc('volunteer_manager_accommodation_offers_v2'),
   sb.rpc('volunteer_manager_accommodation_allocations'),
-  sb.rpc('volunteer_manager_guest_contacts')
+  sb.rpc('volunteer_manager_guest_contacts'),
+  sb.rpc('hospitality_restaurant_meals',{p_token:null,p_offer_key:null})
  ]);                       
  if(vr.error){
   $('hospitalitySummary').innerHTML='';
@@ -2056,6 +2129,7 @@ volunteerAssignments=ar.error?[]:(ar.data||[]);publisherProfiles=pr.error?[]:(pr
  if(!contacts.error){const contactMap=new Map((contacts.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(contactMap.get(x.id)||{})}));}
  accommodationAllocations=alloc.error?[]:(alloc.data||[]);
  if(!ac.error){const details=new Map((ac.data||[]).map(x=>[x.id,x]));guestVolunteerOffers=guestVolunteerOffers.map(x=>({...x,...(details.get(x.id)||{})}));}
+ coordinatorRestaurantMeals=restaurantResult.error?[]:(restaurantResult.data||[]);
  renderHospitality();
  $('hospitalityVolunteerV3281').classList.add('hidden');
  if(hiddenJoins>0){
@@ -2338,7 +2412,7 @@ function renderHospitalityActionCenter(future){
      ${visitTransportStatus}
      ${offers}
      ${x.offered.length?`<button class="quick-assign visit-bulk" onclick="event.stopPropagation();bulkAssignMergedVisitV3227('${x.visitIds.join(',')}')">Assign suggested for this visit</button>`:''}
-     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assigned · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}</span><div class="assignment-actions-v3222">${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
+     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assigned · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const meal=coordinatorRestaurantMeals.find(m=>m.id===aa?.id);const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}${meal?`<span style="display:block">${restaurantVenueLabel(meal)}${restaurantParticipantSummary(meal,true)}</span>`:''}</span><div class="assignment-actions-v3222">${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
      ${still.length?`<details class="coord-sub-v3227"><summary>Still needed · ${still.length}</summary><div class="action-summary">${esc(still.join(' · '))}</div></details>`:''}
      ${withdrawnAccommodation.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Withdrawn accommodation offers · ${withdrawnAccommodation.length}</summary><div class="action-summary">${withdrawnAccommodation.map(o=>`<div style="padding:8px 0;border-bottom:1px solid #e7edf3"><b>${esc(o.name)}</b> · Withdrawn${o.capacity?' · Capacity: '+esc(String(o.capacity)):''}${o.types.length?' · '+esc(o.types.join(', ')):''}${o.date?' · '+esc(new Date(o.date).toLocaleDateString('en-GB')):''}<div class="backup-note">Historical record only — not available for assignment.</div></div>`).join('')}</div></details>`:''}
      <div class="status-chips"><span class="status-chip">${x.open.length} open</span><span class="status-chip">${x.offered.length} offered</span><span class="status-chip">${confirmedAssignments.length} assigned</span></div>
