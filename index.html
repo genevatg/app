@@ -22,6 +22,7 @@ function renderGuestPortalPage(){
   if(active)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
  });
+ if(id==='guest-photos')loadGuestPhotoAlbums();
 }
 function guestNavJumpV335(id,event){
  event?.preventDefault();
@@ -157,6 +158,9 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 #guestPortal #guest-visits .restaurant-meals>h3,#guestPortal #guest-hospitality .restaurant-meals>h3,#guestPortal #guest-available>b{color:#fff}
 #guestPortal #guest-available>.fieldhint,#guestPortal #guestRestaurantMeals>.fieldhint,#guestPortal #guestAssignedRestaurantMeals>.fieldhint{color:#ecf5ff}
 #guestPortal #guest-photos .memories-preview-v1{margin:0;box-shadow:0 8px 24px #081a4160}
+.photo-album-row{padding:12px 0;margin-top:8px;border-top:1px solid #d7e6f3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+#guestPhotoSignIn button{margin-top:8px}
+#guestPhotoStatus:empty{display:none}
 #guestPortal:has(:is(#guest-visits,#guest-hospitality,#guest-photos,#guest-more):not([hidden])) #guestMsg:not(:empty){padding:8px 10px;border-radius:8px;color:#15324f;background:#f4f9ff}
 
 #guestPortal .guestwrap:has(> #guest-home:not([hidden])){max-width:none;padding:0}
@@ -743,7 +747,20 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div class="card"><b>Your name</b><div class="guestname"><input id="gFirst" class="field" autocomplete="given-name" placeholder="First name"><input id="gLast" class="field" autocomplete="family-name" placeholder="Last name"></div><div class="fieldhint">Enter your name before offering help. It is stored on this device only for convenience.</div><div class="guestname" style="margin-top:12px"><input id="gEmail" class="field" type="email" autocomplete="email" placeholder="Email address"></div><div class="fieldhint">Optional — Enter your email address if you would like to receive an email confirmation. Email confirmations are not active yet; no email is sent at present.</div></div>
 <div class="privacybox"><b>Privacy</b><br>We collect your name and the email address or telephone number you choose to provide for hospitality coordination and confirmations. These details are available only to authorized coordinators and administrators and are used only for this coordination purpose. You may ask a coordinator to correct or delete your information.</div>
 </section>
-<section data-guest-page hidden id="guest-photos" aria-labelledby="guestPhotosTitle"><h1 class="guest-page-title" id="guestPhotosTitle">Photos</h1><div class="memories-preview-v1" aria-labelledby="memoriesTitleV1"><div class="memories-head-v1"><div><span class="memories-eyebrow-v1">HOSPITALITY MEMORIES</span><h2 id="memoriesTitleV1">📷 Moments together</h2><p>Photos from meals, outings and ministry during our visiting speakers' stays.</p></div><span class="memories-cloud-v1">Google Drive</span></div><div class="memories-grid-v1"><div><strong>Albums by visit</strong><span>Each speaker's visit will have its own private album.</span></div><div><strong>Upload & download</strong><span>Available after email verification and Drive connection.</span></div></div><div class="memories-notice-v1">🔒 Coming soon · Private photo sharing is not active yet. No files are uploaded or shared from this page.</div></div></section>
+<section data-guest-page hidden id="guest-photos" aria-labelledby="guestPhotosTitle">
+ <h1 class="guest-page-title" id="guestPhotosTitle">Photos</h1>
+ <div class="memories-preview-v1">
+  <div class="memories-head-v1"><div><h2>Moments together</h2><p>Private photo albums from hospitality visits.</p></div></div>
+  <div id="guestPhotoAlbums" aria-live="polite"></div>
+  <form id="guestPhotoSignIn" class="hidden" onsubmit="event.preventDefault();sendGuestPhotoSignIn(this)">
+   <label for="guestPhotoEmail">Email address authorized for the album</label>
+   <input id="guestPhotoEmail" type="email" class="field" maxlength="254" autocomplete="email" required>
+   <button type="submit" class="mini">Send sign-in link</button>
+  </form>
+  <button id="guestPhotoSwitch" type="button" class="mini hidden" onclick="switchGuestPhotoEmail()">Switch email</button>
+  <p class="fieldhint" id="guestPhotoStatus" role="status"></p>
+ </div>
+</section>
 <dialog id="guestMealDialog" aria-labelledby="guestMealTitle" style="border:1px solid #dce3ea;border-radius:16px;padding:20px;width:min(360px,calc(100% - 32px));color:#17212b">
   <h2 id="guestMealTitle" style="margin:0 0 14px">Meal offer</h2>
   <form id="guestMealForm" style="display:grid;gap:10px">
@@ -925,6 +942,19 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div id="hospModal" class="modal"><div class="sheet"><div class="sheethead"><div><div class="eyebrow">HOSPITALITY · V3.8.4.3</div><h2 id="hospHeading" style="margin:4px 0 0">Visit</h2></div><button class="close" onclick="closeHospitality()">×</button></div><input id="hVisitId" type="hidden"><div id="hSpeakerContact" class="notice"></div>
 <details class="fold"><summary>Visit & transport</summary><div class="foldbody"><div class="hospgrid"><div><label>Total visitors</label><input id="hVisitors" class="field" type="number" min="1" oninput="updateHospitalityReadiness()"><div class="fieldhint">Initially synced from Public Talks. Editable for last-minute changes; saving keeps Public Talks in sync.</div></div><div><label>Arrival by</label><select id="hArrivalMode" class="field" onchange="syncTransportFromArrival();updateTransportUI();updateHospitalityReadiness()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Arrival date</label><input id="hArrivalDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();renderCommunicationCenterV3231();updateHospitalityReadiness()"></div><div><label>Arrival time</label><input id="hArrivalTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hArrivalPlaceLabel">Arrival place</label><input id="hArrivalPlace" class="field" oninput="updateHospitalityReadiness()"></div><div><label>Departure by</label><select id="hDepartureMode" class="field" onchange="updateTransportUI()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Departure date</label><input id="hDepartureDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label>Departure time</label><input id="hDepartureTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hDeparturePlaceLabel">Departure place</label><input id="hDeparturePlace" class="field"></div></div></div></details>
 <details class="fold"><summary>Accommodation & meals</summary><div class="foldbody"><div class="hospgrid"><div><label>Accommodation needed</label><select id="hAccommodation" class="field"><option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label>Nights</label><input id="hNights" class="field" type="number" min="0"><div class="fieldhint">Calculated from arrival/departure dates when possible; editable.</div></div></div><label>Dietary requirements</label><textarea id="hDiet" class="field" rows="2"></textarea><label>Hospitality notes</label><textarea id="hNotes" class="field" rows="2"></textarea><div style="margin-top:9px"><b style="font-size:12px">Meals by day</b><div class="fieldhint">Based on the meeting day until travel dates are known. Each meal is Open by default; set Not required manually when appropriate.</div><div id="hMeals"></div></div><div id="hPicnic"></div></div></details>
+<details class="fold" id="hPhotoAlbumFold" ontoggle="if(this.open)loadHospitalityAlbumSettings()">
+ <summary>Photo album</summary>
+ <div class="foldbody">
+  <label for="hPhotoDrive">Private Google Drive folder link</label>
+  <input id="hPhotoDrive" class="field" type="url" placeholder="https://drive.google.com/drive/folders/…">
+  <label for="hPhotoMembers">Authorized email addresses</label>
+  <textarea id="hPhotoMembers" class="field" rows="4" placeholder="One email address per line"></textarea>
+  <p class="fieldhint">Set the folder to Restricted in Google Drive. Share it there with the same people and choose who may add photos.</p>
+  <label><input type="checkbox" id="hPhotoEnabled"> Show album in the volunteer portal</label>
+  <button type="button" class="mini" id="hPhotoSave" disabled onclick="saveHospitalityAlbumSettings(this)">Save album</button>
+  <p class="fieldhint" id="hPhotoStatus" role="status"></p>
+ </div>
+</details>
 <details class="fold"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
 <details class="fold"><summary>Geneva weather & clothing</summary><div class="foldbody"><div id="hWeather" class="weatherbox"></div></div></details>
 <details class="fold"><summary>Communication Center</summary><div class="foldbody"><div id="hCommunication"></div></div></details>
@@ -951,7 +981,7 @@ async function saveGuestContact(needId){const c=validateGuestContact();const {er
 function saveGuestName(){const n=guestName();localStorage.setItem('genevaTGGuestName',JSON.stringify(n));return n}
 function loadGuestName(){try{const n=JSON.parse(localStorage.getItem('genevaTGGuestName')||'{}');$('gFirst').value=n.first_name||'';$('gLast').value=n.last_name||'';const c=JSON.parse(localStorage.getItem('genevaTGGuestContact')||'{}');$('gEmail').value=c.email||''}catch(e){}}
 function guestNeedLabel(n){return n.need_type==='restaurant_invitation'?'Restaurant invitation':String(n.need_title||n.need_type||'Volunteer need').replaceAll('_',' ')}
-async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();renderGuestPortalPage();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){guestNavJumpV335('guest-hospitality');target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}}}
+async function startGuest(){ $('auth').classList.add('hidden');$('app').classList.add('hidden');$('guestPortal').classList.remove('hidden');loadGuestName();if(new URLSearchParams(location.search).has('photos')){await sb.auth.getSession();const url=new URL(location.href);url.searchParams.delete('photos');url.hash='guest-photos';history.replaceState(null,'',url);}renderGuestPortalPage();await loadGuestNeeds();if(guestDeepNeed){const target=document.getElementById('guestAssignment_'+guestDeepNeed);if(target){guestNavJumpV335('guest-hospitality');target.scrollIntoView({behavior:'smooth',block:'center'});target.style.outline='3px solid #2f81d6';}}}
 
 function restaurantMapsSearchUrl(query){
  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
@@ -1150,6 +1180,93 @@ async function saveGuestRestaurantVenue(id,form){
  }
  const rpc=form.dataset.organizer==='true'?'hospitality_restaurant_save_venue':'hospitality_restaurant_suggest';
  await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),rpc,{p_name:data.get('venueName'),p_url:url});
+}
+function driveFolderId(value){
+ try{
+  const url=new URL(value.trim());
+  if(url.protocol!=='https:'||url.hostname!=='drive.google.com'||url.port||url.username||url.password)return null;
+  return url.pathname.match(/^\/drive\/(?:u\/\d+\/)?folders\/([A-Za-z0-9_-]{10,150})\/?$/)?.[1]||null;
+ }catch{return null}
+}
+function driveFolderLink(id){
+ return 'https://drive.google.com/drive/folders/'+encodeURIComponent(id);
+}
+let guestAlbumLoad=0;
+async function loadGuestPhotoAlbums(){
+ const request=++guestAlbumLoad;
+ const box=$('guestPhotoAlbums');
+ const form=$('guestPhotoSignIn');
+ const switchButton=$('guestPhotoSwitch');
+ box.textContent='Loading albums…';
+ const {data:{session}}=await sb.auth.getSession();
+ if(request!==guestAlbumLoad)return;
+ switchButton.classList.toggle('hidden',!session);
+ if(!session){
+  box.innerHTML='<p class="fieldhint">Sign in with the email address authorized by the coordinator to see your albums.</p>';
+  form.classList.remove('hidden');
+  if(!$('guestPhotoEmail').value)$('guestPhotoEmail').value=guestContact().email;
+  return;
+ }
+ form.classList.add('hidden');
+ const {data,error}=await sb.rpc('hospitality_photo_albums_for_member');
+ if(request!==guestAlbumLoad)return;
+ if(error){box.textContent='Albums could not be loaded. Try reopening Photos.';return}
+ box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div><a class="mini" href="${esc(driveFolderLink(album.folder_id))}" target="_blank" rel="noopener noreferrer">Open in Google Drive ↗</a></article>`).join('')||'<p class="fieldhint">No private albums have been shared with your signed-in email yet.</p>';
+}
+async function switchGuestPhotoEmail(){
+ const {error}=await sb.auth.signOut({scope:'local'});
+ if(error){$('guestPhotoStatus').textContent=error.message;return}
+ $('guestPhotoStatus').textContent='';
+ $('guestPhotoEmail').value='';
+ await loadGuestPhotoAlbums();
+ $('guestPhotoEmail').focus();
+}
+async function sendGuestPhotoSignIn(form){
+ const button=form.querySelector('button');
+ const status=$('guestPhotoStatus');
+ const url=new URL(location.origin+location.pathname);
+ url.searchParams.set('volunteer',guestToken);
+ url.searchParams.set('photos','1');
+ button.disabled=true;
+ status.textContent='Sending a sign-in link…';
+ try{
+  const {error}=await sb.auth.signInWithOtp({email:$('guestPhotoEmail').value.trim(),options:{emailRedirectTo:url.href}});
+  status.textContent=error?'Sign-in link could not be sent. '+error.message:'Check your email and open the secure link to return to Photos.';
+ }finally{button.disabled=false}
+}
+let albumSettingsLoad=0;
+async function loadHospitalityAlbumSettings(){
+ const request=++albumSettingsLoad;
+ const visit=$('hVisitId').value;
+ const status=$('hPhotoStatus');
+ $('hPhotoSave').disabled=true;
+ $('hPhotoDrive').value='';
+ $('hPhotoMembers').value='';
+ $('hPhotoEnabled').checked=false;
+ status.textContent='Loading album settings…';
+ const {data,error}=await sb.rpc('hospitality_photo_album_settings',{p_visit_id:visit});
+ if(request!==albumSettingsLoad||$('hVisitId').value!==visit)return;
+ if(error){status.textContent=error.message;return}
+ $('hPhotoDrive').value=data?driveFolderLink(data.drive_folder_id):'';
+ $('hPhotoMembers').value=(data?.viewer_emails||[]).join('\n');
+ $('hPhotoEnabled').checked=Boolean(data?.enabled);
+ $('hPhotoSave').disabled=false;
+ status.textContent='';
+}
+async function saveHospitalityAlbumSettings(button){
+ const visit=$('hVisitId').value;
+ const status=$('hPhotoStatus');
+ const folder=driveFolderId($('hPhotoDrive').value);
+ if(!folder){status.textContent='Paste the link to a Google Drive folder.';return}
+ button.disabled=true;
+ try{
+  const {error}=await sb.rpc('hospitality_photo_album_save',{
+   p_visit_id:visit,p_drive_folder_id:folder,
+   p_viewer_emails:$('hPhotoMembers').value.split(/[\n,;]+/).map(email=>email.trim()).filter(Boolean),
+   p_enabled:$('hPhotoEnabled').checked
+  });
+  if($('hVisitId').value===visit)status.textContent=error?error.message:'Album settings saved.';
+ }finally{if($('hVisitId').value===visit)button.disabled=false}
 }
 function guestProgrammeDate(iso){
  const [year,month,day]=iso.split('-').map(Number);
@@ -3136,7 +3253,7 @@ if(existingPicnic){
 
   return errors;
 }
-function openHospitality(id){const v=hospitalityVisits.find(x=>x.id===id);if(!v)return;const t=v.public_talks,joinedSp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;let sp=speakers.find(s=>String(s.id)===String(t.speaker_id))||joinedSp;if(t.admin_status==='special_event'){sp={...(sp||{}),full_name:t.special_event_contact_name||hospitalityDisplayNameV3247e(t,sp||{}),phone:t.special_event_contact_phone||''}};$('hVisitId').value=v.id;$('hospHeading').textContent=hospitalityDisplayNameV3247e(t,sp)+' · '+new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('hVisitors').value=v.total_visitors||t.total_persons||'';$('hArrivalMode').value=v.arrival_mode||'';$('hArrivalDate').value=v.arrival_date||'';$('hArrivalTime').value=(v.arrival_time||'').slice(0,5);$('hArrivalPlace').value=v.arrival_place||'';$('hDepartureMode').value=v.departure_mode||'';$('hDepartureDate').value=v.departure_date||'';$('hDepartureTime').value=(v.departure_time||'').slice(0,5);$('hDeparturePlace').value=v.departure_place||'';$('hAccommodation').value=v.accommodation_needed===true?'yes':v.accommodation_needed===false?'no':'';$('hNights').value=v.nights??'';$('hDiet').value=v.dietary_requirements||'';$('hNotes').value=v.hospitality_notes||'';const home=[sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ');if(!v.departure_mode&&v.arrival_mode)$('hDepartureMode').value=v.arrival_mode;if(home&&!v.arrival_place)$('hArrivalPlace').value=home;if(home&&!v.departure_place)$('hDeparturePlace').value=home;updateTransportUI();syncDepartureDateFromArrival();renderNeeds(v);renderMeals();renderPicnic();const phone=sp?.phone||'';$('hSpeakerContact').innerHTML=`<div class="speaker-contact-v323"><div><b>Speaker contact</b><br><strong>${esc(sp?.full_name||'')}</strong> ${phone?'· '+esc(phone):'· Phone not recorded'}</div><div class="hospactions">${phone?`<button class="mini wa" onclick="openSpeakerWhatsApp('${esc(phone)}')">WhatsApp</button>`:''}<button class="mini request-info-v3253" onclick="openInfoRequestV3253('${esc(v.id)}')">Request information</button></div></div>`;const w=monthWeatherGuidance(t.talk_date);$('hWeather').innerHTML=`<b>Historical weather guidance</b><div class="muted">Long-range guidance — this is not a forecast.</div><div style="margin-top:7px"><b>${w.temp}</b> · ${esc(w.conditions)}</div><div class="fieldhint">Clothing: ${esc(w.clothes)}. When the visit is close enough, this panel can switch to the live forecast.</div>`;renderCommunication(v,sp,w);$('hospModal').classList.add('open');setTimeout(updateHospitalityReadiness,0)}
+function openHospitality(id){const v=hospitalityVisits.find(x=>x.id===id);if(!v)return;const t=v.public_talks,joinedSp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;let sp=speakers.find(s=>String(s.id)===String(t.speaker_id))||joinedSp;if(t.admin_status==='special_event'){sp={...(sp||{}),full_name:t.special_event_contact_name||hospitalityDisplayNameV3247e(t,sp||{}),phone:t.special_event_contact_phone||''}};$('hVisitId').value=v.id;$('hospHeading').textContent=hospitalityDisplayNameV3247e(t,sp)+' · '+new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('hVisitors').value=v.total_visitors||t.total_persons||'';$('hArrivalMode').value=v.arrival_mode||'';$('hArrivalDate').value=v.arrival_date||'';$('hArrivalTime').value=(v.arrival_time||'').slice(0,5);$('hArrivalPlace').value=v.arrival_place||'';$('hDepartureMode').value=v.departure_mode||'';$('hDepartureDate').value=v.departure_date||'';$('hDepartureTime').value=(v.departure_time||'').slice(0,5);$('hDeparturePlace').value=v.departure_place||'';$('hAccommodation').value=v.accommodation_needed===true?'yes':v.accommodation_needed===false?'no':'';$('hNights').value=v.nights??'';$('hDiet').value=v.dietary_requirements||'';$('hNotes').value=v.hospitality_notes||'';const home=[sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ');if(!v.departure_mode&&v.arrival_mode)$('hDepartureMode').value=v.arrival_mode;if(home&&!v.arrival_place)$('hArrivalPlace').value=home;if(home&&!v.departure_place)$('hDeparturePlace').value=home;updateTransportUI();syncDepartureDateFromArrival();renderNeeds(v);renderMeals();renderPicnic();const phone=sp?.phone||'';$('hSpeakerContact').innerHTML=`<div class="speaker-contact-v323"><div><b>Speaker contact</b><br><strong>${esc(sp?.full_name||'')}</strong> ${phone?'· '+esc(phone):'· Phone not recorded'}</div><div class="hospactions">${phone?`<button class="mini wa" onclick="openSpeakerWhatsApp('${esc(phone)}')">WhatsApp</button>`:''}<button class="mini request-info-v3253" onclick="openInfoRequestV3253('${esc(v.id)}')">Request information</button></div></div>`;const w=monthWeatherGuidance(t.talk_date);$('hWeather').innerHTML=`<b>Historical weather guidance</b><div class="muted">Long-range guidance — this is not a forecast.</div><div style="margin-top:7px"><b>${w.temp}</b> · ${esc(w.conditions)}</div><div class="fieldhint">Clothing: ${esc(w.clothes)}. When the visit is close enough, this panel can switch to the live forecast.</div>`;renderCommunication(v,sp,w);$('hPhotoAlbumFold').open=false;$('hPhotoSave').disabled=true;$('hospModal').classList.add('open');setTimeout(updateHospitalityReadiness,0)}
 function closeHospitality(){$('hospModal').classList.remove('open')}
 function openSpeakerWhatsApp(phone){const p=String(phone||'').replace(/[^0-9]/g,'');if(p)window.open('https://wa.me/'+p,'_blank')}
 
