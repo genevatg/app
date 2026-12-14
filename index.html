@@ -760,6 +760,53 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 
 <style>.memories-preview-v1{margin:22px 0;padding:20px;border:1px solid #dce6f2;border-radius:20px;background:linear-gradient(140deg,#f6faff,#fff);box-shadow:0 5px 20px #163f6610}.memories-head-v1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.memories-head-v1 h2{margin:7px 0;font-size:23px;color:#183b5e}.memories-head-v1 p{color:#61748a;font-size:13px;line-height:1.5}.memories-eyebrow-v1{font-size:10px;letter-spacing:2px;color:#2a73aa;font-weight:800}.memories-cloud-v1{white-space:nowrap;border-radius:50px;background:#e6f1fc;padding:7px 10px;color:#28618f;font-size:11px;font-weight:800}.memories-grid-v1{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.memories-grid-v1>div{background:white;border:1px solid #e1eaf3;border-radius:13px;padding:13px}.memories-grid-v1 strong,.memories-grid-v1 span{display:block}.memories-grid-v1 strong{color:#183b5e;font-size:13px}.memories-grid-v1 span{color:#65768a;font-size:12px;margin-top:6px;line-height:1.5}.memories-notice-v1{font-size:12px;line-height:1.5;color:#5b6b7a;background:#eef3f9;padding:11px 13px;border-radius:11px}@media(max-width:440px){.memories-grid-v1{grid-template-columns:1fr}.memories-head-v1{flex-wrap:wrap}}</style></head>
 <body>
+<style>
+.memory-recipient{min-height:100dvh;padding:clamp(14px,5vw,42px);background:linear-gradient(160deg,#15395e,#091b31);color:#17334f}
+.memory-recipient-inner{max-width:620px;margin:auto}
+.memory-gate,.memory-story{background:#f8fbff;padding:clamp(18px,5vw,32px);border:1px solid #d7e5f2;border-top:4px solid #dfb457;border-radius:20px}
+.memory-gate h1,.memory-story h2{font-size:clamp(1.5rem,5vw,2.55rem);margin:6px 0 14px;color:#143957}
+.memory-card-kicker{color:#31648c;font-size:.84rem;font-weight:750;margin:0 0 6px}
+.memory-story{animation:memory-rise .48s ease-out}
+@keyframes memory-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.memory-story{animation:none}}
+.memory-greeting,.memory-note p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.memory-note{margin:12px 0 0;padding:10px 14px;background:#e8f0f8;border-radius:12px}
+.memory-note p{margin:0 0 6px}.memory-note cite{font-weight:750;font-style:normal;color:#24517b}
+.memory-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.memory-actions button{min-height:40px}.memory-slide{margin:12px 0;background:#0f2a46;color:white;border-radius:14px;padding:12px;text-align:center}
+.memory-slide img{width:100%;max-height:52dvh;object-fit:contain}
+.memory-slide figcaption{padding-top:6px;font-size:.85rem}
+.memory-volunteer{margin:12px 0;padding:12px;background:#edf4fa;border:1px solid #d7e5f2;border-radius:13px}
+.memory-volunteer summary{cursor:pointer;font-weight:750}
+#memoryComposer fieldset{margin:12px 0;border:1px solid #d7e5f2;border-radius:12px;padding:10px}
+#memoryComposer legend{font-weight:750} .memory-check{display:flex;align-items:flex-start;gap:8px;margin:8px 0;line-height:1.45}
+.memory-check input,.memory-pick input{width:auto;flex-shrink:0}
+.memory-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.memory-pick{min-width:0;overflow-wrap:anywhere;background:#eef4f9;border-radius:10px;overflow:hidden;padding:6px;font-size:.8rem}
+.memory-pick-image{aspect-ratio:1;display:grid;place-items:center;text-align:center}
+.memory-pick-image img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+</style>
+<main id="memoryRecipientPage" class="memory-recipient hidden">
+ <div class="memory-recipient-inner">
+  <section id="memoryRecipientGate" class="memory-gate">
+   <p class="memory-card-kicker">Geneva TG Hospitality</p><h1>Your memory card</h1>
+   <p class="fieldhint">Request a private code at the email address where you received this invitation.</p>
+   <button type="button" class="mini" id="memoryRequestCode">Email me a code</button>
+   <form id="memoryRecipientForm">
+    <label>Access code<input name="code" class="field" autocomplete="one-time-code" maxlength="24" required></label>
+    <button type="submit" class="primary">Open memory card</button>
+   </form>
+   <p id="memoryRecipientStatus" class="fieldhint" role="status"></p>
+  </section>
+  <div id="memoryRecipientCard"></div>
+ </div>
+</main>
+<dialog id="memoryViewer" class="photo-portal-dialog" aria-label="Memory card" onclose="clearMemoryViewer()">
+ <div class="photo-portal-top"><b>Memory card</b><button type="button" class="mini" onclick="$('memoryViewer').close()">Close</button></div><div id="memoryViewerBody"></div>
+</dialog>
+<dialog id="memoryComposer" class="photo-portal-dialog" aria-label="Prepare memory card" onclose="clearMemoryComposer()">
+ <div class="photo-portal-top"><h2>Memory card</h2><button type="button" class="mini" onclick="$('memoryComposer').close()">Close</button></div><div id="memoryComposerBody"></div>
+</dialog>
 <section id="speakerPortalV326" class="guestportal hidden"><header><div class="headrow"><div class="brand"><b>Geneva TG Public Talks</b><span>Speaker availability</span></div><div class="userchip">Speaker portal</div></div></header><div class="guestwrap"><div id="guest-home" class="guestintro"><h1>Public Talk availability</h1><p class="muted">Please indicate the dates on which you may be available. For each selected date choose either In person or Zoom.</p></div><div class="privacybox"><b>Privacy</b><br>Your contact, congregation, talk preferences and travel information are used only to coordinate Public Talks and related hospitality with authorized Geneva Tagalog Group coordinators.</div><div id="speakerPortalBodyV326"><div class="card muted">Loading invitation…</div></div></div></section>
 <section id="auth" class="auth">
  <div class="authbox"><div class="eyebrow">GENEVA TAGALOG GROUP</div><h1>Secure sign in</h1><p class="muted">Enter your authorized email address. A secure sign-in link will be sent by email.</p><label>Email</label><input id="email" class="field" type="email" autocomplete="email" placeholder="name@example.com"><button id="sendLink" class="primary wide">Send sign-in link</button><div id="authMsg" class="statusline"></div></div>
@@ -797,6 +844,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
   <dialog id="guestAlbumDialog" class="photo-portal-dialog" aria-labelledby="guestAlbumTitle">
    <div class="photo-portal-top"><h2 id="guestAlbumTitle"></h2><button class="mini" type="button" onclick="$('guestAlbumDialog').close()">Close</button></div>
    <div id="guestAlbumContent">
+   <div id="guestMemoryVolunteer"></div>
    <form id="guestAlbumUpload" onsubmit="event.preventDefault();uploadPortalPhoto(this)">
     <label>Add a photo <input class="field" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif,.heic,.heif" required></label>
     <button type="submit" class="mini">Upload</button>
@@ -1009,6 +1057,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <details class="fold" id="hPhotoAlbumFold" ontoggle="if(this.open)loadHospitalityAlbumSettings()">
  <summary>Photo album</summary>
  <div class="foldbody">
+  <button type="button" class="mini" onclick="openMemoryComposer()">Prepare memory card</button>
   <label for="hPhotoDrive">Private Google Drive folder link</label>
   <input id="hPhotoDrive" class="field" type="url" placeholder="https://drive.google.com/drive/folders/…">
   <label for="hPhotoAccessMode">Album access</label>
@@ -1171,6 +1220,286 @@ function hospitalityDriveRpc(name, args) {
 <details class="fold"><summary>Communication Center</summary><div class="foldbody"><div id="hCommunication"></div></div></details>
 <div id="hSaveMsg" class="statusline"></div><div class="actions"><button class="secondary" onclick="closeHospitality()">Close</button><button class="primary" onclick="saveHospitality()">Save hospitality</button></div></div></div>
 <script>
+let memoryComposerState=null;
+let memoryViewerState=null;
+let memoryVolunteerVersion=0;
+const memoryRecipientId=new URLSearchParams(location.hash.slice(1)).get('memory');
+const memoryGreeting='Maraming salamat po sa inyong pagdalaw sa Geneva! Masaya po kaming nakasama kayo. Sana po ay magkita tayong muli.';
+
+async function memoryRequest(action,args={},publicAccess=false,binary=false){
+ const headers={apikey:SUPABASE_KEY,'Content-Type':'application/json'};
+ if(!publicAccess){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error('Sign in with your email first.');
+  headers.Authorization='Bearer '+session.access_token;
+ }
+ const response=await fetch(SUPABASE_URL+'/functions/v1/hospitality-memories',{
+  method:'POST',headers,body:JSON.stringify({action,...args}),cache:'no-store',referrerPolicy:'no-referrer'
+ });
+ if(!response.ok){
+  const data=await response.json().catch(()=>null);
+  throw Error(data?.error||'The memory card service could not complete the request.');
+ }
+ return binary?response.blob():response.json();
+}
+async function memoryButton(button,status,action){
+ button.disabled=true;
+ status.textContent='';
+ try{await action();}
+ catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+}
+async function loadMemoryVolunteer(visit){
+ const box=$('guestMemoryVolunteer');
+ const request=++memoryVolunteerVersion;
+ box.replaceChildren();
+ try{
+  const data=await memoryRequest('member',{visitId:visit});
+  if(request!==memoryVolunteerVersion||!$('guestAlbumDialog').open||$('guestAlbumDialog').dataset.visit!==visit)return;
+  box.innerHTML='<details class="memory-volunteer"><summary>Memory card</summary>'+
+   (data.card?'<p><button class="mini" type="button" id="memoryVolunteerArchive">Open the card sent to the speaker</button></p>':'')+
+   '<p class="fieldhint">Add a message for the coordinator to include in the speaker’s card.</p>'+
+   '<form id="memoryVolunteerForm"><label>Sign your message<input name="signature" class="field" maxlength="80" required></label>'+
+   '<label>Message<textarea name="message" class="field" maxlength="700" rows="3" required></textarea></label>'+
+   '<div class="memory-actions"><button class="mini" type="button" id="memoryVolunteerSuggest">Suggest in Tagalog</button>'+
+   '<button class="primary" type="submit">Save message</button><button class="mini" type="button" id="memoryVolunteerRemove">Remove message</button></div>'+
+   '<p class="fieldhint" role="status"></p></form></details>';
+  const form=$('memoryVolunteerForm');
+  const status=form.querySelector('[role="status"]');
+  form.elements.signature.value=data.note?.signature||'';
+  form.elements.message.value=data.note?.message||'';
+  $('memoryVolunteerRemove').hidden=!data.note;
+  $('memoryVolunteerArchive')?.addEventListener('click',()=>openMemoryViewer(data.card,index=>memoryRequest('archive-photo',{visitId:visit,index},false,true)));
+  $('memoryVolunteerSuggest').addEventListener('click',event=>suggestMemoryText(event.currentTarget,form.elements.message,status,visit));
+  $('memoryVolunteerRemove').addEventListener('click',event=>memoryButton(event.currentTarget,status,async()=>{
+   await memoryRequest('note-delete',{visitId:visit});
+   form.elements.message.value='';
+   $('memoryVolunteerRemove').hidden=true;
+   status.textContent='Message removed. Cards already sent keep their original text.';
+  }));
+  form.addEventListener('submit',event=>{
+   event.preventDefault();
+   memoryButton(event.submitter,status,async()=>{
+    await memoryRequest('note-save',{visitId:visit,signature:form.elements.signature.value,message:form.elements.message.value});
+    $('memoryVolunteerRemove').hidden=false;
+    status.textContent='Message saved for the coordinator.';
+   });
+  });
+ }catch(error){
+  if(request===memoryVolunteerVersion&&$('guestAlbumDialog').open)box.textContent=error.message;
+ }
+}
+async function suggestMemoryText(button,field,status,visit){
+ if(field.value.trim()&&field.value!==memoryGreeting&&!confirm('Replace the current text with a new suggestion?'))return;
+ await memoryButton(button,status,async()=>{
+  const data=await memoryRequest('suggest',{visitId:visit});
+  field.value=data.message;
+  status.textContent=data.source==='ai'?'AI suggestion added. You can edit it.':'Tagalog example added. You can edit it.';
+  field.focus();
+ });
+}
+async function openMemoryComposer(){
+ const visit=$('hVisitId').value;
+ if(!visit)return;
+ const dialog=$('memoryComposer');
+ const state={visit,urls:[]};
+ if(memoryComposerState)clearMemoryComposer();
+ memoryComposerState=state;
+ if(!dialog.open)dialog.showModal();
+ const body=$('memoryComposerBody');
+ body.textContent='Loading memory card…';
+ try{
+  const draft=await memoryRequest('prepare',{visitId:visit});
+  if(!dialog.open||memoryComposerState!==state)return;
+  if(draft.card){renderSavedMemoryCard(draft.card,visit);return;}
+  body.innerHTML='<p class="memory-card-kicker">'+esc(guestProgrammeDate(draft.event.visit_date))+'</p><h3>'+esc(draft.event.title)+'</h3>'+
+   '<form id="memorySendForm"><label>Speaker’s email<input class="field" name="recipient" type="email" maxlength="254" required></label>'+
+   '<label>Opening message<textarea class="field" name="greeting" maxlength="700" rows="3" required></textarea></label>'+
+   '<button class="mini" id="memoryComposerSuggest" type="button">Suggest in Tagalog</button>'+
+   '<fieldset><legend>Volunteer messages</legend>'+
+   (draft.messages.length?draft.messages.map(note=>'<label class="memory-check"><input type="checkbox" name="notes" value="'+esc(note.author_id)+'" checked><span><b>'+esc(note.signature)+'</b><br>'+esc(note.message)+'</span></label>').join(''):'<p class="fieldhint">No messages submitted yet.</p>')+'</fieldset>'+
+   '<fieldset><legend>Photos</legend><p class="fieldhint">Choose up to 12 photos to share with the speaker.</p><div class="memory-picks">'+
+   (draft.photos.length?draft.photos.map(photo=>'<div class="memory-pick" data-file="'+esc(photo.id)+'"><div class="memory-pick-image"></div><label><input type="checkbox" name="photos" value="'+esc(photo.id)+'"> '+esc(photo.name)+'</label></div>').join(''):'<p class="fieldhint">No photos in this album yet.</p>')+'</div></fieldset>'+
+   '<label class="memory-check"><input type="checkbox" name="confirmed" required> <span>I confirm the recipient and have permission to share the selected photos.</span></label>'+
+   '<div class="memory-actions"><button type="button" class="mini" id="memoryDraftPreview">Preview card</button>'+
+   '<button type="submit" class="primary">Send memory card</button></div><p class="fieldhint" role="status"></p></form>';
+  const form=$('memorySendForm');
+  const status=form.querySelector('[role="status"]');
+  form.elements.greeting.value=memoryGreeting;
+  $('memoryComposerSuggest').addEventListener('click',event=>suggestMemoryText(event.currentTarget,form.elements.greeting,status,visit));
+  const selected=name=>new FormData(form).getAll(name);
+  $('memoryDraftPreview').addEventListener('click',()=>{
+   const photos=draft.photos.filter(photo=>selected('photos').includes(photo.id));
+   const notes=draft.messages.filter(note=>selected('notes').includes(note.author_id));
+   openMemoryViewer({title:draft.event.title,date:draft.event.visit_date,greeting:form.elements.greeting.value,notes,photos},
+    index=>memoryRequest('candidate',{visitId:visit,fileId:photos[index].id},false,true));
+  });
+  form.addEventListener('submit',event=>{
+   event.preventDefault();
+   if(selected('photos').length>12||selected('notes').length>50){
+    status.textContent='Select up to 12 photos and 50 messages.';
+    return;
+   }
+   if(!confirm('Send this memory card to '+form.elements.recipient.value+'? The private link is valid for six months.'))return;
+   memoryButton(event.submitter,status,async()=>{
+    try{
+     await memoryRequest('send',{visitId:visit,recipient:form.elements.recipient.value,greeting:form.elements.greeting.value,
+      notes:selected('notes'),photos:selected('photos'),confirmed:form.elements.confirmed.checked});
+    }catch(error){
+     const saved=await memoryRequest('prepare',{visitId:visit}).catch(()=>null);
+     if(memoryComposerState===state&&saved?.card)renderSavedMemoryCard(saved.card,visit,error.message);
+     else throw error;
+     return;
+    }
+    if(memoryComposerState===state)await openMemoryComposer();
+   });
+  });
+  state.observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    state.observer.unobserve(entry.target);
+    loadMemoryCandidate(entry.target,state);
+   }
+  },{root:dialog});
+  body.querySelectorAll('[data-file]').forEach(tile=>state.observer.observe(tile));
+ }catch(error){if(memoryComposerState===state)body.textContent=error.message;}
+}
+async function loadMemoryCandidate(tile,state){
+ try{
+  const blob=await memoryRequest('candidate',{visitId:state.visit,fileId:tile.dataset.file},false,true);
+  if(memoryComposerState!==state)return;
+  const url=URL.createObjectURL(blob);
+  state.urls.push(url);
+  const image=new Image();
+  image.alt='';
+  image.src=url;
+  tile.querySelector('.memory-pick-image').append(image);
+ }catch{
+  const box=tile.querySelector('.memory-pick-image');
+  box.textContent='Preview unavailable';
+  tile.querySelector('input').disabled=true;
+ }
+}
+function clearMemoryComposer(){
+ memoryComposerState?.observer?.disconnect();
+ memoryComposerState?.urls.forEach(url=>URL.revokeObjectURL(url));
+ memoryComposerState=null;
+}
+function renderSavedMemoryCard(card,visit,message=''){
+ const body=$('memoryComposerBody');
+ const formatDate=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',dateStyle:'long',timeStyle:'short'}).format(new Date(value)):'';
+ const delivery=card.state==='sent'?('Sent '+formatDate(card.sentAt)+(card.revoked?' · Link revoked':' · Link expires '+formatDate(card.expiresAt))):
+  card.state==='failed'?'Saved · Email delivery failed':'Card preparation or email delivery in progress';
+ body.innerHTML='<h3>'+esc(card.title)+'</h3><p>'+esc(card.recipient)+'</p><p>'+esc(delivery)+'</p><div class="memory-actions">'+
+  (card.state==='sent'?'<button class="mini" type="button" id="memorySavedPreview">Open archived card</button>':'')+
+  (card.state==='sent'&&!card.revoked&&new Date(card.expiresAt)>new Date()?'<button class="mini" type="button" id="memorySavedRevoke">Revoke link</button>':'')+
+  (card.state==='failed'?'<button class="primary" type="button" id="memorySavedRetry">Retry email</button>':'')+
+  '</div><p class="fieldhint" id="memorySavedStatus" role="status"></p>';
+ const status=$('memorySavedStatus');
+ status.textContent=message;
+ $('memorySavedPreview')?.addEventListener('click',()=>openMemoryViewer(card,index=>memoryRequest('archive-photo',{visitId:visit,index},false,true)));
+ $('memorySavedRetry')?.addEventListener('click',event=>{
+  if(!confirm('Retry sending the card to '+card.recipient+'?'))return;
+  memoryButton(event.currentTarget,status,async()=>{await memoryRequest('retry',{visitId:visit});await openMemoryComposer();});
+ });
+ $('memorySavedRevoke')?.addEventListener('click',event=>{
+  if(!confirm('Revoke the speaker’s link? The archived card will still be available in My Photos.'))return;
+  memoryButton(event.currentTarget,status,async()=>{await memoryRequest('revoke',{visitId:visit});await openMemoryComposer();});
+ });
+}
+function openMemoryViewer(card,loadPhoto){
+ const dialog=$('memoryViewer');
+ clearMemoryViewer();
+ showMemoryCard($('memoryViewerBody'),card,loadPhoto);
+ if(!dialog.open)dialog.showModal();
+}
+function clearMemoryViewer(){
+ if(!memoryViewerState)return;
+ clearTimeout(memoryViewerState.timer);
+ memoryViewerState.urls.forEach(url=>URL.revokeObjectURL(url));
+ memoryViewerState=null;
+}
+function showMemoryCard(host,card,loadPhoto){
+ const state={urls:new Map(),index:0,revision:0,playing:false,timer:null};
+ memoryViewerState=state;
+ host.innerHTML='<article class="memory-story"><p class="memory-card-kicker">Geneva TG Hospitality · '+esc(guestProgrammeDate(card.date))+'</p>'+
+  '<h2>'+esc(card.title)+'</h2><p class="memory-greeting" lang="tl">'+esc(card.greeting)+'</p>'+
+  (card.photos.length?'<figure class="memory-slide"><img hidden alt=""><figcaption role="status"></figcaption></figure>':'')+
+  (card.photos.length>1?'<div class="memory-actions memory-play"><button type="button" class="mini" data-prev>Previous</button>'+
+   '<button type="button" class="primary" data-play>Play slideshow</button><button type="button" class="mini" data-next>Next</button></div>':'')+
+  card.notes.map(note=>'<blockquote class="memory-note"><p>'+esc(note.message)+'</p><cite>'+esc(note.signature)+'</cite></blockquote>').join('')+'</article>';
+ if(!card.photos.length)return;
+ const img=host.querySelector('img');
+ const caption=host.querySelector('figcaption');
+ const play=host.querySelector('[data-play]');
+ function nextBy(delta){
+  state.index=(state.index+delta+card.photos.length)%card.photos.length;
+  void showSlide();
+ }
+ function schedule(){
+  clearTimeout(state.timer);
+  if(state.playing&&!state.loading)state.timer=setTimeout(()=>nextBy(1),4500);
+ }
+ async function showSlide(){
+  const version=++state.revision;
+  const index=state.index;
+  clearTimeout(state.timer);
+  state.loading=true;
+  img.hidden=true;
+  caption.textContent='Loading photo…';
+  try{
+   if(!state.urls.has(index)){
+    const blob=await loadPhoto(index);
+    if(memoryViewerState!==state||state.revision!==version)return;
+    state.urls.set(index,URL.createObjectURL(blob));
+   }
+   if(memoryViewerState!==state||state.revision!==version)return;
+   img.src=state.urls.get(index);
+   img.alt='Photo '+(index+1)+' from the visit';
+   img.hidden=false;
+   caption.textContent=(index+1)+' / '+card.photos.length;
+  }catch(error){
+   if(memoryViewerState===state&&state.revision===version)caption.textContent=error.message;
+  }
+  if(memoryViewerState!==state||state.revision!==version)return;
+  state.loading=false;
+  schedule();
+ }
+ host.querySelector('[data-prev]')?.addEventListener('click',()=>nextBy(-1));
+ host.querySelector('[data-next]')?.addEventListener('click',()=>nextBy(1));
+ play?.addEventListener('click',()=>{
+  state.playing=!state.playing;
+  play.textContent=state.playing?'Pause':'Play slideshow';
+  schedule();
+ });
+ void showSlide();
+}
+function startMemoryRecipient(){
+ $('auth').classList.add('hidden');
+ $('app').classList.add('hidden');
+ $('guestPortal').classList.add('hidden');
+ const page=$('memoryRecipientPage');
+ if(!page.classList.contains('hidden'))return;
+ page.classList.remove('hidden');
+ const status=$('memoryRecipientStatus');
+ const form=$('memoryRecipientForm');
+ const linkId=memoryRecipientId;
+ $('memoryRequestCode').addEventListener('click',event=>memoryButton(event.currentTarget,status,async()=>{
+  await memoryRequest('speaker-code',{cardId:linkId},true);
+  status.textContent='Check your email for the code. It is valid for 30 minutes.';
+  form.elements.code.focus();
+ }));
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  memoryButton(event.submitter,status,async()=>{
+   const code=form.elements.code.value;
+   const card=await memoryRequest('speaker-card',{cardId:linkId,code},true);
+   form.reset();
+   $('memoryRecipientGate').classList.add('hidden');
+   showMemoryCard($('memoryRecipientCard'),card,index=>memoryRequest('speaker-photo',{cardId:linkId,code,index},true,true));
+  });
+ });
+}
 const SUPABASE_URL='https://evdffmuseekhplippthk.supabase.co';
 const SUPABASE_KEY='sb_publishable_Tv92ZKNYPNElO5O8t5M3CA_imYX4duu';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
@@ -1559,6 +1888,8 @@ async function openPortalAlbum(button){
  $('guestAlbumUpload').reset();
  dialog.onclose=()=>{
   if(dialog.open)return;
+  memoryVolunteerVersion++;
+  $('guestMemoryVolunteer').replaceChildren();
   disposePortalAlbum();
   const album=guestPhotoTimeline[guestPhotoSelection];
   if(album?.access==='approved'){
@@ -1581,6 +1912,7 @@ async function openPortalAlbum(button){
   stepPortalPhoto(direction);
  };
  dialog.showModal();
+ void loadMemoryVolunteer(dialog.dataset.visit);
  await refreshPortalAlbum();
 }
 function portalPhotoPreview(album,file){
@@ -2308,6 +2640,7 @@ async function sendMagic(){
  if(btn)btn.disabled=false;
 }
 async function start(){
+ if(memoryRecipientId){startMemoryRecipient();return}
  if(speakerInviteTokenV326){await startSpeakerPortalV326();return}
  if(publicTripSurveyToken){
    $('auth').classList.add('hidden');
