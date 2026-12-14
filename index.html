@@ -790,7 +790,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
  <div class="memory-recipient-inner">
   <section id="memoryRecipientGate" class="memory-gate">
    <p class="memory-card-kicker">Geneva TG Hospitality</p><h1>Your memory card</h1>
-   <p class="fieldhint">Request a private code at the email address where you received this invitation.</p>
+   <p class="fieldhint">Request a private code. We’ll send it to the email address provided by the coordinator.</p>
    <button type="button" class="mini" id="memoryRequestCode">Email me a code</button>
    <form id="memoryRecipientForm">
     <label>Access code<input name="code" class="field" autocomplete="one-time-code" maxlength="24" required></label>
@@ -1257,7 +1257,7 @@ async function loadMemoryVolunteer(visit){
   const data=await memoryRequest('member',{visitId:visit});
   if(request!==memoryVolunteerVersion||!$('guestAlbumDialog').open||$('guestAlbumDialog').dataset.visit!==visit)return;
   box.innerHTML='<details class="memory-volunteer"><summary>Memory card</summary>'+
-   (data.card?'<p><button class="mini" type="button" id="memoryVolunteerArchive">Open the card sent to the speaker</button></p>':'')+
+   (data.card?'<p><button class="mini" type="button" id="memoryVolunteerArchive">Open the shared memory card</button></p>':'')+
    '<p class="fieldhint">Add a message for the coordinator to include in the speaker’s card.</p>'+
    '<form id="memoryVolunteerForm"><label>Sign your message<input name="signature" class="field" maxlength="80" required></label>'+
    '<label>Message<textarea name="message" class="field" maxlength="700" rows="3" required></textarea></label>'+
@@ -1275,7 +1275,7 @@ async function loadMemoryVolunteer(visit){
    await memoryRequest('note-delete',{visitId:visit});
    form.elements.message.value='';
    $('memoryVolunteerRemove').hidden=true;
-   status.textContent='Message removed. Cards already sent keep their original text.';
+   status.textContent='Message removed. Published cards keep their original text.';
   }));
   form.addEventListener('submit',event=>{
    event.preventDefault();
@@ -1313,7 +1313,7 @@ async function openMemoryComposer(){
   if(!dialog.open||memoryComposerState!==state)return;
   if(draft.card){renderSavedMemoryCard(draft.card,visit);return;}
   body.innerHTML='<p class="memory-card-kicker">'+esc(guestProgrammeDate(draft.event.visit_date))+'</p><h3>'+esc(draft.event.title)+'</h3>'+
-   '<form id="memorySendForm"><label>Speaker’s email<input class="field" name="recipient" type="email" maxlength="254" required></label>'+
+   '<form id="memorySendForm"><label>Speaker’s email for the access code<input class="field" name="recipient" type="email" maxlength="254" required></label>'+
    '<label>Opening message<textarea class="field" name="greeting" maxlength="700" rows="3" required></textarea></label>'+
    '<button class="mini" id="memoryComposerSuggest" type="button">Suggest in Tagalog</button>'+
    '<fieldset><legend>Volunteer messages</legend>'+
@@ -1322,7 +1322,7 @@ async function openMemoryComposer(){
    (draft.photos.length?draft.photos.map(photo=>'<div class="memory-pick" data-file="'+esc(photo.id)+'"><div class="memory-pick-image"></div><label><input type="checkbox" name="photos" value="'+esc(photo.id)+'"> '+esc(photo.name)+'</label></div>').join(''):'<p class="fieldhint">No photos in this album yet.</p>')+'</div></fieldset>'+
    '<label class="memory-check"><input type="checkbox" name="confirmed" required> <span>I confirm the recipient and have permission to share the selected photos.</span></label>'+
    '<div class="memory-actions"><button type="button" class="mini" id="memoryDraftPreview">Preview card</button>'+
-   '<button type="submit" class="primary">Send memory card</button></div><p class="fieldhint" role="status"></p></form>';
+   '<button type="submit" class="primary">Create private link</button></div><p class="fieldhint" role="status"></p></form>';
   const form=$('memorySendForm');
   const status=form.querySelector('[role="status"]');
   form.elements.greeting.value=memoryGreeting;
@@ -1340,10 +1340,10 @@ async function openMemoryComposer(){
     status.textContent='Select up to 12 photos and 50 messages.';
     return;
    }
-   if(!confirm('Send this memory card to '+form.elements.recipient.value+'? The private link is valid for six months.'))return;
+   if(!confirm('Create a link valid for six months? The speaker will request an access code at '+form.elements.recipient.value+'.'))return;
    memoryButton(event.submitter,status,async()=>{
     try{
-     await memoryRequest('send',{visitId:visit,recipient:form.elements.recipient.value,greeting:form.elements.greeting.value,
+     await memoryRequest('publish',{visitId:visit,recipient:form.elements.recipient.value,greeting:form.elements.greeting.value,
       notes:selected('notes'),photos:selected('photos'),confirmed:form.elements.confirmed.checked});
     }catch(error){
      const saved=await memoryRequest('prepare',{visitId:visit}).catch(()=>null);
@@ -1388,18 +1388,31 @@ function clearMemoryComposer(){
 function renderSavedMemoryCard(card,visit,message=''){
  const body=$('memoryComposerBody');
  const formatDate=value=>value?new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',dateStyle:'long',timeStyle:'short'}).format(new Date(value)):'';
- const delivery=card.state==='sent'?('Sent '+formatDate(card.sentAt)+(card.revoked?' · Link revoked':' · Link expires '+formatDate(card.expiresAt))):
-  card.state==='failed'?'Saved · Email delivery failed':'Card preparation or email delivery in progress';
- body.innerHTML='<h3>'+esc(card.title)+'</h3><p>'+esc(card.recipient)+'</p><p>'+esc(delivery)+'</p><div class="memory-actions">'+
+ const active=card.state==='sent'&&!card.revoked&&new Date(card.expiresAt)>new Date();
+ const delivery=card.state==='sent'?(card.revoked?'Link revoked':active?'Link expires '+formatDate(card.expiresAt):'Link expired'):
+  card.state==='failed'?'Card saved · Link still to be created':'Preparing the private link…';
+ const link=location.origin+location.pathname+'#memory='+encodeURIComponent(card.id);
+ body.innerHTML='<h3>'+esc(card.title)+'</h3><p>Access code email: '+esc(card.recipient)+'</p><p>'+esc(delivery)+'</p>'+
+  (active?'<label for="memoryShareLink">Private link</label><input type="url" readonly class="field" id="memoryShareLink" value="'+esc(link)+'"><p class="fieldhint">Copy this link and paste it into your WhatsApp message.</p>':'')+
+  '<div class="memory-actions">'+
+  (active?'<button class="primary" type="button" id="memoryCopyLink">Copy link</button>':'')+
   (card.state==='sent'?'<button class="mini" type="button" id="memorySavedPreview">Open archived card</button>':'')+
-  (card.state==='sent'&&!card.revoked&&new Date(card.expiresAt)>new Date()?'<button class="mini" type="button" id="memorySavedRevoke">Revoke link</button>':'')+
-  (card.state==='failed'?'<button class="primary" type="button" id="memorySavedRetry">Retry email</button>':'')+
+  (active?'<button class="mini" type="button" id="memorySavedRevoke">Revoke link</button>':'')+
+  (card.state==='failed'?'<button class="primary" type="button" id="memorySavedRetry">Create private link</button>':'')+
   '</div><p class="fieldhint" id="memorySavedStatus" role="status"></p>';
  const status=$('memorySavedStatus');
  status.textContent=message;
+ $('memoryCopyLink')?.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(link);status.textContent='Link copied. Paste it into WhatsApp.';}
+  catch{
+   const field=$('memoryShareLink');
+   field.focus();
+   field.select();
+   status.textContent='The link is selected. Copy it, then paste it into WhatsApp.';
+  }
+ });
  $('memorySavedPreview')?.addEventListener('click',()=>openMemoryViewer(card,index=>memoryRequest('archive-photo',{visitId:visit,index},false,true)));
  $('memorySavedRetry')?.addEventListener('click',event=>{
-  if(!confirm('Retry sending the card to '+card.recipient+'?'))return;
   memoryButton(event.currentTarget,status,async()=>{await memoryRequest('retry',{visitId:visit});await openMemoryComposer();});
  });
  $('memorySavedRevoke')?.addEventListener('click',event=>{
