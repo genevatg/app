@@ -132,6 +132,25 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 #guestRestaurantMeals form button.restaurant-confirm{background:#1556a0;color:#fff;border:1px solid #1556a0;font-weight:700;margin-top:6px}
 #guestRestaurantMeals form button.restaurant-confirm:disabled{opacity:.65}
 #guestRestaurantMeals form button.restaurant-confirm:focus-visible{outline:2px solid #1556a0;outline-offset:2px}
+.restaurant-meals>h3{color:#123153;margin:18px 0 10px}
+.restaurant-meals .restaurant-meal-card{scroll-margin-top:110px;margin:0 0 14px;padding:16px;border:1px solid #cbdce9;border-top:4px solid #1556a0;border-radius:16px;background:#fff;box-shadow:0 5px 18px #12315310;color:#183048}
+.restaurant-meal-meta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:.85rem;font-weight:700;color:#34516c}
+.restaurant-meal-meta>span{background:#e8f1fb;color:#124985;padding:4px 9px;border-radius:20px}
+.restaurant-meal-venue{margin:10px 0 14px;font-size:.86rem;color:#425b72;overflow-wrap:anywhere}
+.restaurant-meal-venue h4{margin:0 0 4px;color:#102e50;font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.2}
+.restaurant-meal-venue h4 a{color:#124e91;text-decoration-thickness:1px;text-underline-offset:3px}
+.restaurant-meal-venue h4 .fieldhint{font-size:1rem;color:#425b72}
+.restaurant-attendance{background:#f1f6fb;border-radius:12px;padding:10px;margin-bottom:12px}
+.restaurant-attendance h5{margin:0 0 8px;font-size:.9rem;color:#17395c}
+.restaurant-attendance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px}
+.restaurant-attendance-grid>div{border-radius:9px;padding:8px 10px;font-size:.85rem;overflow-wrap:anywhere}
+.restaurant-attendance-yes{background:#e0f2e8;color:#145636}.restaurant-attendance-no{background:#fff;color:#384d66}
+.restaurant-attendance-grid b{font-size:1.05rem;margin-right:3px}.restaurant-attendance-grid ul{padding-left:17px;margin:5px 0 0}
+.restaurant-meal-editor>summary{cursor:pointer;padding:8px 0;font-weight:700;color:#184a81}
+.restaurant-rsvp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.restaurant-rsvp-actions button[aria-pressed=true]{background:#1556a0;color:#fff;border-color:#1556a0}
+#guestRestaurantMeals [data-restaurant-message]:not(:empty){padding-top:8px;color:#174778;font-weight:700}
+
 
 </style>
 <style>
@@ -972,19 +991,33 @@ function useRestaurantSuggestion(button){
  form.elements.venueUrl.value=button.dataset.url;
  form.querySelector('[type="submit"]').focus();
 }
+function guestRestaurantAttendance(meal){
+ const joining=Number(meal.count)||0;
+ const declined=Number(meal.declined_count)||0;
+ const list=names=>names?.length?`<ul>${names.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>`:'';
+ return `<section class="restaurant-attendance" aria-label="Meal responses">
+  <h5>${meal.organizer?'Responses':'Attendance'}</h5>
+  <div class="restaurant-attendance-grid">
+   <div class="restaurant-attendance-yes"><div><b>${joining}</b> Joining</div>${meal.organizer?list(meal.participants):''}</div>
+   ${meal.organizer?`<div class="restaurant-attendance-no"><div><b>${declined}</b> Can’t join</div>${list(meal.declined_participants)}</div>`:''}
+  </div>
+ </section>`;
+}
 function guestRestaurantCards(meals){
  if(!meals.length)return '';
- return `<section aria-label="Restaurant meals"><h3>Restaurant meals</h3>${meals.map(meal=>{
+ return `<section class="restaurant-meals" aria-labelledby="restaurantMealsTitle"><h3 id="restaurantMealsTitle">Restaurant meals</h3>${meals.map(meal=>{
   const id=esc(meal.id);
   const selection=meal.organizer?{name:meal.venue_name,url:meal.venue_url}:meal.my_suggestion;
   const date=new Date(meal.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  return `<article class="card" id="restaurant_${id}" style="scroll-margin-top:110px;margin-bottom:12px">
-    <b>${esc(meal.meal)} · ${esc(date)}</b>
-    <div class="fieldhint">${esc(meal.visit)}</div>
-    <div>${restaurantVenueLabel(meal)}</div>
-    ${restaurantParticipantSummary(meal,meal.organizer)}
-    <details style="margin-top:8px">
-     <summary>${meal.organizer?'Choose the restaurant':'Suggest a restaurant'}</summary>
+  return `<article class="card restaurant-meal-card" id="restaurant_${id}">
+    <div class="restaurant-meal-meta"><span>${esc(meal.meal)}</span><time datetime="${esc(meal.date)}">${esc(date)}</time></div>
+    <div class="restaurant-meal-venue">
+     <h4>${restaurantVenueLabel(meal)}</h4>
+     <div>${esc(meal.visit)}</div>
+    </div>
+    ${guestRestaurantAttendance(meal)}
+    <details class="restaurant-meal-editor">
+     <summary>${meal.organizer?(meal.venue_name?'Change restaurant':'Choose the restaurant'):'Suggest a restaurant'}</summary>
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="mini" data-city="${esc(meal.city)}" onclick="openRestaurantGuide(this)">Open restaurant guide</button>
       <a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(restaurantGuideMaps('restaurants in '+meal.city))}">Search all on Google Maps</a>
@@ -1002,7 +1035,7 @@ function guestRestaurantCards(meals){
     ${meal.organizer?'':`<div class="hidden" data-rsvp-name>
       <label>First name<input class="field" autocomplete="given-name" maxlength="60" data-rsvp-first></label>
       <label>Last name<input class="field" autocomplete="family-name" maxlength="59" data-rsvp-last></label>
-     </div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+     </div><div class="restaurant-rsvp-actions">
       <button type="button" class="mini" aria-pressed="${meal.joining===true}" onclick="respondToRestaurant('${id}',true,this)">${meal.joining===true?'✓ ':''}Join the meal</button>
       <button type="button" class="mini" aria-pressed="${meal.joining===false}" onclick="respondToRestaurant('${id}',false,this)">${meal.joining===false?'✓ ':''}I can’t join</button>
      </div>`}
