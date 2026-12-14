@@ -148,8 +148,24 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-mobile-nav a.guest-nav-active{color:#0877c8;font-weight:800}
 #guestPortal [data-guest-page][hidden]{display:none!important}
 #guestPortal .guest-page-title{font-size:1.5rem;color:#123153;margin:14px 0}
-.guest-home-banner{padding:19px 18px;margin:12px 0 16px;border-radius:16px;background:linear-gradient(125deg,#103153,#1b5a89);color:white}
-.guest-home-banner h1{margin:0;font-size:1.6rem;color:inherit}
+#guestPortal #guest-home{max-width:620px;margin-inline:auto}
+.guest-home-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(252px,65vw,330px);margin:12px 0 16px;border-radius:22px;background:#0c345d;color:#fff;box-shadow:0 12px 24px #13365328}
+.guest-home-banner::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#071f40e8 0%,#071f4085 46%,#071f4020 100%),linear-gradient(0deg,#071f40ea 0%,transparent 75%)}
+.guest-home-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 54%}
+.guest-home-banner-content{padding:21px clamp(17px,6vw,32px) 14px}
+.guest-home-mark{display:block;width:59px;height:55px;margin-bottom:6px}
+#guestPortal .guest-home-banner h1{margin:0;font-size:clamp(1.85rem,8vw,2.85rem);line-height:.98;letter-spacing:-.045em;color:#fff}
+.guest-home-banner h1 span{display:block;font-weight:620}
+.guest-home-banner blockquote{margin:14px 0 0;padding-left:11px;border-left:2px solid #e3bb66;font-size:.91rem;line-height:1.4;color:#f4f8ff}
+.guest-home-banner cite{display:block;margin-top:3px;font-style:normal;color:#f4ce85;font-size:.74rem;font-weight:700}
+.guest-home-credit{align-self:flex-start;margin:0 18px 11px;padding:3px 6px;border-radius:6px;background:#081e37ba;color:#f0f6ff;font-size:.62rem}
+.guest-home-credit a{color:inherit;text-underline-offset:2px}
+#guestPortal .guest-home-programme{padding:17px;border:1px solid #d8e6f1;border-radius:17px;background:#fff;box-shadow:0 5px 16px #1238580e}
+.guest-home-meeting{display:flex;align-items:center;gap:12px;padding:10px 11px;margin:11px 0 14px;background:#edf5fc;border-radius:12px}
+.guest-home-meeting .guest-home-day{display:grid;place-items:center;flex:none;width:48px;min-height:46px;padding:5px;border-radius:9px;background:#194b79;color:#fff;font-variant-numeric:tabular-nums;font-size:1.25rem}
+.guest-home-meeting .guest-home-time{display:block;margin-top:3px;color:#35536b;font-size:.83rem}
+.guest-home-meeting .guest-home-speaker{margin-top:3px;font-weight:700;color:#123153}
+#guestPortal .guest-home-visit-link{display:inline-flex;margin-top:13px;min-height:40px;align-items:center;padding:8px 13px;border-radius:9px;background:#174e85;color:#fff;text-decoration:none;font-weight:700;font-size:.88rem}
 .guest-home-programme h2{margin:0 0 6px;font-size:1.25rem;color:#123153}
 .guest-home-programme h3{margin:8px 0 5px;font-size:1.05rem}
 .guest-home-programme ul{list-style:none;margin:10px 0 0;padding:0}
@@ -702,7 +718,15 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <header><div class="headrow"><div class="brand"><b>Geneva TG Volunteer</b><span>Hospitality volunteer portal</span></div><div class="userchip">Guest access</div></div></header>
 <div class="guestwrap">
 <section id="guest-home" data-guest-page>
- <div class="guest-home-banner"><h1>Welcome to Geneva TG</h1></div>
+ <div class="guest-home-banner">
+  <img class="guest-home-photo" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Jet_d%27eau%2C_Geneva.jpg/960px-Jet_d%27eau%2C_Geneva.jpg" width="960" height="640" alt="" referrerpolicy="no-referrer">
+  <div class="guest-home-banner-content">
+   <svg class="guest-home-mark" viewBox="0 0 90 84" fill="none" aria-hidden="true"><path d="M9 63 Q27 56 39 60 Q58 52 82 63" stroke="white" stroke-width="3"/><path d="M43 59V10H21V59M19 11V4H27V11M27 11V4H35V11M35 11V4H43V11" stroke="white" stroke-width="2.6" opacity=".24"/><path d="M51 59L66 20 80 59M61 59V36" stroke="white" stroke-width="2.7"/><path d="M10 66Q45 85 84 66" stroke="#E3BB66" stroke-width="3"/></svg>
+   <h1>Geneva TG <span>Hospitality</span></h1>
+   <blockquote>“Follow the course of hospitality.” <cite>Romans 12:13</cite></blockquote>
+  </div>
+  <div class="guest-home-credit"><a href="https://commons.wikimedia.org/wiki/File:Jet_d%27eau,_Geneva.jpg" target="_blank" rel="noopener noreferrer">John Samuel</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Cropped</div>
+ </div>
  <div id="guestHomeProgramme" class="card guest-home-programme" aria-live="polite">Loading the next meeting…</div>
 </section>
 <section id="guest-more" data-guest-page hidden><h1 class="guest-page-title">More</h1>
@@ -1128,16 +1152,23 @@ function guestHomeHospitality(result){
  if(!programme)return header+'<p class="fieldhint">No upcoming meeting is listed.</p>';
  const items=programme.items||[];
  const statuses={open:'Help needed',offers_received:'Offers received',assigned:'Assigned',completed:'Completed'};
- return `${header}<time datetime="${esc(programme.date)}">${esc(guestProgrammeDate(programme.date))}</time>
-  ${programme.time?' · '+esc(programme.time.slice(0,5)):''}
-  ${programme.speaker||programme.event?`<h3>${esc(programme.speaker||programme.event)}</h3>`:''}
+ return `${header}
+  <div class="guest-home-meeting">
+   <b class="guest-home-day" aria-hidden="true">${esc(programme.date.slice(8,10))}</b>
+   <div>
+    <time datetime="${esc(programme.date)}">${esc(guestProgrammeDate(programme.date))}</time>
+    ${programme.time?`<span class="guest-home-time">${esc(programme.time.slice(0,5))} · Geneva time</span>`:''}
+    ${programme.speaker||programme.event?`<div class="guest-home-speaker">${esc(programme.speaker||programme.event)}</div>`:''}
+   </div>
+  </div>
   <h3>Hospitality programme</h3>
   ${items.length?`<ul>${items.map(item=>{
    const meal=item.type?.match(/^meal_(breakfast|lunch|dinner)_/);
    const title=meal?(meal[1][0].toUpperCase()+meal[1].slice(1)):item.title||item.type.replaceAll('_',' ');
    const date=item.date!==programme.date?guestProgrammeDate(item.date)+' · ':'';
    return `<li><div><b>${esc(title)}</b>${item.restaurant?`<div class="fieldhint">${esc(item.restaurant)}</div>`:''}</div><span>${esc(date+statuses[item.status])}</span></li>`;
-  }).join('')}</ul>`:'<p class="fieldhint">No hospitality programme has been posted for this meeting yet.</p>'}`;
+  }).join('')}</ul>`:'<p class="fieldhint">No hospitality programme has been posted for this meeting yet.</p>'}
+  <a class="guest-home-visit-link" href="#guest-visits" onclick="guestNavJumpV335('guest-visits',event)">Explore visits <span aria-hidden="true">&nbsp;→</span></a>`;
 }
 async function loadGuestNeeds(){
  const box=$('guestNeeds');
