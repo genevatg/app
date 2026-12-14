@@ -956,6 +956,70 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
   <label><input type="checkbox" id="hPhotoEnabled"> Show album in the volunteer portal</label>
   <button type="button" class="mini" id="hPhotoSave" disabled onclick="saveHospitalityAlbumSettings(this)">Save album</button>
   <p class="fieldhint" id="hPhotoStatus" role="status"></p>
+  <details id="hPhotoDriveAutomation" ontoggle="if(this.open)loadPhotoDriveSyncStatus()">
+   <summary>Automatic Drive folders</summary>
+   <p id="hPhotoDriveSyncStatus" class="fieldhint" role="status"></p>
+   <p class="fieldhint">One private draft folder is created per upcoming in-person visit. The coordinator chooses when to share and publish each album.</p>
+   <p><a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1U7q2P2D-7FJk5AxLunmoW3zl0lzEOBIs">Open the parent folder ↗</a></p>
+   <button type="button" class="mini" onclick="preparePhotoDriveSetup(this)">Generate activation script</button>
+   <div id="hPhotoDriveSetup" class="hidden">
+    <p class="fieldhint">As the Drive folder owner, <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">create an Apps Script project</a>, replace the editor contents with the script below and run <b>installHospitalityDriveSync</b>. Approve access to Drive when prompted. The code includes a private activation key.</p>
+    <textarea id="hPhotoDriveSetupCode" class="field" rows="8" readonly aria-label="Private activation script" onclick="this.select()"></textarea>
+   </div>
+  </details>
+  <script type="text/plain" id="hPhotoDriveWorkerTemplate">const SYNC = __PRIVATE_CONFIG__;
+
+function installHospitalityDriveSync() {
+  syncHospitalityPhotoFolders();
+  if (!ScriptApp.getProjectTriggers().some(trigger => trigger.getHandlerFunction() === 'syncHospitalityPhotoFolders')) {
+    ScriptApp.newTrigger('syncHospitalityPhotoFolders').timeBased().everyHours(1).create();
+  }
+}
+
+function syncHospitalityPhotoFolders() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const parent = DriveApp.getFolderById(SYNC.parentId);
+    const owner = parent.getOwner()?.getEmail()?.toLowerCase();
+    if (!owner || owner !== Session.getEffectiveUser().getEmail().toLowerCase() ||
+        parent.getSharingAccess() !== DriveApp.Access.PRIVATE ||
+        [...parent.getViewers(), ...parent.getEditors()].some(user => user.getEmail().toLowerCase() !== owner)) {
+      throw new Error('Use the folder owner account and keep the parent folder private and unshared.');
+    }
+    const pending = hospitalityDriveRpc('hospitality_photo_drive_queue', {});
+    let created = 0;
+    for (const visit of pending) {
+      const person = visit.speaker.replace(/[\r\n/]+/g, ' ').trim().slice(0, 130);
+      const name = visit.talk_date + ' - ' + person + ' [' + visit.visit_id.slice(0, 8) + ']';
+      const matches = parent.getFoldersByName(name);
+      const folder = matches.hasNext() ? matches.next() : parent.createFolder(name);
+      hospitalityDriveRpc('hospitality_photo_drive_register', {
+        p_visit_id: visit.visit_id,
+        p_drive_folder_id: folder.getId()
+      });
+      created++;
+    }
+    console.log('Photo folders linked: ' + created);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function hospitalityDriveRpc(name, args) {
+  const response = UrlFetchApp.fetch(SYNC.url + '/rest/v1/rpc/' + name, {
+    method: 'post', contentType: 'application/json',
+    headers: {apikey: SYNC.anonKey, Authorization: 'Bearer ' + SYNC.anonKey},
+    payload: JSON.stringify({...args, p_token: SYNC.token}),
+    muteHttpExceptions: true
+  });
+  if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) {
+    throw new Error('Portal sync failed (' + response.getResponseCode() + '). Check activation settings.');
+  }
+  const body = response.getContentText();
+  return body ? JSON.parse(body) : null;
+}
+</script>
  </div>
 </details>
 <details class="fold"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
@@ -1239,6 +1303,29 @@ async function sendGuestPhotoSignIn(form){
  }finally{button.disabled=false}
 }
 let albumSettingsLoad=0;
+async function loadPhotoDriveSyncStatus(){
+ const status=$('hPhotoDriveSyncStatus');
+ const {data,error}=await sb.rpc('hospitality_photo_drive_status');
+ status.textContent=error?'Could not load Drive sync status.':!data?'Drive authorization required.':data.last_check?'Last portal connection: '+new Date(data.last_check).toLocaleString('en-GB',{timeZone:'Europe/Zurich'}):'Activation script issued. Waiting for the first connection from Google Drive.';
+}
+async function preparePhotoDriveSetup(button){
+ if(!canHosp())return;
+ const {data,error:statusError}=await sb.rpc('hospitality_photo_drive_status');
+ if(statusError){$('hPhotoDriveSyncStatus').textContent=statusError.message;return}
+ if(data&&!confirm('Generate a new activation key? The current Drive script will need the new key.'))return;
+ button.disabled=true;
+ try{
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+  const {error}=await sb.rpc('hospitality_photo_drive_configure',{p_token:token});
+  if(error){$('hPhotoDriveSyncStatus').textContent=error.message;return}
+  const config={url:SUPABASE_URL,anonKey:SUPABASE_KEY,parentId:'1U7q2P2D-7FJk5AxLunmoW3zl0lzEOBIs',token};
+  $('hPhotoDriveSetupCode').value=$('hPhotoDriveWorkerTemplate').textContent.replace('__PRIVATE_CONFIG__',()=>JSON.stringify(config));
+  $('hPhotoDriveSetup').classList.remove('hidden');
+  $('hPhotoDriveSetupCode').focus();
+  $('hPhotoDriveSetupCode').select();
+  await loadPhotoDriveSyncStatus();
+ }finally{button.disabled=false}
+}
 async function loadHospitalityAlbumSettings(){
  const request=++albumSettingsLoad;
  const visit=$('hVisitId').value;
@@ -3257,7 +3344,7 @@ if(existingPicnic){
 
   return errors;
 }
-function openHospitality(id){const v=hospitalityVisits.find(x=>x.id===id);if(!v)return;const t=v.public_talks,joinedSp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;let sp=speakers.find(s=>String(s.id)===String(t.speaker_id))||joinedSp;if(t.admin_status==='special_event'){sp={...(sp||{}),full_name:t.special_event_contact_name||hospitalityDisplayNameV3247e(t,sp||{}),phone:t.special_event_contact_phone||''}};$('hVisitId').value=v.id;$('hospHeading').textContent=hospitalityDisplayNameV3247e(t,sp)+' · '+new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('hVisitors').value=v.total_visitors||t.total_persons||'';$('hArrivalMode').value=v.arrival_mode||'';$('hArrivalDate').value=v.arrival_date||'';$('hArrivalTime').value=(v.arrival_time||'').slice(0,5);$('hArrivalPlace').value=v.arrival_place||'';$('hDepartureMode').value=v.departure_mode||'';$('hDepartureDate').value=v.departure_date||'';$('hDepartureTime').value=(v.departure_time||'').slice(0,5);$('hDeparturePlace').value=v.departure_place||'';$('hAccommodation').value=v.accommodation_needed===true?'yes':v.accommodation_needed===false?'no':'';$('hNights').value=v.nights??'';$('hDiet').value=v.dietary_requirements||'';$('hNotes').value=v.hospitality_notes||'';const home=[sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ');if(!v.departure_mode&&v.arrival_mode)$('hDepartureMode').value=v.arrival_mode;if(home&&!v.arrival_place)$('hArrivalPlace').value=home;if(home&&!v.departure_place)$('hDeparturePlace').value=home;updateTransportUI();syncDepartureDateFromArrival();renderNeeds(v);renderMeals();renderPicnic();const phone=sp?.phone||'';$('hSpeakerContact').innerHTML=`<div class="speaker-contact-v323"><div><b>Speaker contact</b><br><strong>${esc(sp?.full_name||'')}</strong> ${phone?'· '+esc(phone):'· Phone not recorded'}</div><div class="hospactions">${phone?`<button class="mini wa" onclick="openSpeakerWhatsApp('${esc(phone)}')">WhatsApp</button>`:''}<button class="mini request-info-v3253" onclick="openInfoRequestV3253('${esc(v.id)}')">Request information</button></div></div>`;const w=monthWeatherGuidance(t.talk_date);$('hWeather').innerHTML=`<b>Historical weather guidance</b><div class="muted">Long-range guidance — this is not a forecast.</div><div style="margin-top:7px"><b>${w.temp}</b> · ${esc(w.conditions)}</div><div class="fieldhint">Clothing: ${esc(w.clothes)}. When the visit is close enough, this panel can switch to the live forecast.</div>`;renderCommunication(v,sp,w);$('hPhotoAlbumFold').open=false;$('hPhotoSave').disabled=true;$('hospModal').classList.add('open');setTimeout(updateHospitalityReadiness,0)}
+function openHospitality(id){const v=hospitalityVisits.find(x=>x.id===id);if(!v)return;const t=v.public_talks,joinedSp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;let sp=speakers.find(s=>String(s.id)===String(t.speaker_id))||joinedSp;if(t.admin_status==='special_event'){sp={...(sp||{}),full_name:t.special_event_contact_name||hospitalityDisplayNameV3247e(t,sp||{}),phone:t.special_event_contact_phone||''}};$('hVisitId').value=v.id;$('hospHeading').textContent=hospitalityDisplayNameV3247e(t,sp)+' · '+new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('hVisitors').value=v.total_visitors||t.total_persons||'';$('hArrivalMode').value=v.arrival_mode||'';$('hArrivalDate').value=v.arrival_date||'';$('hArrivalTime').value=(v.arrival_time||'').slice(0,5);$('hArrivalPlace').value=v.arrival_place||'';$('hDepartureMode').value=v.departure_mode||'';$('hDepartureDate').value=v.departure_date||'';$('hDepartureTime').value=(v.departure_time||'').slice(0,5);$('hDeparturePlace').value=v.departure_place||'';$('hAccommodation').value=v.accommodation_needed===true?'yes':v.accommodation_needed===false?'no':'';$('hNights').value=v.nights??'';$('hDiet').value=v.dietary_requirements||'';$('hNotes').value=v.hospitality_notes||'';const home=[sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ');if(!v.departure_mode&&v.arrival_mode)$('hDepartureMode').value=v.arrival_mode;if(home&&!v.arrival_place)$('hArrivalPlace').value=home;if(home&&!v.departure_place)$('hDeparturePlace').value=home;updateTransportUI();syncDepartureDateFromArrival();renderNeeds(v);renderMeals();renderPicnic();const phone=sp?.phone||'';$('hSpeakerContact').innerHTML=`<div class="speaker-contact-v323"><div><b>Speaker contact</b><br><strong>${esc(sp?.full_name||'')}</strong> ${phone?'· '+esc(phone):'· Phone not recorded'}</div><div class="hospactions">${phone?`<button class="mini wa" onclick="openSpeakerWhatsApp('${esc(phone)}')">WhatsApp</button>`:''}<button class="mini request-info-v3253" onclick="openInfoRequestV3253('${esc(v.id)}')">Request information</button></div></div>`;const w=monthWeatherGuidance(t.talk_date);$('hWeather').innerHTML=`<b>Historical weather guidance</b><div class="muted">Long-range guidance — this is not a forecast.</div><div style="margin-top:7px"><b>${w.temp}</b> · ${esc(w.conditions)}</div><div class="fieldhint">Clothing: ${esc(w.clothes)}. When the visit is close enough, this panel can switch to the live forecast.</div>`;renderCommunication(v,sp,w);$('hPhotoAlbumFold').open=false;$('hPhotoDriveAutomation').open=false;$('hPhotoDriveSetup').classList.add('hidden');$('hPhotoDriveSetupCode').value='';$('hPhotoSave').disabled=true;$('hospModal').classList.add('open');setTimeout(updateHospitalityReadiness,0)}
 function closeHospitality(){$('hospModal').classList.remove('open')}
 function openSpeakerWhatsApp(phone){const p=String(phone||'').replace(/[^0-9]/g,'');if(p)window.open('https://wa.me/'+p,'_blank')}
 
