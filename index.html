@@ -39,6 +39,14 @@ function guestJumpToSectionV336(id){
  if(page&&page.id!==guestPortalPage())guestNavJumpV335(page.id);
  target?.scrollIntoView({behavior:'smooth',block:'start'});
 }
+function openGuestOfferInVisit(id){
+ const tile=document.getElementById('guestOfferTile_'+id);
+ const visit=tile?.closest('details.guestneed');
+ if(!visit)return;
+ visit.open=true;
+ visit.querySelector('summary')?.focus({preventScroll:true});
+ tile.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+}
 window.addEventListener('popstate',renderGuestPortalPage);
 window.addEventListener('hashchange',renderGuestPortalPage);
 </script>
@@ -149,6 +157,16 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-home-programme li span{font-size:.8rem;color:#415b73;text-align:right}
 .guest-home-programme time{display:inline-block;color:#124985;font-weight:700}
 #guestPortal .guest-mobile-nav a span{text-align:center;line-height:1.15}
+.guest-offers-list{margin:0 0 16px;padding:12px 14px;border:1px solid #b7dfc5;background:#f5fcf8}
+.guest-offers-list h2{margin:0 0 6px;font-size:1.05rem;color:#164d38}
+.guest-offers-list h2 span{background:#def2e6;border-radius:999px;padding:2px 8px;font-size:.82rem}
+.guest-offers-list ul{padding:0;margin:0;list-style:none}
+.guest-offers-list li+li{border-top:1px solid #d7eadf}
+.guest-offers-list li button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:44px;text-align:left;border:0;background:transparent;padding:8px 0;color:#183048;cursor:pointer}
+.guest-offers-list small{display:block;color:#425b72;margin-top:2px}
+.guest-offers-view{white-space:nowrap;font-weight:700;color:#124e91;font-size:.85rem}
+.guest-offers-list li button:focus-visible{outline:2px solid #1556a0;outline-offset:2px}
+
 
 .guestportal #guest-home,.guestportal #guest-visits,.guestportal #guest-hospitality,.guestportal #guest-photos,.guestportal #guest-more{scroll-margin-top:105px}
 @media(min-width:850px){.guest-mobile-nav{left:50%;right:auto;width:min(100%,620px);transform:translateX(-50%);border:1px solid #d9e4ee;border-bottom:0;border-radius:16px 16px 0 0}}
@@ -1236,7 +1254,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   <div style="position:relative">
  <div id="needscroll-${isArchive?'archive-':'upcoming-'}${esc(c.key)}-${index}" style="display:flex;gap:10px;overflow-x:auto;padding:5px 8px 12px 0;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory">
    ${c.key==='accommodation'&&!isArchive?c.needs.map(n=>`
-    <div style="flex:0 0 190px;min-width:190px;max-width:220px;display:grid;gap:8px;border:1px solid #dce3ea;border-radius:14px;padding:13px;scroll-snap-align:start;background:#fff">
+    <div id="guestOfferTile_${esc(n.need_id)}" class="guest-offer-tile" style="flex:0 0 190px;min-width:190px;max-width:220px;display:grid;gap:8px;border:1px solid #dce3ea;border-radius:14px;padding:13px;scroll-snap-align:start;background:#fff">
      <b>🏠 Accommodation</b>
      ${(()=>{const p=accommodationProgress.get(n.need_id);return p?`<div style="background:#edf5fc;padding:9px;border-radius:10px;font-size:12px"><b>${p.remaining_places===null?'Capacity pending':p.remaining_places+' places still needed'}</b><div class="fieldhint">${p.confirmed_places} confirmed · ${p.offered_places} offered capacity</div></div>`:'';})()}
      ${(needStatuses.get(n.need_id)==='assigned' && !(accommodationProgress.get(n.need_id)?.remaining_places>0))?'<div style="color:#286b43;font-size:12px;font-weight:700">✓ Accommodation already assigned · contact Jonathan for changes</div>':n.my_offer?'<div style="color:#278047;font-size:12px;font-weight:700">✓ Your offer is recorded</div>':''}
@@ -1259,7 +1277,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 }).map(n=>{
     const d=needDate(n);
     return `
-     <button type="button" data-meal-need="${esc(n.need_id)}" data-meal-label="${esc([guestNeedLabel(n),d].filter(Boolean).join(' · '))}"
+     <button type="button" id="guestOfferTile_${esc(n.need_id)}" class="guest-offer-tile" data-meal-need="${esc(n.need_id)}" data-meal-label="${esc([guestNeedLabel(n),d].filter(Boolean).join(' · '))}"
       ${isArchive||(needStatuses.get(n.need_id)==='assigned' && !(accommodationProgress.get(n.need_id)?.remaining_places>0))?'disabled aria-disabled="true"':`onclick="event.stopPropagation();${n.my_offer
        ?`guestWithdraw('${esc(n.need_id)}')`
        :c.key==='meals'
@@ -1335,7 +1353,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 
  const cards=renderGuestCards(upcoming);
  const archiveCards=renderGuestCards([...past].reverse(),true);
- const myOffers=upcoming.flatMap(([,needs])=>needs).filter(n=>n.my_offer);
+ const myOffers=upcoming.flatMap(([,needs])=>needs).filter(n=>n.my_offer&&needStatuses.get(n.need_id)!=='assigned');
  box.innerHTML=`
   <section id="guest-hospitality" data-guest-page hidden>
    <h1 class="guest-page-title">My Hospitality</h1>
@@ -1349,10 +1367,17 @@ const guests=Number(first.total_visitors||first.total_persons||0);
    <h1 class="guest-page-title">Visits</h1>
    <div id="guest-my-offers"></div>
   ${myOffers.length?`
-   <div class="card" style="margin-bottom:14px;background:#f2fbf5;border-color:#b7dfc5">
-    <b>✓ My offers</b>
-    <div class="fieldhint" style="margin-top:4px">Your ${myOffers.length} offer${myOffers.length===1?' is':'s are'} recorded. A coordinator will confirm assignments separately.</div>
-   </div>
+   <section class="card guest-offers-list" aria-labelledby="guestOffersTitle">
+    <h2 id="guestOffersTitle">My offers <span>${myOffers.length}</span></h2>
+    <ul>${myOffers.map(n=>{
+     const date=needDate(n)||n.event_date_label;
+     const contact=[date,n.speaker_name].filter(Boolean).join(' · ');
+     return `<li><button type="button" onclick="openGuestOfferInVisit('${esc(n.need_id)}')">
+      <span><strong>${esc(guestNeedLabel(n))}</strong>${contact?`<small>${esc(contact)}</small>`:''}</span>
+      <span class="guest-offers-view">View offer <span aria-hidden="true">›</span></span>
+     </button></li>`;
+    }).join('')}</ul>
+   </section>
   `:''}
 
   <div id="guest-available" style="margin-bottom:10px">
