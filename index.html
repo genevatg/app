@@ -947,22 +947,47 @@ function restaurantVenueLabel(meal){
   ? `<a target="_blank" rel="noopener noreferrer" href="${esc(meal.venue_url)}">${name}</a>`
   : name;
 }
+function restaurantSuggestions(meal,canChoose){
+ if(!meal.suggestions?.length)return '';
+ return `<details style="margin-top:8px"><summary>Restaurant suggestions · ${meal.suggestions.length}</summary>
+  <ul>${meal.suggestions.map(({name,url})=>`<li>
+   ${restaurantVenueLabel({venue_name:name,venue_url:url})}
+   ${canChoose?`<button type="button" class="mini" data-name="${esc(name)}" data-url="${esc(url||'')}" onclick="useRestaurantSuggestion(this)">Use for this meal</button>`:''}
+  </li>`).join('')}</ul></details>`;
+}
+function useRestaurantSuggestion(button){
+ const form=button.closest('article').querySelector('form');
+ form.closest('details').open=true;
+ form.elements.venueName.value=button.dataset.name;
+ form.elements.venueUrl.value=button.dataset.url;
+ form.querySelector('[type="submit"]').focus();
+}
 function guestRestaurantCards(meals){
  if(!meals.length)return '';
  return `<section aria-label="Restaurant meals"><h3>Restaurant meals</h3>${meals.map(meal=>{
   const id=esc(meal.id);
+  const selection=meal.organizer?{name:meal.venue_name,url:meal.venue_url}:meal.my_suggestion;
   const date=new Date(meal.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   return `<article class="card" id="restaurant_${id}" style="scroll-margin-top:110px;margin-bottom:12px">
     <b>${esc(meal.meal)} · ${esc(date)}</b>
     <div class="fieldhint">${esc(meal.visit)}</div>
     <div>${restaurantVenueLabel(meal)}</div>
     ${restaurantParticipantSummary(meal,meal.organizer)}
-    ${meal.organizer?`<button type="button" class="mini" data-city="${esc(meal.city)}" onclick="openRestaurantGuide(this)">Find a restaurant</button>
-      <form style="margin-top:8px" onsubmit="event.preventDefault();saveGuestRestaurantVenue('${id}',this)">
-       <label>Restaurant name<input class="field" name="venueName" required maxlength="120" value="${esc(meal.venue_name||'')}"></label>
-       <label>Restaurant link (optional)<input class="field" name="venueUrl" type="url" maxlength="500" value="${esc(meal.venue_url||'')}"></label>
-       <button type="submit" class="mini">Save restaurant</button>
-      </form>`:`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <details style="margin-top:8px">
+     <summary>${meal.organizer?'Choose the restaurant':'Suggest a restaurant'}</summary>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="mini" data-city="${esc(meal.city)}" onclick="openRestaurantGuide(this)">Open restaurant guide</button>
+      <a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(restaurantGuideMaps('restaurants in '+meal.city))}">Search all on Google Maps</a>
+     </div>
+     <form style="margin-top:8px" data-organizer="${meal.organizer}" onsubmit="event.preventDefault();saveGuestRestaurantVenue('${id}',this)">
+      <label>Restaurant name<input class="field" name="venueName" required maxlength="120" placeholder="Enter any restaurant" value="${esc(selection?.name||'')}"></label>
+      <label>Restaurant or Google Maps link (optional)<input class="field" name="venueUrl" type="url" maxlength="500" value="${esc(selection?.url||'')}"></label>
+      <button type="submit" class="mini">${meal.organizer?'Confirm restaurant':'Save suggestion'}</button>
+      ${!meal.organizer&&meal.my_suggestion?`<button type="button" class="mini" onclick="saveGuestRestaurantChange('${id}',this,'hospitality_restaurant_suggest',{p_name:null,p_url:null})">Remove my suggestion</button>`:''}
+     </form>
+    </details>
+    ${restaurantSuggestions(meal,meal.organizer)}
+    ${meal.organizer?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="mini" aria-pressed="${meal.joining===true}" onclick="respondToRestaurant('${id}',true,this)">${meal.joining===true?'✓ ':''}Join the meal</button>
       <button type="button" class="mini" aria-pressed="${meal.joining===false}" onclick="respondToRestaurant('${id}',false,this)">${meal.joining===false?'✓ ':''}I can’t join</button>
      </div>`}
@@ -976,6 +1001,7 @@ async function loadGuestRestaurantMeals(){
 async function saveGuestRestaurantChange(id,button,rpc,args){
  const card=$('restaurant_'+id);
  const message=card.querySelector('[data-restaurant-message]');
+ const editing=button.closest('form')!==null;
  button.disabled=true;
  try{
   const {error}=await sb.rpc(rpc,{p_token:guestToken,p_offer_key:guestOfferKey,p_assignment_id:id,...args});
@@ -985,7 +1011,10 @@ async function saveGuestRestaurantChange(id,button,rpc,args){
   if(result.error){message.textContent='Saved. Refresh to see the updated meal.';return}
   $('guestRestaurantMeals').innerHTML=guestRestaurantCards(result.data||[]);
   const updated=$('restaurant_'+id);
-  if(updated)updated.querySelector('[data-restaurant-message]').textContent='Saved';
+  if(updated){
+   if(editing)updated.querySelector('form').closest('details').open=true;
+   updated.querySelector('[data-restaurant-message]').textContent='Saved';
+  }
  }finally{button.disabled=false}
 }
 async function respondToRestaurant(id,joining,button){
@@ -1003,7 +1032,8 @@ async function saveGuestRestaurantVenue(id,form){
   form.closest('article').querySelector('[data-restaurant-message]').textContent='Enter a restaurant link starting with https://.';
   return;
  }
- await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),'hospitality_restaurant_save_venue',{p_name:data.get('venueName'),p_url:url});
+ const rpc=form.dataset.organizer==='true'?'hospitality_restaurant_save_venue':'hospitality_restaurant_suggest';
+ await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),rpc,{p_name:data.get('venueName'),p_url:url});
 }
 async function loadGuestNeeds(){
  const box=$('guestNeeds');
@@ -2516,7 +2546,7 @@ function renderHospitalityActionCenter(future){
      ${visitTransportStatus}
      ${offers}
      ${x.offered.length?`<button class="quick-assign visit-bulk" onclick="event.stopPropagation();bulkAssignMergedVisitV3227('${x.visitIds.join(',')}')">Assign suggested for this visit</button>`:''}
-     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assigned · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const meal=coordinatorRestaurantMeals.find(m=>m.id===aa?.id);const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}${meal?`<span style="display:block">${restaurantVenueLabel(meal)}${restaurantParticipantSummary(meal,true)}</span>`:''}</span><div class="assignment-actions-v3222">${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
+     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assigned · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const meal=coordinatorRestaurantMeals.find(m=>m.id===aa?.id);const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}${meal?`<span style="display:block">${restaurantVenueLabel(meal)}${restaurantParticipantSummary(meal,true)}</span>`:''}</span><div class="assignment-actions-v3222">${meal?restaurantSuggestions(meal,false):''}${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
      ${still.length?`<details class="coord-sub-v3227"><summary>Still needed · ${still.length}</summary><div class="action-summary">${esc(still.join(' · '))}</div></details>`:''}
      ${withdrawnAccommodation.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Withdrawn accommodation offers · ${withdrawnAccommodation.length}</summary><div class="action-summary">${withdrawnAccommodation.map(o=>`<div style="padding:8px 0;border-bottom:1px solid #e7edf3"><b>${esc(o.name)}</b> · Withdrawn${o.capacity?' · Capacity: '+esc(String(o.capacity)):''}${o.types.length?' · '+esc(o.types.join(', ')):''}${o.date?' · '+esc(new Date(o.date).toLocaleDateString('en-GB')):''}<div class="backup-note">Historical record only — not available for assignment.</div></div>`).join('')}</div></details>`:''}
      <div class="status-chips"><span class="status-chip">${x.open.length} open</span><span class="status-chip">${x.offered.length} offered</span><span class="status-chip">${confirmedAssignments.length} assigned</span></div>
