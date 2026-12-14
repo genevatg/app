@@ -159,7 +159,10 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 #guestPortal #guest-available>.fieldhint,#guestPortal #guestRestaurantMeals>.fieldhint,#guestPortal #guestAssignedRestaurantMeals>.fieldhint{color:#ecf5ff}
 #guestPortal #guest-photos .memories-preview-v1{margin:0;box-shadow:0 8px 24px #081a4160}
 .photo-album-row{padding:12px 0;margin-top:8px;border-top:1px solid #d7e6f3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
-#guestPhotoSignIn button{margin-top:8px}
+#guestPhotoSignIn button[type="submit"]{margin-top:8px;min-height:42px;background:#1556a0;color:#fff;-webkit-text-fill-color:#fff;border:1px solid #1556a0;font-weight:700}
+#guestPhotoSignIn button[type="submit"]:focus-visible{outline:2px solid #1556a0;outline-offset:2px}
+#guestPhotoSignIn button[type="submit"]:disabled{opacity:.65}
+.guest-photo-instructions{padding:9px 10px;border-radius:8px;background:#edf5fc;color:#284962}
 #guestPhotoStatus:empty{display:none}
 #guestPortal:has(:is(#guest-visits,#guest-hospitality,#guest-photos,#guest-more):not([hidden])) #guestMsg:not(:empty){padding:8px 10px;border-radius:8px;color:#15324f;background:#f4f9ff}
 
@@ -1211,7 +1214,8 @@ async function loadGuestPhotoAlbums(){
  const {data,error}=await sb.rpc('hospitality_photo_albums_for_member');
  if(request!==guestAlbumLoad)return;
  if(error){box.textContent='Albums could not be loaded. Try reopening Photos.';return}
- box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div><a class="mini" href="${esc(driveFolderLink(album.folder_id))}" target="_blank" rel="noopener noreferrer">Open in Google Drive ↗</a></article>`).join('')||'<p class="fieldhint">No private albums have been shared with your signed-in email yet.</p>';
+ box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div><a class="mini" href="${esc(driveFolderLink(album.folder_id))}" target="_blank" rel="noopener noreferrer">Open in Google Drive ↗</a></article>`).join('')||'<p class="fieldhint">No albums are available for this email yet. The coordinator must share a visit album with you.</p>';
+ if(data?.length)box.insertAdjacentHTML('afterbegin','<p class="fieldhint guest-photo-instructions">Open your visit album in Google Drive to see its photos. To add photos on iPhone, open the folder in the Drive app and tap +, then File upload. You need permission to add photos.</p>');
 }
 async function switchGuestPhotoEmail(){
  const {error}=await sb.auth.signOut({scope:'local'});
