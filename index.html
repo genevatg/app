@@ -148,19 +148,16 @@ nav{position:fixed;z-index:6;bottom:0;left:0;right:0;padding:8px 10px calc(8px +
 .guest-mobile-nav a.guest-nav-active{color:#0877c8;font-weight:800}
 #guestPortal [data-guest-page][hidden]{display:none!important}
 #guestPortal .guest-page-title{font-size:1.5rem;color:#123153;margin:14px 0}
-#guestPortal #guest-home{max-width:620px;margin-inline:auto}
-.guest-home-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(252px,65vw,330px);margin:12px 0 16px;border-radius:22px;background:#0c345d;color:#fff;box-shadow:0 12px 24px #13365328}
-.guest-home-banner::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#071f40e8 0%,#071f4085 46%,#071f4020 100%),linear-gradient(0deg,#071f40ea 0%,transparent 75%)}
-.guest-home-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 54%}
-.guest-home-banner-content{padding:21px clamp(17px,6vw,32px) 14px}
-.guest-home-mark{display:block;width:59px;height:55px;margin-bottom:6px}
-#guestPortal .guest-home-banner h1{margin:0;font-size:clamp(1.85rem,8vw,2.85rem);line-height:.98;letter-spacing:-.045em;color:#fff}
-.guest-home-banner h1 span{display:block;font-weight:620}
-.guest-home-banner blockquote{margin:14px 0 0;padding-left:11px;border-left:2px solid #e3bb66;font-size:.91rem;line-height:1.4;color:#f4f8ff}
-.guest-home-banner cite{display:block;margin-top:3px;font-style:normal;color:#f4ce85;font-size:.74rem;font-weight:700}
-.guest-home-credit{align-self:flex-start;margin:0 18px 11px;padding:3px 6px;border-radius:6px;background:#081e37ba;color:#f0f6ff;font-size:.62rem}
-.guest-home-credit a{color:inherit;text-underline-offset:2px}
-#guestPortal .guest-home-programme{padding:17px;border:1px solid #d8e6f1;border-radius:17px;background:#fff;box-shadow:0 5px 16px #1238580e}
+#guestPortal .guestwrap:has(> #guest-home:not([hidden])){max-width:none;padding:0}
+#guestPortal #guest-home{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(100svh - 58px);padding:clamp(22px,6vh,55px) 14px calc(82px + env(safe-area-inset-bottom));background:#103159;color:#fff}
+.guest-home-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
+#guestPortal #guest-home::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#06274fca 0%,#0a315a66 45%,transparent 90%),linear-gradient(0deg,#061c3cd4 0%,transparent 78%);pointer-events:none}
+.guest-home-banner{width:min(100%,560px);margin:0 auto;min-height:clamp(245px,42svh,390px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 clamp(3px,3vw,18px) 22px}
+.guest-home-approved-logo{display:block;width:clamp(130px,43vw,205px);height:auto;max-width:65%;-webkit-mask-image:radial-gradient(ellipse 74% 69% at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 74% 69% at center,#000 62%,transparent 100%)}
+.guest-home-banner blockquote{max-width:19rem;margin:13px 0 0;padding:7px 12px;border-left:3px solid #f3cc76;background:#08244793;border-radius:0 8px 8px 0;font-size:clamp(.91rem,3.6vw,1.05rem);line-height:1.42;color:#fff}
+.guest-home-banner cite{display:block;margin-top:4px;font-style:normal;color:#ffe2a2;font-size:.77rem;font-weight:700}
+.guest-home-banner cite a{color:inherit;text-underline-offset:2px}
+#guestPortal .guest-home-programme{width:min(100%,560px);margin:auto auto 0;padding:17px;border:1px solid #f1d28a;border-top:4px solid #efc561;border-radius:17px;background:#fff;color:#15324f;box-shadow:0 10px 28px #071e42a3}
 .guest-home-meeting{display:flex;align-items:center;gap:12px;padding:10px 11px;margin:11px 0 14px;background:#edf5fc;border-radius:12px}
 .guest-home-meeting .guest-home-day{display:grid;place-items:center;flex:none;width:48px;min-height:46px;padding:5px;border-radius:9px;background:#194b79;color:#fff;font-variant-numeric:tabular-nums;font-size:1.25rem}
 .guest-home-meeting .guest-home-time{display:block;margin-top:3px;color:#35536b;font-size:.83rem}
@@ -718,14 +715,13 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <header><div class="headrow"><div class="brand"><b>Geneva TG Volunteer</b><span>Hospitality volunteer portal</span></div><div class="userchip">Guest access</div></div></header>
 <div class="guestwrap">
 <section id="guest-home" data-guest-page>
+ <img class="guest-home-photo" src="./assets/hospitality-home-panorama.webp" width="552" height="642" alt="">
  <div class="guest-home-banner">
-  <img class="guest-home-photo" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Jet_d%27eau%2C_Geneva.jpg/960px-Jet_d%27eau%2C_Geneva.jpg" width="960" height="640" alt="" referrerpolicy="no-referrer">
-  <div class="guest-home-banner-content">
-   <svg class="guest-home-mark" viewBox="0 0 90 84" fill="none" aria-hidden="true"><path d="M9 63 Q27 56 39 60 Q58 52 82 63" stroke="white" stroke-width="3"/><path d="M43 59V10H21V59M19 11V4H27V11M27 11V4H35V11M35 11V4H43V11" stroke="white" stroke-width="2.6" opacity=".24"/><path d="M51 59L66 20 80 59M61 59V36" stroke="white" stroke-width="2.7"/><path d="M10 66Q45 85 84 66" stroke="#E3BB66" stroke-width="3"/></svg>
-   <h1>Geneva TG <span>Hospitality</span></h1>
-   <blockquote>“Follow the course of hospitality.” <cite>Romans 12:13</cite></blockquote>
-  </div>
-  <div class="guest-home-credit"><a href="https://commons.wikimedia.org/wiki/File:Jet_d%27eau,_Geneva.jpg" target="_blank" rel="noopener noreferrer">John Samuel</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Cropped</div>
+  <h1 style="margin:0"><img class="guest-home-approved-logo" src="./assets/hospitality-approved-logo.webp" width="257" height="204" alt="Geneva TG Hospitality"></h1>
+  <blockquote lang="tl" cite="https://www.jw.org/tl/library/bibliya/nwt/mga-aklat/roma/12/">
+   “Magbigay kayo sa mga alagad ayon sa pangangailangan nila. Maging mapagpatuloy kayo.”
+   <cite><a href="https://www.jw.org/tl/library/bibliya/nwt/mga-aklat/roma/12/" target="_blank" rel="noopener noreferrer">Roma 12:13</a></cite>
+  </blockquote>
  </div>
  <div id="guestHomeProgramme" class="card guest-home-programme" aria-live="polite">Loading the next meeting…</div>
 </section>
