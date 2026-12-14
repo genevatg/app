@@ -940,8 +940,15 @@ function rememberRestaurantGuideVenue(name,url){
 }
 
 function restaurantParticipantSummary(meal,showNames){
- const names=showNames?(meal.participants||[]):[];
- return `<div class="fieldhint">${meal.count} joining${names.length?' · '+esc(names.join(', ')):''}</div>`;
+ const joining=Number(meal.count)||0;
+ const declined=Number(meal.declined_count)||0;
+ if(joining+declined===0)return '<div class="fieldhint">No responses yet</div>';
+ if(!showNames)return `<div class="fieldhint">${joining} joining</div>`;
+ const names=(meal.participants||[]).map(esc).join(', ');
+ const declinedNames=(meal.declined_participants||[]).map(esc).join(', ');
+ return `<div class="fieldhint"><b>Responses · ${joining+declined}</b>
+  <div>Joining (${joining})${names?' · '+names:''}</div>
+  <div>Can’t join (${declined})${declinedNames?' · '+declinedNames:''}</div></div>`;
 }
 function restaurantVenueLabel(meal){
  if(!meal.venue_name)return '<span class="fieldhint">Restaurant to be announced</span>';
@@ -992,7 +999,10 @@ function guestRestaurantCards(meals){
      </form>
     </details>
     ${restaurantSuggestions(meal,meal.organizer)}
-    ${meal.organizer?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    ${meal.organizer?'':`<div class="hidden" data-rsvp-name>
+      <label>First name<input class="field" autocomplete="given-name" maxlength="60" data-rsvp-first></label>
+      <label>Last name<input class="field" autocomplete="family-name" maxlength="59" data-rsvp-last></label>
+     </div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="mini" aria-pressed="${meal.joining===true}" onclick="respondToRestaurant('${id}',true,this)">${meal.joining===true?'✓ ':''}Join the meal</button>
       <button type="button" class="mini" aria-pressed="${meal.joining===false}" onclick="respondToRestaurant('${id}',false,this)">${meal.joining===false?'✓ ':''}I can’t join</button>
      </div>`}
@@ -1018,17 +1028,30 @@ async function saveGuestRestaurantChange(id,button,rpc,args){
   const updated=$('restaurant_'+id);
   if(updated){
    if(editing)updated.querySelector('form').closest('details').open=true;
-   updated.querySelector('[data-restaurant-message]').textContent='Saved';
+   updated.querySelector('[data-restaurant-message]').textContent=rpc==='hospitality_restaurant_respond'?'Response saved':'Saved';
   }
  }finally{button.disabled=false}
 }
 async function respondToRestaurant(id,joining,button){
- const name=saveGuestName();
- if(!name.first_name||!name.last_name){
-  $('restaurant_'+id).querySelector('[data-restaurant-message]').textContent='Enter your first and last name at the top of the volunteer portal.';
+ const card=$('restaurant_'+id);
+ const fields=card.querySelector('[data-rsvp-name]');
+ const first=fields.querySelector('[data-rsvp-first]');
+ const last=fields.querySelector('[data-rsvp-last]');
+ const name=guestName();
+ const firstName=first.value.trim()||name.first_name;
+ const lastName=last.value.trim()||name.last_name;
+ if(!firstName||!lastName){
+  fields.classList.remove('hidden');
+  first.value=firstName;
+  last.value=lastName;
+  (firstName?last:first).focus();
+  card.querySelector('[data-restaurant-message]').textContent='Enter your name, then tap your response again.';
   return;
  }
- await saveGuestRestaurantChange(id,button,'hospitality_restaurant_respond',{p_name:[name.first_name,name.last_name].join(' '),p_joining:joining});
+ $('gFirst').value=firstName;
+ $('gLast').value=lastName;
+ saveGuestName();
+ await saveGuestRestaurantChange(id,button,'hospitality_restaurant_respond',{p_name:[firstName,lastName].join(' '),p_joining:joining});
 }
 function parseRestaurantMapsLink(text){
  const links=String(text||'').match(/https:\/\/[^\s<>"']+/gi)||[];
