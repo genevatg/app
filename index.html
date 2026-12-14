@@ -950,9 +950,16 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
  <div class="foldbody">
   <label for="hPhotoDrive">Private Google Drive folder link</label>
   <input id="hPhotoDrive" class="field" type="url" placeholder="https://drive.google.com/drive/folders/…">
-  <label for="hPhotoMembers">Authorized email addresses</label>
-  <textarea id="hPhotoMembers" class="field" rows="4" placeholder="One email address per line"></textarea>
-  <p class="fieldhint">Set the folder to Restricted in Google Drive. Share it there with the same people and choose who may add photos.</p>
+  <label for="hPhotoAccessMode">Album access</label>
+  <select id="hPhotoAccessMode" class="field" onchange="updatePhotoAlbumAccessMode()">
+   <option value="request">Approve requests in Google Drive</option>
+   <option value="list">Use an email list</option>
+  </select>
+  <div id="hPhotoAccessList" class="hidden">
+   <label for="hPhotoMembers">Authorized email addresses</label>
+   <textarea id="hPhotoMembers" class="field" rows="4" placeholder="One email address per line"></textarea>
+  </div>
+  <p class="fieldhint" id="hPhotoAccessHint">Keep General access set to Restricted in Google Drive. Requests are sent to the folder owner for approval.</p>
   <label><input type="checkbox" id="hPhotoEnabled"> Show album in the volunteer portal</label>
   <button type="button" class="mini" id="hPhotoSave" disabled onclick="saveHospitalityAlbumSettings(this)">Save album</button>
   <p class="fieldhint" id="hPhotoStatus" role="status"></p>
@@ -1269,7 +1276,7 @@ async function loadGuestPhotoAlbums(){
  if(request!==guestAlbumLoad)return;
  switchButton.classList.toggle('hidden',!session);
  if(!session){
-  box.innerHTML='<p class="fieldhint">Sign in with the email address authorized by the coordinator to see your albums.</p>';
+  box.innerHTML='<p class="fieldhint">Sign in with your email address to see the available albums.</p>';
   form.classList.remove('hidden');
   if(!$('guestPhotoEmail').value)$('guestPhotoEmail').value=guestContact().email;
   return;
@@ -1278,8 +1285,8 @@ async function loadGuestPhotoAlbums(){
  const {data,error}=await sb.rpc('hospitality_photo_albums_for_member');
  if(request!==guestAlbumLoad)return;
  if(error){box.textContent='Albums could not be loaded. Try reopening Photos.';return}
- box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div><a class="mini" href="${esc(driveFolderLink(album.folder_id))}" target="_blank" rel="noopener noreferrer">Open in Google Drive ↗</a></article>`).join('')||'<p class="fieldhint">No albums are available for this email yet. The coordinator must share a visit album with you.</p>';
- if(data?.length)box.insertAdjacentHTML('afterbegin','<p class="fieldhint guest-photo-instructions">Open your visit album in Google Drive to see its photos. To add photos on iPhone, open the folder in the Drive app and tap +, then File upload. You need permission to add photos.</p>');
+ box.innerHTML=(data||[]).map(album=>`<article class="photo-album-row"><div><b>${esc(album.title)}</b><div class="fieldhint">${esc(guestProgrammeDate(album.date))}</div></div><a class="mini" href="${esc(driveFolderLink(album.folder_id))}" target="_blank" rel="noopener noreferrer">${album.drive_access_requests?'Open or request access ↗':'Open in Google Drive ↗'}</a></article>`).join('')||'<p class="fieldhint">No albums are available for this email yet. The coordinator must share a visit album with you.</p>';
+ if(data?.length)box.insertAdjacentHTML('afterbegin','<p class="fieldhint guest-photo-instructions">Open your visit album in Google Drive. If Drive asks for permission, tap Request access. The folder owner will receive your request by email. With permission to add photos, use + → File upload in the Drive app.</p>');
 }
 async function switchGuestPhotoEmail(){
  const {error}=await sb.auth.signOut({scope:'local'});
@@ -1301,6 +1308,13 @@ async function sendGuestPhotoSignIn(form){
   const {error}=await sb.auth.signInWithOtp({email:$('guestPhotoEmail').value.trim(),options:{emailRedirectTo:url.href}});
   status.textContent=error?'Sign-in link could not be sent. '+error.message:'Check your email and open the secure link to return to Photos.';
  }finally{button.disabled=false}
+}
+function updatePhotoAlbumAccessMode(){
+ const onRequest=$('hPhotoAccessMode').value==='request';
+ $('hPhotoAccessList').classList.toggle('hidden',onRequest);
+ $('hPhotoAccessHint').textContent=onRequest
+  ? 'Keep General access set to Restricted in Google Drive. Drive sends access requests to the folder owner.'
+  : 'Keep the folder Restricted in Google Drive and share it there with the same email addresses.';
 }
 let albumSettingsLoad=0;
 async function loadPhotoDriveSyncStatus(){
@@ -1340,6 +1354,8 @@ async function loadHospitalityAlbumSettings(){
  if(error){status.textContent=error.message;return}
  $('hPhotoDrive').value=data?driveFolderLink(data.drive_folder_id):'';
  $('hPhotoMembers').value=(data?.viewer_emails||[]).join('\n');
+ $('hPhotoAccessMode').value=!data||data.drive_access_requests||(!data.enabled&&!data.viewer_emails?.length)?'request':'list';
+ updatePhotoAlbumAccessMode();
  $('hPhotoEnabled').checked=Boolean(data?.enabled);
  $('hPhotoSave').disabled=false;
  status.textContent='';
@@ -1354,7 +1370,7 @@ async function saveHospitalityAlbumSettings(button){
   const {error}=await sb.rpc('hospitality_photo_album_save',{
    p_visit_id:visit,p_drive_folder_id:folder,
    p_viewer_emails:$('hPhotoMembers').value.split(/[\n,;]+/).map(email=>email.trim()).filter(Boolean),
-   p_enabled:$('hPhotoEnabled').checked
+   p_enabled:$('hPhotoEnabled').checked,p_drive_access_requests:$('hPhotoAccessMode').value==='request'
   });
   if($('hVisitId').value===visit)status.textContent=error?error.message:'Album settings saved.';
  }finally{if($('hVisitId').value===visit)button.disabled=false}
