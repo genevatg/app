@@ -761,6 +761,43 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <style>.memories-preview-v1{margin:22px 0;padding:20px;border:1px solid #dce6f2;border-radius:20px;background:linear-gradient(140deg,#f6faff,#fff);box-shadow:0 5px 20px #163f6610}.memories-head-v1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.memories-head-v1 h2{margin:7px 0;font-size:23px;color:#183b5e}.memories-head-v1 p{color:#61748a;font-size:13px;line-height:1.5}.memories-eyebrow-v1{font-size:10px;letter-spacing:2px;color:#2a73aa;font-weight:800}.memories-cloud-v1{white-space:nowrap;border-radius:50px;background:#e6f1fc;padding:7px 10px;color:#28618f;font-size:11px;font-weight:800}.memories-grid-v1{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.memories-grid-v1>div{background:white;border:1px solid #e1eaf3;border-radius:13px;padding:13px}.memories-grid-v1 strong,.memories-grid-v1 span{display:block}.memories-grid-v1 strong{color:#183b5e;font-size:13px}.memories-grid-v1 span{color:#65768a;font-size:12px;margin-top:6px;line-height:1.5}.memories-notice-v1{font-size:12px;line-height:1.5;color:#5b6b7a;background:#eef3f9;padding:11px 13px;border-radius:11px}@media(max-width:440px){.memories-grid-v1{grid-template-columns:1fr}.memories-head-v1{flex-wrap:wrap}}</style></head>
 <body>
 <style>
+#hospitalityActionCenter .action-center-title{font-size:22px}
+#hospitalityActionCenter :is(.action-center-sub,.fieldhint,.action-meta){font-size:14px;line-height:1.45;color:#43566a}
+#hospitalityActionCenter .action-toolbar{position:static;flex-wrap:wrap}
+#hospitalityActionCenter .action-card{cursor:default;padding:16px}
+#hospitalityActionCenter .action-card h4{font-size:21px;line-height:1.25;margin:4px 0 12px;overflow-wrap:anywhere}
+#hospitalityActionCenter .action-card time{font-size:14px;color:#43566a}
+#hospitalityActionCenter .completion-banner{font-size:15px;padding:10px 12px;margin:0 0 12px}
+#hospitalityActionCenter .coord-sub-v3227{padding:0;margin:8px 0;border:1px solid #dbe5ed;border-radius:12px}
+#hospitalityActionCenter .coord-sub-v3227 summary{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.35;min-height:44px;padding:8px 12px;color:#19384f}
+#hospitalityActionCenter .coord-sub-v3227 summary:after{margin-left:auto}
+#hospitalityActionCenter .action-summary{padding:0 12px 10px;font-size:15px}
+#hospitalityActionCenter :is(button,select){min-height:44px;font-size:15px}
+#hospitalityActionCenter :is(.backup-note,.quick-offer label){font-size:14px!important;line-height:1.4}
+#hospitalityActionCenter .assigned-line{padding:9px 0;gap:8px}
+#hospitalityActionCenter .wa-assign{background:#eaf5ef;color:#165239}
+#hospitalityActionCenter .wa-withdraw{color:#693d28}
+#hospitalityActionCenter .coord-visit-picker{margin:12px 0}
+#hospitalityActionCenter .coord-visit-picker label{display:block;font-size:15px!important;font-weight:700}
+#hospitalityActionCenter .coord-visit-picker select{width:100%}
+#hospitalityActionCenter .coord-edit-visit{margin-top:6px}
+.coord-need-day{margin:10px 0 0}
+.coord-need-day h5{margin:0;font-size:15px;color:#19384f}
+.coord-need-day ul{margin:4px 0 0;padding-left:22px;line-height:1.6}
+#hospModal .sheet{font-size:16px}
+#hospModal :is(.fieldhint,.statusline,.mealdate,.mealname,.voloffer,.fairline){font-size:14px!important;line-height:1.45}
+#hospModal label{font-size:15px!important}
+#hospModal .fold summary{font-size:16px!important;min-height:44px;padding:12px!important}
+#hospModal :is(button,.field){min-height:44px;font-size:16px!important}
+#hospModal .mealday{margin:10px 0;padding:12px}
+#hospModal .mealrow{gap:8px;padding:8px 0}
+#hospModal .coord-form-heading{font-size:16px;margin:14px 0 6px}
+@media(max-width:600px){
+ #hospitalityActionCenter .quick-offer{flex-wrap:wrap}
+ #hospModal .mealrow{grid-template-columns:minmax(0,1fr);align-items:start}
+}
+</style>
+<style>
 .memory-recipient{min-height:100dvh;padding:clamp(14px,5vw,42px);background:linear-gradient(160deg,#15395e,#091b31);color:#17334f}
 .memory-recipient-inner{max-width:620px;margin:auto}
 .memory-gate,.memory-story{background:#f8fbff;padding:clamp(18px,5vw,32px);border:1px solid #d7e5f2;border-top:4px solid #dfb457;border-radius:20px}
@@ -1053,7 +1090,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 </div><div id="specialEventLegacyTitleV3247"><label>Special event title</label><input id="eEvent" class="field" placeholder="Assembly, convention, CO visit…"></div></div></div><div id="eventCoordinationV3244" class="event-coordination-v3244 hidden"><div class="eyebrow">COORDINATION</div><label class="checkrow-v3244"><input id="eCreateTripV3244" type="checkbox"> <span><b>Create related Trip</b><small>Create a Trip card from this special event.</small></span></label><label class="checkrow-v3244"><input id="eCreateHospV3244" type="checkbox"> <span><b>Create Hospitality case</b><small>Create Hospitality coordination for this event.</small></span></label><div id="eventLinksV3246" class="event-links-v3246"></div></div><label>Admin comments</label><textarea id="eComments" class="field" rows="3"></textarea><div id="saveMsg" class="statusline"></div><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button id="saveTalk" class="primary">Save changes</button></div></div></div>
 <div id="hospModal" class="modal"><div class="sheet"><div class="sheethead"><div><div class="eyebrow">HOSPITALITY · V3.8.4.3</div><h2 id="hospHeading" style="margin:4px 0 0">Visit</h2></div><button class="close" onclick="closeHospitality()">×</button></div><input id="hVisitId" type="hidden"><div id="hSpeakerContact" class="notice"></div>
 <details class="fold"><summary>Visit & transport</summary><div class="foldbody"><div class="hospgrid"><div><label>Total visitors</label><input id="hVisitors" class="field" type="number" min="1" oninput="updateHospitalityReadiness()"><div class="fieldhint">Initially synced from Public Talks. Editable for last-minute changes; saving keeps Public Talks in sync.</div></div><div><label>Arrival by</label><select id="hArrivalMode" class="field" onchange="syncTransportFromArrival();updateTransportUI();updateHospitalityReadiness()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Arrival date</label><input id="hArrivalDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();renderCommunicationCenterV3231();updateHospitalityReadiness()"></div><div><label>Arrival time</label><input id="hArrivalTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hArrivalPlaceLabel">Arrival place</label><input id="hArrivalPlace" class="field" oninput="updateHospitalityReadiness()"></div><div><label>Departure by</label><select id="hDepartureMode" class="field" onchange="updateTransportUI()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Departure date</label><input id="hDepartureDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label>Departure time</label><input id="hDepartureTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hDeparturePlaceLabel">Departure place</label><input id="hDeparturePlace" class="field"></div></div></div></details>
-<details class="fold"><summary>Accommodation & meals</summary><div class="foldbody"><div class="hospgrid"><div><label>Accommodation needed</label><select id="hAccommodation" class="field"><option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label>Nights</label><input id="hNights" class="field" type="number" min="0"><div class="fieldhint">Calculated from arrival/departure dates when possible; editable.</div></div></div><label>Dietary requirements</label><textarea id="hDiet" class="field" rows="2"></textarea><label>Hospitality notes</label><textarea id="hNotes" class="field" rows="2"></textarea><div style="margin-top:9px"><b style="font-size:12px">Meals by day</b><div class="fieldhint">Based on the meeting day until travel dates are known. Each meal is Open by default; set Not required manually when appropriate.</div><div id="hMeals"></div></div><div id="hPicnic"></div></div></details>
+<details class="fold"><summary>Accommodation & meals</summary><div class="foldbody"><div class="hospgrid"><div><label>Accommodation needed</label><select id="hAccommodation" class="field"><option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label>Nights</label><input id="hNights" class="field" type="number" min="0"><div class="fieldhint">Calculated from arrival/departure dates when possible; editable.</div></div></div><label>Dietary requirements</label><textarea id="hDiet" class="field" rows="2"></textarea><label>Hospitality notes</label><textarea id="hNotes" class="field" rows="2"></textarea><div><h3 class="coord-form-heading">Meals by day</h3><div class="fieldhint">Based on the meeting day until travel dates are known. Each meal is Open by default; set Not required manually when appropriate.</div><div id="hMeals"></div></div><div id="hPicnic"></div></div></details>
 <details class="fold" id="hPhotoAlbumFold" ontoggle="if(this.open)loadHospitalityAlbumSettings()">
  <summary>Photo album</summary>
  <div class="foldbody">
@@ -3712,8 +3749,32 @@ function hospitalityTransportSummaryV338(visit,needs){
  }).join('');
  return `<div class="fieldhint" style="margin:8px 0;padding:8px 10px;border:1px solid #dce7ef;border-radius:9px;background:#f8fbff"><b>Transport coordination</b>${rows}</div>`;
 }
+function renderOpenHospitalityNeeds(needs){
+ const groups=new Map();
+ const mealOrder={breakfast:0,lunch:1,dinner:2};
+ const timeOrder=need=>mealOrder[String(need.need_type||'').split('_')[1]]??3;
+ for(const need of needs){
+  const day=needDateV323(need);
+  if(!groups.has(day))groups.set(day,[]);
+  groups.get(day).push(need);
+ }
+ return [...groups.keys()].sort((a,b)=>(a||'9999').localeCompare(b||'9999')).map(day=>{
+  const items=groups.get(day).sort((a,b)=>timeOrder(a)-timeOrder(b));
+  const date=shortNeedDateV323(items[0]);
+  return `<section class="coord-need-day"><h5>${esc(date||'Date to be confirmed')}</h5><ul>${items.map(need=>{
+   const name=actionNeedName(need);
+   return `<li>${esc(date&&name.endsWith(' · '+date)?name.slice(0,-date.length-3):name)}</li>`;
+  }).join('')}</ul></section>`;
+ }).join('');
+}
+function selectHospitalityCoordinationVisit(select){
+ const group=select.closest('.hosp-disclosure');
+ group.querySelectorAll('[data-coordination-visit]').forEach(card=>{card.hidden=card.dataset.coordinationVisit!==select.value});
+}
 function renderHospitalityActionCenter(future){
  const box=$('hospitalityActionCenter'); if(!box)return;
+ const previousVisit=$('coordinationVisitPicker')?.value;
+ const wasOpen=$('hospVolunteerDetails')?.classList.contains('open')??true;
  box.innerHTML=`<div class="action-center-head"><div><div class="action-center-title">Volunteer responses</div><div class="action-center-sub">Loading volunteer responses…</div></div></div>`;
  try{
  const mergedVisits=new Map();
@@ -3738,17 +3799,23 @@ function renderHospitalityActionCenter(future){
  const totalOpen=rows.reduce((s,x)=>s+x.open.length,0);
  const totalAssigned=rows.reduce((s,x)=>s+x.assigned.length,0);
  const accTotals=hospitalityAccommodationSummaryV337(rows.flatMap(x=>x.needs));
- const top=`<div class="action-center-head"><div><div class="action-center-title">Volunteer responses</div><div class="action-center-sub">Offers are grouped by visit. Suggested assignments favour volunteers with fewer previous assignments; all assignments remain editable.</div></div></div>
+ const top=`<div class="action-center-head"><div><div class="action-center-title">Volunteer responses</div><div class="action-center-sub">Choose a visit to review offers, assignments and open needs.</div></div></div>
  <div class="grid action-metrics">
    <div class="card metric orange"><div class="t">Offers to review</div><div class="n">${totalOffers}</div></div>
    <div class="card metric blue"><div class="t">Still open</div><div class="n">${totalOpen}</div></div>
    <div class="card metric blue"><div class="t">Accommodation places remaining</div><div class="n">${accTotals.remaining}</div><div class="fieldhint">${accTotals.confirmed} confirmed / ${accTotals.required} needed</div></div>
  </div>
  <div class="action-toolbar">
-   <button class="quick-assign" ${totalOffers?'':'disabled'} onclick="bulkAssignAllSuggested()">Assign suggested</button>
+   <button class="quick-assign" ${totalOffers?'':'disabled'} onclick="bulkAssignAllSuggested()">Assign suggested for all visits</button>
    <button class="secondary" onclick="loadHospitality()">↻ Refresh</button>
  </div>`;
  const coordinationRows=rows;
+ const selectedVisit=rows.some(x=>x.v.id===previousVisit)?previousVisit:rows[0]?.v.id;
+ const picker=rows.length>1?`<div class="coord-visit-picker"><label for="coordinationVisitPicker">Visit</label><select class="field" id="coordinationVisitPicker" onchange="selectHospitalityCoordinationVisit(this)">${rows.map(x=>{
+  const t=x.v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;
+  const label=[shortNeedDateV323({need_date:t.talk_date}),hospitalityDisplayNameV3247e(t,sp),x.offered.length?`${x.offered.length} to review`:''].filter(Boolean).join(' · ');
+  return `<option value="${esc(x.v.id)}" ${x.v.id===selectedVisit?'selected':''}>${esc(label)}</option>`;
+ }).join('')}</select></div>`:'';
  const cards=coordinationRows.map(x=>{
    const t=x.v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;
    const date=new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
@@ -3768,27 +3835,27 @@ function renderHospitalityActionCenter(future){
        ...allocations.filter(a=>!assignments.some(assignment=>assignment.guest_offer_id===a.guest_offer_id)).map(allocation=>({need,allocation}))
      ];
    });
-   const still=x.open.map(actionNeedName);
+   const still=x.open;
    // Read-only audit: withdrawn accommodation offers must never count as assignable.
    const withdrawnAccommodation=x.needs.filter(n=>String(n.need_type||'').toLowerCase().includes('accommodation')).flatMap(n=>
      (guestVolunteerOffers||[]).filter(o=>String(o.need_id||'')===String(n.id)&&String(o.status||'').toLowerCase()==='withdrawn')
        .map(o=>({need:n,name:[o.first_name,o.last_name].filter(Boolean).join(' ')||'Volunteer',capacity:o.accommodation_capacity,types:o.accommodation_guest_types||[],date:o.updated_at||o.created_at}))
    );
-   return `<div class="action-card ${x.offered.length?'priority':(!still.length&&x.needs.length?'complete':'')}" onclick="openHospitality('${x.v.id}')">
-     <h4>${esc(date)} · ${esc(hospitalityDisplayNameV3247e(x.v.public_talks,sp))}</h4>
+   return `<article class="action-card ${x.offered.length?'priority':(!still.length&&x.needs.length?'complete':'')}" data-coordination-visit="${esc(x.v.id)}" ${x.v.id===selectedVisit?'':'hidden'}>
+     <time datetime="${esc(t.talk_date)}">${esc(date)}</time>
+     <h4>${esc(hospitalityDisplayNameV3247e(x.v.public_talks,sp))}</h4>
      ${(()=>{const c=hospitalityCoverage(x.v);return `<div class="completion-banner ${c.complete?'done':'pending'}">${c.complete?'✓ Hospitality complete':`${c.covered}/${c.required} required needs covered`}</div>`})()}
      <div class="action-meta">${x.offered.length?`<b>${x.offered.length} response${x.offered.length>1?'s':''} ready to assign</b>`:x.needs.length?(still.length?'No new volunteer responses':'✓ All current needs covered'):'Needs not created yet'}</div>
-     ${visitAccStatus}
-     ${visitTransportStatus}
      ${offers}
      ${x.offered.length?`<button class="quick-assign visit-bulk" onclick="event.stopPropagation();bulkAssignMergedVisitV3227('${x.visitIds.join(',')}')">Assign suggested for this visit</button>`:''}
-     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assigned · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const meal=coordinatorRestaurantMeals.find(m=>m.id===aa?.id);const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}${meal?`<span style="display:block">${restaurantVenueLabel(meal)}${restaurantParticipantSummary(meal,true)}</span>`:''}</span><div class="assignment-actions-v3222">${meal?restaurantSuggestions(meal,false):''}${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">💬 Confirm</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">↩ Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
-     ${still.length?`<details class="coord-sub-v3227"><summary>Still needed · ${still.length}</summary><div class="action-summary">${esc(still.join(' · '))}</div></details>`:''}
+     ${confirmedAssignments.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Assignments · ${confirmedAssignments.length}</summary><div class="action-summary">${confirmedAssignments.map(({need:n,assignment:aa,allocation})=>{const meal=coordinatorRestaurantMeals.find(m=>m.id===aa?.id);const alts=n.need_type==='accommodation'?[]:alternateOffersForAssignedNeed(n);return `<div class="assigned-line"><span class="assignment-label-v3222">${esc(actionNeedName(n))} → <b>${esc(assignedDisplay(aa||{guest_offer_id:allocation.guest_offer_id}))}</b>${allocation?` · ${allocation.allocated_count} place(s)`:''}${meal?`<span style="display:block">${restaurantVenueLabel(meal)}${restaurantParticipantSummary(meal,true)}</span>`:''}</span><div class="assignment-actions-v3222">${meal?restaurantSuggestions(meal,false):''}${aa?`<button class="wa-assign" onclick="event.stopPropagation();openAssignmentWhatsApp('${n.visit_id}','${n.id}','confirmation')" title="Send WhatsApp confirmation">Confirm via WhatsApp</button>`:''}<button class="wa-withdraw" onclick="event.stopPropagation();withdrawAssignment('${n.id}','${aa?.id||''}','${allocation?.guest_offer_id||''}',this)" title="Withdraw assignment">Withdraw</button>${alts.length?`<div class="alternate-box"><span class="other-offers-v3222">Other offers:</span><div class="replace-actions-v3222">${alts.map(a=>`<button class="secondary mini-replace" onclick="event.stopPropagation();replaceAssignmentFromOffer('${n.id}','${a.kind}','${a.id}')" title="Replace assignment with ${esc(a.name)}">⇄ ${esc(a.name)}${offerDetailV3226(a,n)?`<small>${esc(offerDetailV3226(a,n))}</small>`:''}</button>`).join('')}</div></div>`:''}</div>`;}).join('')}</div></details>`:''}
+     ${still.length?`<details class="coord-sub-v3227"><summary>Open needs · ${still.length}</summary><div class="action-summary">${renderOpenHospitalityNeeds(still)}</div></details>`:''}
      ${withdrawnAccommodation.length?`<details class="coord-sub-v3227" onclick="event.stopPropagation()"><summary>Withdrawn accommodation offers · ${withdrawnAccommodation.length}</summary><div class="action-summary">${withdrawnAccommodation.map(o=>`<div style="padding:8px 0;border-bottom:1px solid #e7edf3"><b>${esc(o.name)}</b> · Withdrawn${o.capacity?' · Capacity: '+esc(String(o.capacity)):''}${o.types.length?' · '+esc(o.types.join(', ')):''}${o.date?' · '+esc(new Date(o.date).toLocaleDateString('en-GB')):''}<div class="backup-note">Historical record only — not available for assignment.</div></div>`).join('')}</div></details>`:''}
-     <div class="status-chips"><span class="status-chip">${x.open.length} open</span><span class="status-chip">${x.offered.length} offered</span><span class="status-chip">${confirmedAssignments.length} assigned</span></div>
-   </div>`;
+     ${visitAccStatus||visitTransportStatus?`<details class="coord-sub-v3227"><summary>Accommodation & transport</summary><div class="action-summary">${visitAccStatus}${visitTransportStatus}</div></details>`:''}
+     <button class="secondary coord-edit-visit" type="button" onclick="openHospitality('${x.v.id}')">Edit visit details</button>
+   </article>`;
  }).join('');
- box.innerHTML=top+`<div id="hospVolunteerDetails" class="hosp-disclosure"><button class="hosp-disclosure-btn" onclick="toggleHospDisclosureV3182('hospVolunteerDetails')"><span>Volunteer coordination · ${coordinationRows.length} visit${coordinationRows.length===1?'':'s'}</span><span class="chev">⌄</span></button><div class="hosp-disclosure-body">${cards||'<div class="card muted">No volunteer coordination currently required.</div>'}</div></div>`;
+ box.innerHTML=top+`<div id="hospVolunteerDetails" class="hosp-disclosure ${wasOpen?'open':''}"><button class="hosp-disclosure-btn" onclick="toggleHospDisclosureV3182('hospVolunteerDetails')"><span>Volunteer coordination · ${coordinationRows.length} visit${coordinationRows.length===1?'':'s'}</span><span class="chev">⌄</span></button><div class="hosp-disclosure-body">${picker}${cards||'<div class="card muted">No volunteer coordination currently required.</div>'}</div></div>`;
  }catch(err){
    console.error('Hospitality Action Center',err);
    box.innerHTML=`<div class="action-center-head"><div><div class="action-center-title">Volunteer responses</div><div class="action-center-sub">The visits loaded, but volunteer responses could not be summarized.</div></div></div><div class="card error"><b>Action Center data error</b><div class="fieldhint">${esc(err?.message||String(err))}</div><button class="secondary" style="margin-top:10px" onclick="loadHospitality()">↻ Retry</button></div>`;
