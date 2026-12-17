@@ -781,22 +781,6 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 #hospitalityActionCenter .coord-visit-picker label{display:block;font-size:15px!important;font-weight:700}
 #hospitalityActionCenter .coord-visit-picker select{width:100%}
 #hospitalityActionCenter .coord-edit-visit{margin-top:6px}
-#dashboard .dash329-attention{display:grid;grid-template-columns:1fr;gap:8px}
-#dashboard .dash329-action{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;text-align:left;min-height:50px}
-#dashboard .dash329-action .label{font-size:16px;line-height:1.35}
-#dashboard .dash329-action .num{font-size:18px;background:#eef4f9;border-radius:12px;padding:4px 9px;color:#19384f}
-.coord-dashboard-detail>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:17px;font-weight:750;color:#19384f}
-.hosp-dashboard-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
-.hosp-dashboard-actions button{min-height:44px;font-size:15px}
-.hosp-priority-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #dbe5ed}
-.hosp-priority-row b,.hosp-priority-row small{display:block}
-.hosp-priority-row small{margin-top:4px;font-size:14px;color:#43566a}
-.hosp-priority-row button{min-height:44px;font-size:14px}
-.hosp-priority-row[data-priority="critical"] b{color:#9c2e2e}
-.hosp-priority-row[data-priority="urgent"] b{color:#81530d}
-#hospitality #hospitalitySummary,.coord-inline-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-#hospitality #hospitalitySummary span,.coord-inline-metrics span{padding:6px 10px;border:1px solid #dbe5ed;border-radius:12px;background:#fff;font-size:14px}
-#hospitalityActionCenter{scroll-margin-top:120px}
 .coord-need-day{margin:10px 0 0}
 .coord-need-day h5{margin:0;font-size:15px;color:#19384f}
 .coord-need-day ul{margin:4px 0 0;padding-left:22px;line-height:1.6}
@@ -947,10 +931,10 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <header><div class="headrow"><div class="brand"><b>Geneva TG Coordination</b><span>Shared coordination workspace · RC2.3 Production Candidate</span></div><div id="userChip" class="userchip"></div></div></header>
 <main>
 <section id="dashboard" class="page active"><div class="hero"><div><h1>Dashboard</h1><p class="muted">Coordination overview</p></div><button class="refresh" onclick="loadAll();loadDashboardV329()">↻ Refresh</button></div>
-<div class="dash329-section"><div class="dash329-head"><h2>Actions to take</h2><span id="dash329Updated" class="fieldhint"></span></div><div id="dash329Attention" class="dash329-attention"><div class="card muted">Loading actions…</div></div></div>
-<details class="dash329-section coord-dashboard-detail"><summary>Module overview</summary><div id="dash329Modules" class="dash329-modules"></div></details>
-<details class="dash329-section coord-dashboard-detail"><summary>Upcoming schedule</summary><div id="dash329Timeline" class="dash329-timeline"><div class="card muted">Loading schedule…</div></div></details>
-<details class="dash329-section coord-dashboard-detail"><summary>Next 30 days</summary><div id="dash32930" class="dash329-deadlines"></div></details>
+<div class="dash329-section"><div class="dash329-head"><h2>Needs your attention</h2><span id="dash329Updated" class="fieldhint"></span></div><div id="dash329Attention" class="dash329-attention"><div class="card muted">Loading actions…</div></div></div>
+<div class="dash329-section"><h2>Coordination</h2><div id="dash329Modules" class="dash329-modules"></div></div>
+<div class="dash329-section"><div class="dash329-head"><h2>Upcoming</h2><span class="fieldhint">Public Talks · Hospitality · Trips</span></div><div id="dash329Timeline" class="dash329-timeline"><div class="card muted">Loading schedule…</div></div></div>
+<div class="dash329-section"><h2>Next 30 days</h2><div id="dash32930" class="dash329-deadlines"></div></div>
 <div style="display:none"><span id="mNeed"></span><span id="mMissing"></span><span id="mConfirmed"></span><span id="mSpecial"></span><div id="upcoming"></div></div></section>
 <section id="talks" class="page"><div class="hero"><div><h1>Public Talks</h1><p class="muted">Planning, speaker details and talk history</p></div><button class="refresh" onclick="loadAll()">↻ Refresh</button></div><div class="pt-tools-v3242 pt-hub-v3243">
 <button type="button" data-pt-view="speakerToolV3242" onclick="openPtHubV3243('speakerToolV3242')">👤 <span>Speaker Directory</span></button>
@@ -979,12 +963,10 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
   <div class="photo-portal-top"><h2 id="photoApprovalTitle">Photo access requests</h2><button class="mini" type="button" onclick="$('photoApprovalDialog').close()">Close</button></div>
   <p class="fieldhint">One approval grants this volunteer permission to view, upload and download photos for that album.</p>
   <div id="photoApprovalRows" aria-live="polite"></div>
- </dialog><div class="hero"><div><h1>Hospitality</h1></div><button class="refresh" onclick="loadHospitality()">↻ Refresh</button></div>
-<div class="hosp-dashboard-actions"><button class="primary" type="button" onclick="goToHospitalitySection('hospVolunteerDetails','hospitalityActionCenter')">Review volunteer responses</button><button class="secondary" type="button" onclick="goToHospitalitySection('hospUpcomingDetails','hospitalityList')">Complete visit details</button></div>
-<div id="hospitalitySummary" class="grid"></div>
+ </dialog><div id="hospitalityTasksV3251" class="module-tasks-v3251"></div><div class="hero"><div><h1>Hospitality</h1><p class="muted">Speaker visits, arrangements and communications</p></div><button class="refresh" onclick="loadHospitality()">↻ Refresh</button></div><div id="hospitalitySummary" class="grid"></div>
 <div id="hospitalityUrgencyV3291" class="ops-dashboard-v3291"></div>
 <div id="hospitalityActionCenter" class="action-center"></div>
-<div id="hospitalityList" class="talklist"></div><div id="hospitalityTasksV3251" class="module-tasks-v3251"></div>
+<div id="hospitalityList" class="talklist"></div>
 <details id="hospitalityVolunteerV3281" class="hosp-volunteer-v3281 hidden">
  <summary><div>Volunteer opportunities<br><span>Offer your help or review your own offers</span></div><span>Open ›</span></summary>
  <div class="hosp-volunteer-body-v3281">
@@ -1270,7 +1252,7 @@ function hospitalityDriveRpc(name, args) {
 </script>
  </div>
 </details>
-<details class="fold" id="hospNeedsAssignments"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
+<details class="fold"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
 <details class="fold"><summary>Geneva weather & clothing</summary><div class="foldbody"><div id="hWeather" class="weatherbox"></div></div></details>
 <details class="fold"><summary>Communication Center</summary><div class="foldbody"><div id="hCommunication"></div></div></details>
 <div id="hSaveMsg" class="statusline"></div><div class="actions"><button class="secondary" onclick="closeHospitality()">Close</button><button class="primary" onclick="saveHospitality()">Save hospitality</button></div></div></div>
@@ -3818,9 +3800,14 @@ function renderHospitalityActionCenter(future){
  const totalAssigned=rows.reduce((s,x)=>s+x.assigned.length,0);
  const accTotals=hospitalityAccommodationSummaryV337(rows.flatMap(x=>x.needs));
  const top=`<div class="action-center-head"><div><div class="action-center-title">Volunteer responses</div><div class="action-center-sub">Choose a visit to review offers, assignments and open needs.</div></div></div>
- <div class="coord-inline-metrics"><span><b>${totalOffers}</b> offers to review</span><span><b>${totalOpen}</b> open needs</span><span><b>${accTotals.remaining}</b> accommodation places needed</span></div>
+ <div class="grid action-metrics">
+   <div class="card metric orange"><div class="t">Offers to review</div><div class="n">${totalOffers}</div></div>
+   <div class="card metric blue"><div class="t">Still open</div><div class="n">${totalOpen}</div></div>
+   <div class="card metric blue"><div class="t">Accommodation places remaining</div><div class="n">${accTotals.remaining}</div><div class="fieldhint">${accTotals.confirmed} confirmed / ${accTotals.required} needed</div></div>
+ </div>
  <div class="action-toolbar">
-   ${totalOffers?`<button class="quick-assign" onclick="bulkAssignAllSuggested()">Assign suggested for all visits</button>`:''}
+   <button class="quick-assign" ${totalOffers?'':'disabled'} onclick="bulkAssignAllSuggested()">Assign suggested for all visits</button>
+   <button class="secondary" onclick="loadHospitality()">↻ Refresh</button>
  </div>`;
  const coordinationRows=rows;
  const selectedVisit=rows.some(x=>x.v.id===previousVisit)?previousVisit:rows[0]?.v.id;
@@ -3928,7 +3915,7 @@ async function bulkAssignMergedVisitV3227(idsCsv){
 }
 async function bulkAssignVisit(visitId){const needs=visitNeeds({id:visitId}).filter(n=>n.need_type!=='accommodation'&&!activeAssignment(n)&&actionOffersForNeed(n).length);if(!needs.length)return;const used={};for(const n of needs){const choices=actionOffersForNeed(n).map(o=>({...o,weighted:o.score+(used[normalizeVolunteerName(o.name)]||0)*2})).sort((a,b)=>a.weighted-b.weighted||a.name.localeCompare(b.name));const best=choices[0];if(!best)continue;await quickAssignSilent(n.id,best.kind,best.id);used[best.kind+':'+best.id]=(used[best.kind+':'+best.id]||0)+1}await loadHospitality()}
 async function quickAssignSilent(needId,kind,id){const old=volunteerAssignments.find(x=>x.need_id===needId&&x.active!==false);if(old)await sb.from('hospitality_volunteer_assignments').update({active:false,updated_at:new Date().toISOString()}).eq('id',old.id);const payload={need_id:needId,assigned_by:profile.id,active:true,volunteer_id:kind==='profile'?id:null,guest_offer_id:kind==='guest'?id:null};const r=await sb.from('hospitality_volunteer_assignments').insert(payload);if(!r.error)await sb.from('hospitality_needs').update({status:'assigned',updated_at:new Date().toISOString()}).eq('id',needId)}
-function renderHospitality(){const today=appTodayLocalV3232();const future=hospitalityVisits.filter(v=>v.public_talks?.talk_date>=today&&v.status==='information_needed');const past=hospitalityVisits.filter(v=>v.public_talks?.talk_date<today&&v.status!=='cancelled').sort((a,b)=>b.public_talks.talk_date.localeCompare(a.public_talks.talk_date));const incomplete=future.filter(v=>missingHospitality(v).length);$('hospitalitySummary').innerHTML=`<span><b>${hospitalityVisits.filter(v=>v.public_talks?.talk_date>=today&&['planning','information_needed'].includes(v.status)).length}</b> upcoming visits</span><span><b>${incomplete.length}</b> missing information</span>`;const visitCards=future.length?future.sort((a,b)=>a.public_talks.talk_date.localeCompare(b.public_talks.talk_date)).map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers,miss=missingHospitality(v);return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:#e8f3ff;color:#1684e8;border:1px solid #b9dcff">NEW</span><span class="pill ${miss.length?'orange':'green'}">${miss.length?'Information needed':'Ready to save'}</span></div></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div>${miss.length?`<div class="fieldhint missing">Missing: ${esc(miss.join(' · '))}</div>`:''}</div>`}).join(''):'<div class="card"><b>No new visits to process.</b></div>';const historyBox=$('hospitalityHistoryList');if(historyBox)historyBox.innerHTML=past.length?past.map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><span class="pill">Archived</span></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div></div>`}).join(''):'<div class="card muted">No past visits yet.</div>';
+function renderHospitality(){const today=appTodayLocalV3232();const future=hospitalityVisits.filter(v=>v.public_talks?.talk_date>=today&&v.status==='information_needed');const past=hospitalityVisits.filter(v=>v.public_talks?.talk_date<today&&v.status!=='cancelled').sort((a,b)=>b.public_talks.talk_date.localeCompare(a.public_talks.talk_date));const incomplete=future.filter(v=>missingHospitality(v).length);$('hospitalitySummary').innerHTML=`<div class="card metric blue"><div class="t">Upcoming visits</div><div class="n">${future.length}</div></div><div class="card metric orange"><div class="t">Information needed</div><div class="n">${incomplete.length}</div></div>`;const visitCards=future.length?future.sort((a,b)=>a.public_talks.talk_date.localeCompare(b.public_talks.talk_date)).map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers,miss=missingHospitality(v);return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:#e8f3ff;color:#1684e8;border:1px solid #b9dcff">NEW</span><span class="pill ${miss.length?'orange':'green'}">${miss.length?'Information needed':'Ready to save'}</span></div></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div>${miss.length?`<div class="fieldhint missing">Missing: ${esc(miss.join(' · '))}</div>`:''}</div>`}).join(''):'<div class="card"><b>No new visits to process.</b></div>';const historyBox=$('hospitalityHistoryList');if(historyBox)historyBox.innerHTML=past.length?past.map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><span class="pill">Archived</span></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div></div>`}).join(''):'<div class="card muted">No past visits yet.</div>';
 $('hospitalityList').innerHTML=`<div id="hospUpcomingDetails" class="hosp-disclosure"><button class="hosp-disclosure-btn" onclick="toggleHospDisclosureV3182('hospUpcomingDetails')"><span>Upcoming visits · ${future.length}</span><span class="chev">⌄</span></button><div class="hosp-disclosure-body">${visitCards}</div></div>`;
 renderHospitalityActionCenter(future)}
 function speakerHomeLocation(){const v=hospitalityVisits.find(x=>x.id===$('hVisitId').value),sp=Array.isArray(v?.public_talks?.speakers)?v.public_talks.speakers[0]:v?.public_talks?.speakers;return [sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ')}
@@ -5173,22 +5160,6 @@ window.addEventListener('DOMContentLoaded', async function publicTripSurveyBoots
 </div></div>
 <div id="speakerSearchModalV326" class="modal"><div class="sheet speaker-search-sheet-v326"><div class="sheethead"><div><div class="eyebrow">SPEAKER SEARCH</div><h2 style="margin:4px 0 0">Find / invite speakers</h2></div><button class="close" onclick="closeSpeakerSearchV326()">×</button></div><div class="search-mode-v326"><button id="ssModeDatesV326" class="active" onclick="speakerSearchModeV326('dates')">Start with date(s)</button><button id="ssModeSpeakerV326" onclick="speakerSearchModeV326('speaker')">Start with speaker</button></div><div><label>Speaker Needed dates</label><div id="ssDatesV326" class="choice-list-v326"></div></div><div><label>Speakers</label><input id="ssFilterV326" class="field" placeholder="Search name, congregation, country or talk #" oninput="renderSpeakerChoicesV326()"><div id="ssSpeakersV326" class="choice-list-v326"></div></div><div class="actions"><button class="secondary" onclick="closeSpeakerSearchV326()">Cancel</button><button class="primary" onclick="createSpeakerInvitesV326()">Create invitation link(s)</button></div><div id="ssResultV326" class="statusline"></div></div></div><script id="dashboardV329Script">
 function dash329Go(page){const b=document.querySelector('nav button[data-page="'+page+'"]');if(b)showPage(page,b);if(page==='talks'&&typeof openPtHubV3243==='function')openPtHubV3243('planningToolV3243');}
-function openDashboardAction(page,target){
- dash329Go(page);
- if(target==='responses')showSpeakerResponsesForTalkV3271();
- if(target==='needs')goToHospitalitySection('', 'hospitalityUrgencyV3291');
- if(target==='requests'){
-  if(page==='talks'){
-   openPtHubV3243('commToolV3242');
-   $('commToolV3242')?.scrollIntoView({block:'start'});
-  }else{
-   const panel=document.querySelector('#'+page+' .module-tasks-v3251');
-   const details=panel?.querySelector('details');
-   if(details)details.open=true;
-   panel?.scrollIntoView({block:'start'});
-  }
- }
-}
 function dash329Date(d){if(!d)return '';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});}
 function dash329Days(a,b){return Math.ceil((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000)}
 async function loadDashboardV329(){
@@ -5199,20 +5170,7 @@ async function loadDashboardV329(){
  try{const q=[];q.push(sb.from('speaker_availability_responses').select('id,public_talk_id,status').in('status',['offered','held','ready_for_review']));q.push(sb.from('coordination_tasks').select('id,to_module,from_module,status,title,due_date').neq('status','completed'));if(canHosp()){q.push(sb.from('hospitality_needs').select('id,visit_id,status,need_date'));q.push(sb.from('hospitality_visit_details').select('id,public_talk_id,arrival_date,departure_date'))}else{q.push(Promise.resolve({data:[]}));q.push(Promise.resolve({data:[]}))}if(canTrips()){q.push(sb.from('trip_events').select('*').gte('end_date',today).order('start_date'));q.push(sb.from('trip_participant_responses').select('id,trip_id,status,created_at'))}else{q.push(Promise.resolve({data:[]}));q.push(Promise.resolve({data:[]}))}const rr=await Promise.all(q);responses=rr[0].error?[]:(rr[0].data||[]);tasks=rr[1].error?[]:(rr[1].data||[]);needs=rr[2].error?[]:(rr[2].data||[]);visits=rr[3].error?[]:(rr[3].data||[]);trips=rr[4].error?[]:(rr[4].data||[]);tripResp=rr[5].error?[]:(rr[5].data||[]);}catch(e){console.warn('Dashboard V3.29 partial load',e)}
  const speakerNeeded=future.filter(t=>t.admin_status==='speaker_needed').length, details=future.filter(t=>t.admin_status==='details_missing').length, openNeeds=needs.filter(n=>!['assigned','completed','cancelled','not_required'].includes(String(n.status||'open'))).length;
  const tripBlocked=trips.filter(t=>!(t.city||'').trim()||!(t.country||'').trim()).length;const activeTasks=tasks.length;
- const cards=[];
- if(canTalks()){
-  cards.push({n:responses.length,l:'Review speaker responses',p:'talks',target:'responses'});
-  cards.push({n:speakerNeeded,l:'Find speakers for open dates',p:'talks'});
-  cards.push({n:details,l:'Complete public talk details',p:'talks'});
- }
- if(canHosp())cards.push({n:openNeeds,l:'Review open hospitality needs',p:'hospitality',target:'needs'});
- if(canTrips())cards.push({n:tripBlocked,l:'Set missing trip destinations',p:'trips'});
- const taskModules={public_talks:'public talk',hospitality:'hospitality',trips:'trip'};
- for(const [module,label] of Object.entries(taskModules)){
-  if((module==='public_talks'&&!canTalks())||(module==='hospitality'&&!canHosp())||(module==='trips'&&!canTrips()))continue;
-  cards.push({n:tasks.filter(task=>task.to_module===module).length,l:'Review '+label+' requests',p:module==='public_talks'?'talks':module,target:'requests'});
- }
- att.innerHTML=cards.filter(item=>item.n>0).map(item=>`<button class="dash329-action" onclick="openDashboardAction('${item.p}','${item.target||''}')"><span class="label">${item.l}</span><span class="num">${item.n} ›</span></button>`).join('')||'<div class="dash329-empty">No actions requiring attention.</div>';
+ let cards=[];if(canTalks()){cards.push({n:speakerNeeded,l:'Speakers needed',h:'Open Public Talk dates',p:'talks',c:speakerNeeded?'urgent':''});cards.push({n:responses.length,l:'Speaker responses',h:'Waiting for review',p:'talks',c:responses.length?'':'good'});cards.push({n:details,l:'Talk details',h:'Incomplete records',p:'talks',c:details?'':''})}if(canHosp())cards.push({n:openNeeds,l:'Hospitality needs',h:'Still open',p:'hospitality',c:openNeeds?'':''});if(canTrips())cards.push({n:tripBlocked,l:'Trips blocked',h:'Missing destination',p:'trips',c:tripBlocked?'urgent':'good'});if(activeTasks)cards.push({n:activeTasks,l:'Coordination tasks',h:'Cross-module requests',p:'talks',c:''});att.innerHTML=cards.slice(0,6).map(x=>`<button class="dash329-action ${x.c}" onclick="dash329Go('${x.p}')"><div class="num">${x.n}</div><div class="label">${x.l}</div><div class="hint">${x.h}</div></button>`).join('')||'<div class="dash329-empty">No actions requiring attention.</div>';
  const confirmed=future.filter(t=>t.admin_status==='confirmed').length,upVisits=visits.length,upTrips=trips.length;mods.innerHTML=(canTalks()?`<div class="dash329-module"><div class="dash329-module-top"><h3>Public Talks</h3><button class="dash329-open" onclick="dash329Go('talks')">Open ›</button></div><div class="dash329-stats"><div class="dash329-stat"><b>${future.length}</b><span>Upcoming</span></div><div class="dash329-stat"><b>${speakerNeeded}</b><span>Need speaker</span></div><div class="dash329-stat"><b>${responses.length}</b><span>Responses</span></div></div></div>`:'')+(canHosp()?`<div class="dash329-module"><div class="dash329-module-top"><h3>Hospitality</h3><button class="dash329-open" onclick="dash329Go('hospitality')">Open ›</button></div><div class="dash329-stats"><div class="dash329-stat"><b>${upVisits}</b><span>Visits</span></div><div class="dash329-stat"><b>${openNeeds}</b><span>Open needs</span></div><div class="dash329-stat"><b>${tasks.filter(t=>t.to_module==='hospitality').length}</b><span>Requests</span></div></div></div>`:'')+(canTrips()?`<div class="dash329-module"><div class="dash329-module-top"><h3>Trips</h3><button class="dash329-open" onclick="dash329Go('trips')">Open ›</button></div><div class="dash329-stats"><div class="dash329-stat"><b>${upTrips}</b><span>Upcoming</span></div><div class="dash329-stat"><b>${tripResp.length}</b><span>Responses</span></div><div class="dash329-stat"><b>${tripBlocked}</b><span>Blocked</span></div></div></div>`:'');
  let timeline=[];if(canTalks())future.slice(0,8).forEach(t=>timeline.push({d:t.talk_date,k:t.admin_status==='special_event'?'Special event':'Public Talk',title:t.admin_status==='special_event'?(t.event_title||'Special event'):(t.speakers?.full_name||speakers.find(s=>String(s.id)===String(t.speaker_id))?.full_name||'Speaker not assigned'),meta:t.admin_status==='special_event'?'':(t.talk_number?'Talk '+t.talk_number:'Details to complete'),p:'talks'}));if(canTrips())trips.slice(0,8).forEach(t=>timeline.push({d:t.start_date||t.event_start_date,k:'Trip',title:t.title||t.name||'Trip',meta:[t.city,t.country].filter(Boolean).join(', ')||'Destination to decide',p:'trips'}));timeline=timeline.filter(x=>x.d>=today).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,10);tl.innerHTML=timeline.map(x=>`<div class="dash329-item" onclick="dash329Go('${x.p}')"><div class="dash329-date">${dash329Date(x.d)}</div><div class="dash329-body"><div class="dash329-title">${esc(x.title)}</div><div class="dash329-meta">${esc(x.meta||'')}</div></div><span class="dash329-kind">${esc(x.k)}</span></div>`).join('')||'<div class="dash329-empty">No upcoming items.</div>';
  const soon=timeline.filter(x=>x.d<=end30);const dueTasks=tasks.filter(t=>t.due_date&&t.due_date>=today&&t.due_date<=end30).map(t=>({d:t.due_date,k:'Task',title:t.title||'Coordination task',meta:'Due date',p:t.to_module==='trips'?'trips':t.to_module==='hospitality'?'hospitality':'talks'}));const next=[...soon,...dueTasks].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,8);d30.innerHTML=next.map(x=>`<div class="dash329-item" onclick="dash329Go('${x.p}')"><div class="dash329-date">${dash329Date(x.d)}</div><div class="dash329-body"><div class="dash329-title">${esc(x.title)}</div><div class="dash329-meta">${esc(x.k)}${x.meta?' · '+esc(x.meta):''}</div></div></div>`).join('')||'<div class="dash329-empty">Nothing scheduled in the next 30 days.</div>';document.getElementById('dash329Updated').textContent='Updated now';
@@ -5239,55 +5197,41 @@ function arrivalDateV3291(v){
   return v?.arrival_date || v?.public_talks?.special_event_start_date || v?.public_talks?.talk_date || null;
 }
 function urgentHospNeedsV3291(){
- const result=[];
- (hospitalityVisits||[]).filter(v=>['planning','information_needed'].includes(v.status)).forEach(v=>{
-  const needs=(hospitalityNeeds||[]).filter(n=>String(n.visit_id)===String(v.id));
-  needs.forEach(n=>{
-   const raw=String(n.need_type||'').toLowerCase();
-   const accommodation=raw==='accommodation';
-   if(!accommodation&&!raw.startsWith('meal_'))return;
-   const date=needDateV323(n)||arrivalDateV3291(v);
-   const days=daysUntilV3291(date);
-   if(days<0||days>15||['completed','cancelled','not_required'].includes(String(n.status||'').toLowerCase()))return;
-   if(accommodation){
-    const coverage=hospitalityAccommodationSummaryV337([n]);
-    if(coverage.required?!coverage.remaining:(activeAssignment(n)||n.status==='assigned'))return;
-   }else if(activeAssignment(n)||n.status==='assigned')return;
-   result.push({v,n,date,days,accommodation});
+  const result=[];
+  (hospitalityVisits||[]).forEach(v=>{
+    const date=arrivalDateV3291(v),days=daysUntilV3291(date);
+    if(days<0||days>15)return;
+    const needs=(hospitalityNeeds||[]).filter(n=>String(n.visit_id)===String(v.id));
+    needs.forEach(n=>{
+      const raw=String(n.need_type||'').toLowerCase();
+      const isAccommodation=raw==='accommodation';
+      const isMeal=raw.startsWith('meal_');
+      if(!isAccommodation&&!isMeal)return;
+      const assigned=typeof activeAssignment==='function' ? !!activeAssignment(n) : String(n.status)==='assigned';
+      const closed=['assigned','completed','cancelled','not_required'].includes(String(n.status||'').toLowerCase());
+      if(assigned||closed)return;
+      result.push({v,n,date,days,kind:isAccommodation?'Accommodation':(raw.includes('breakfast')?'Breakfast':raw.includes('lunch')?'Lunch':raw.includes('dinner')?'Dinner':'Meal')});
+    });
   });
- });
- return result.sort((a,b)=>a.days-b.days);
-}
-function goToHospitalitySection(disclosure,section){
- if(disclosure)$(disclosure)?.classList.add('open');
- $(section)?.scrollIntoView({block:'start'});
-}
-function openHospitalityNeeds(visitId){
- openHospitality(visitId);
- const section=$('hospNeedsAssignments');
- section.open=true;
- section.scrollIntoView({block:'start'});
+  return result.sort((a,b)=>a.days-b.days);
 }
 function renderHospitalityUrgencyV3291(){
- const box=$('hospitalityUrgencyV3291');if(!box)return;
- const visits=new Map();
- for(const row of urgentHospNeedsV3291()){
-  if(!visits.has(row.v.id))visits.set(row.v.id,{...row,accommodationCount:0,mealCount:0});
-  const visit=visits.get(row.v.id);
-  if(row.accommodation)visit.accommodationCount++;
-  else visit.mealCount++;
- }
- box.innerHTML=`<div class="ops-head-v3291"><div><b>Priority visits</b><span>Accommodation and meals due in the next 15 days</span></div></div>
- ${[...visits.values()].map(visit=>{
-  const t=visit.v.public_talks||{},sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;
-  const name=hospitalityDisplayNameV3247e(t,sp)||'Visiting speaker';
-  const summary=[visit.accommodationCount?'Accommodation to arrange':'',visit.mealCount?visit.mealCount+(visit.mealCount===1?' meal':' meals')+' to arrange':''].filter(Boolean).join(' · ');
-  const due=visit.days===0?'Today':visit.days===1?'Tomorrow':dash329Date(visit.date);
-  return `<article class="hosp-priority-row" data-priority="${visit.days<=2?'critical':visit.days<=7?'urgent':'normal'}">
-   <div><b>${esc(name)}</b><small>${esc(summary)}</small><small>First need · ${esc(due)}</small></div>
-   <button type="button" class="secondary" onclick="openHospitalityNeeds('${esc(visit.v.id)}')">Review needs</button>
-  </article>`;
- }).join('')||'<p class="fieldhint">No accommodation or meals to arrange in the next 15 days.</p>'}`;
+ const box=document.getElementById('hospitalityUrgencyV3291');if(!box)return;
+ const rows=urgentHospNeedsV3291();
+ const critical=rows.filter(x=>x.days<=2).length,urgent=rows.filter(x=>x.days>=3&&x.days<=7).length,attention=rows.filter(x=>x.days>=8&&x.days<=15).length;
+ box.innerHTML=`<div class="ops-head-v3291"><div><b>Hospitality urgency</b><span>Accommodation & meals within 15 days</span></div></div>
+ <div class="ops-grid-v3291">
+  <button class="ops-tile-v3291"><span>🔴</span><b>${critical}</b><small>Critical · ≤2 days</small></button>
+  <button class="ops-tile-v3291"><span>🟠</span><b>${urgent}</b><small>Urgent · 3–7 days</small></button>
+  <button class="ops-tile-v3291"><span>⚠️</span><b>${attention}</b><small>Attention · 8–15 days</small></button>
+  <button class="ops-tile-v3291"><span>🍽️</span><b>${rows.length}</b><small>Total urgent needs</small></button>
+ </div>
+ <div class="hosp-urgent-list-v3291">${rows.length?rows.slice(0,6).map(x=>{
+   const t=x.v.public_talks||{},sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;
+   const who=(typeof hospitalityDisplayNameV3247e==='function'?hospitalityDisplayNameV3247e(t,sp):sp?.full_name)||'Visiting speaker';
+   const cls=x.days<=2?'critical':x.days<=7?'urgent':'';
+   return `<button class="hosp-urgent-v3291 ${cls}" onclick="openHospitality('${x.v.id}')"><span class="hu-main"><span class="hu-title">${esc(x.kind)} needed · ${esc(who)}</span><span class="hu-meta">Arrival ${esc(x.date)}</span></span><span class="hu-days">${x.days===0?'Today':x.days===1?'Tomorrow':x.days+' days'}</span></button>`;
+ }).join(''):`<div class="ops-empty-v3291">No urgent accommodation or meal needs in the next 15 days.</div>`}</div>`;
 }
 const renderHospitalityV3291Base=renderHospitality;
 renderHospitality=function(){
