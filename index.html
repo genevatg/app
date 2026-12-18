@@ -1431,6 +1431,22 @@ function setHospitalityGuestPanel(panel){
  const needs=$('hospitalityGuestNeeds');
  needs.hidden=panel==='admin';if(!needs.hidden)needs.open=true;
 }
+let lastHospitalityArchiveIds='';
+setInterval(()=>{
+ if(!canHosp()||!$('hospitality')?.classList.contains('active')||!$('hospitality').classList.contains('hospitality-page-ready'))return;
+ const rows=sortedHospitalityGuestVisits();
+ const archiveIds=rows.filter(v=>hospitalityVisitArchived(v)).map(v=>v.id).join(',');
+ if(archiveIds===lastHospitalityArchiveIds)return;
+ lastHospitalityArchiveIds=archiveIds;
+ const visit=rows.find(v=>v.id===selectedHospitalityGuestId);
+ if(hospitalityGuestIsInline()&&visit){
+  const archived=hospitalityVisitArchived(visit);
+  $('hospitalityMemoryButton').disabled=!archived;
+  $('hospitalityMemoryTiming').hidden=archived;
+  renderHospitalityGuestHeader(visit);
+  setHospitalityGuestPanel(selectedHospitalityGuestPanel);
+ }else renderHospitalityGuestArchive(rows);
+},30000);
 function chooseHospitalityGuest(id){
  openHospitality(id);
  $('hospitalityGuestNav').scrollIntoView({block:'start'});
@@ -4141,7 +4157,7 @@ $('hospitalityList').innerHTML=`<div id="hospUpcomingDetails" class="hosp-disclo
 renderHospitalityActionCenter(future);renderHospitalityGuestWorkspace()}
 function speakerHomeLocation(){const v=hospitalityVisits.find(x=>x.id===$('hVisitId').value),sp=Array.isArray(v?.public_talks?.speakers)?v.public_talks.speakers[0]:v?.public_talks?.speakers;return [sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ')}
 function syncTransportFromArrival(){const mode=$('hArrivalMode').value;$('hDepartureMode').value=mode;const home=speakerHomeLocation();if(home&&!$('hArrivalPlace').value)$('hArrivalPlace').value=home;if(home&&!$('hDeparturePlace').value)$('hDeparturePlace').value=home;updateTransportUI()}
-function updateTransportUI(){const cfg=(mode,which)=>{const lab=$(which+'PlaceLabel'),inp=$(which+'Place');if(!lab||!inp)return;const map={car:[which==='hArrival'?'Coming from':'Destination','City or address'],train:[which==='hArrival'?'Origin / train details':'Destination / train details','City, station or train number…'],plane:[which==='hArrival'?'Origin / flight details':'Destination / flight details','City, airport or flight number…'],other:['Arrival / departure details','Enter practical details'], '':['Place / details','']};const x=map[mode]||map[''];lab.textContent=x[0];inp.placeholder=x[1]};cfg($('hArrivalMode').value,'hArrival');cfg($('hDepartureMode').value,'hDeparture')}
+function updateTransportUI(){const cfg=(mode,which)=>{const lab=$(which+'PlaceLabel'),inp=$(which+'Place');if(!lab||!inp)return;if(hospitalityGuestIsInline()){const arrival=which==='hArrival';lab.textContent=arrival?'Pickup meeting point':'Drop-off location';inp.placeholder=arrival?'Station, terminal or address':'Airport, station or address';return;}const map={car:[which==='hArrival'?'Coming from':'Destination','City or address'],train:[which==='hArrival'?'Origin / train details':'Destination / train details','City, station or train number…'],plane:[which==='hArrival'?'Origin / flight details':'Destination / flight details','City, airport or flight number…'],other:['Arrival / departure details','Enter practical details'], '':['Place / details','']};const x=map[mode]||map[''];lab.textContent=x[0];inp.placeholder=x[1]};cfg($('hArrivalMode').value,'hArrival');cfg($('hDepartureMode').value,'hDeparture')}
 function syncDepartureDateFromArrival(){const a=$('hArrivalDate').value,dep=$('hDepartureDate');if(!dep)return;if(a){dep.min=a;if(!dep.value||dep.value<a)dep.value=a}else dep.removeAttribute('min');autoNights()}
 function autoNights(){const a=$('hArrivalDate').value,d=$('hDepartureDate').value;if(a&&d){if(d<a){$('hDepartureDate').value=a;return autoNights()}const n=Math.round((new Date(d+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);if(n>=0)$('hNights').value=n}}
 function defaultNeedDateV323(v,type){
