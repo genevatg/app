@@ -758,7 +758,49 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 @media(min-width:720px){.admin-grid-rc2{grid-template-columns:1fr 1fr}.admin-grid-rc2 button,.admin-grid-rc2 span{grid-column:1/-1}}
 </style>
 
-<style>.memories-preview-v1{margin:22px 0;padding:20px;border:1px solid #dce6f2;border-radius:20px;background:linear-gradient(140deg,#f6faff,#fff);box-shadow:0 5px 20px #163f6610}.memories-head-v1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.memories-head-v1 h2{margin:7px 0;font-size:23px;color:#183b5e}.memories-head-v1 p{color:#61748a;font-size:13px;line-height:1.5}.memories-eyebrow-v1{font-size:10px;letter-spacing:2px;color:#2a73aa;font-weight:800}.memories-cloud-v1{white-space:nowrap;border-radius:50px;background:#e6f1fc;padding:7px 10px;color:#28618f;font-size:11px;font-weight:800}.memories-grid-v1{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.memories-grid-v1>div{background:white;border:1px solid #e1eaf3;border-radius:13px;padding:13px}.memories-grid-v1 strong,.memories-grid-v1 span{display:block}.memories-grid-v1 strong{color:#183b5e;font-size:13px}.memories-grid-v1 span{color:#65768a;font-size:12px;margin-top:6px;line-height:1.5}.memories-notice-v1{font-size:12px;line-height:1.5;color:#5b6b7a;background:#eef3f9;padding:11px 13px;border-radius:11px}@media(max-width:440px){.memories-grid-v1{grid-template-columns:1fr}.memories-head-v1{flex-wrap:wrap}}</style></head>
+<style>.memories-preview-v1{margin:22px 0;padding:20px;border:1px solid #dce6f2;border-radius:20px;background:linear-gradient(140deg,#f6faff,#fff);box-shadow:0 5px 20px #163f6610}.memories-head-v1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.memories-head-v1 h2{margin:7px 0;font-size:23px;color:#183b5e}.memories-head-v1 p{color:#61748a;font-size:13px;line-height:1.5}.memories-eyebrow-v1{font-size:10px;letter-spacing:2px;color:#2a73aa;font-weight:800}.memories-cloud-v1{white-space:nowrap;border-radius:50px;background:#e6f1fc;padding:7px 10px;color:#28618f;font-size:11px;font-weight:800}.memories-grid-v1{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.memories-grid-v1>div{background:white;border:1px solid #e1eaf3;border-radius:13px;padding:13px}.memories-grid-v1 strong,.memories-grid-v1 span{display:block}.memories-grid-v1 strong{color:#183b5e;font-size:13px}.memories-grid-v1 span{color:#65768a;font-size:12px;margin-top:6px;line-height:1.5}.memories-notice-v1{font-size:12px;line-height:1.5;color:#5b6b7a;background:#eef3f9;padding:11px 13px;border-radius:11px}@media(max-width:440px){.memories-grid-v1{grid-template-columns:1fr}.memories-head-v1{flex-wrap:wrap}}</style>
+<style>
+#hospitality.hospitality-page-ready>.hero,#hospitality.hospitality-page-ready>#photoReviewButton,#hospitality.hospitality-page-ready>#hospitalitySummary,#hospitality.hospitality-page-ready>#hospitalityUrgencyV3291,#hospitality.hospitality-page-ready>#hospitalityHistory{display:none!important}
+#hospitality.hospitality-page-ready>#hospitalityList:not(:has(.error)){display:none}
+#hospitalityGuestWorkspace{max-width:980px;margin:0 auto}
+#hospitalityGuestNav{scroll-margin-top:95px}
+.hospitality-guest-identity{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;touch-action:pan-y}
+.hospitality-guest-identity h1{margin:2px 0 0;font-size:clamp(23px,6vw,36px);line-height:1.16;overflow-wrap:anywhere}
+.hospitality-guest-identity p{font-size:14px;color:#425d71;margin:0}
+.hospitality-guest-arrows{display:flex;gap:6px;flex-shrink:0}.hospitality-guest-arrows button{min-width:44px;font-size:22px;padding:4px 9px}
+.hospitality-guest-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.hospitality-guest-tiles button{min-width:0;min-height:44px;text-align:left;overflow-wrap:anywhere;font-size:15px!important;font-weight:650}
+.hospitality-guest-tiles [data-hospitality-panel=admin]{grid-column:1/-1}
+.hospitality-guest-tiles [aria-pressed=true]{background:#e5f1fb;color:#113e64;border:1px solid #6f9cbf}
+#hospitalityGuestForm:not(:empty){min-height:calc(100svh - 270px)}
+#hospModal.hospitality-inline{position:static!important;inset:auto!important;display:block!important;background:none!important;overflow:visible!important;padding:0!important;z-index:auto!important}
+#hospModal.hospitality-inline>.sheet{width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:visible!important;padding:12px!important;border-radius:16px!important;background:white}
+#hospModal.hospitality-inline>.sheet>.sheethead,#hospModal.hospitality-inline>.sheet>.actions>button:first-child{display:none}
+#hospModal.hospitality-inline [hidden]{display:none!important}
+#hospModal.hospitality-inline .hospgrid,#hospModal.hospitality-inline .hospitality-transport-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#hospModal.hospitality-inline .hospgrid>div,#hospModal.hospitality-inline :is(input,textarea,select){min-width:0;max-width:100%;min-inline-size:0}
+#hospModal.hospitality-inline :is(input[type=date],input[type=time]){width:100%;appearance:none;-webkit-appearance:none}
+#hospModal.hospitality-inline input::-webkit-date-and-time-value{text-align:left;min-width:0}
+#hospModal.hospitality-inline label{display:block;color:#26435e;font-size:14px!important}
+#hospitalityTransportBrief section+section{margin-top:12px}
+#hospitalityTransportBrief h3{margin:0 0 5px}
+.hospitality-transport-facts>div{display:flex;gap:7px;min-width:0;padding:7px 8px;background:#eef5fa;border-radius:9px}
+.hospitality-transport-facts small,.hospitality-transport-facts b{display:block;overflow-wrap:anywhere}
+.hospitality-transport-facts small{color:#425d71;font-size:12px}.hospitality-transport-facts b{font-size:14px}
+#hospModal.hospitality-inline #hNeeds [data-guest-need]{display:none}
+#hospModal.hospitality-inline[data-guest-panel=transport] #hNeeds :is([data-guest-need=pickup],[data-guest-need=dropoff]),
+#hospModal.hospitality-inline[data-guest-panel=accommodation] #hNeeds [data-guest-need=accommodation],
+#hospModal.hospitality-inline[data-guest-panel=meal] #hNeeds [data-guest-need=restaurant_invitation],
+#hospModal.hospitality-inline[data-guest-panel=activities] #hNeeds :is([data-guest-need=city_visit],[data-guest-need=field_service]){display:block}
+#hospitalityGuestArchive,#hospitalityGuestTools>details{background:#fff;border:1px solid #d5e0e8;border-radius:12px;margin-top:12px;padding:8px 12px}
+#hospitalityGuestArchive>summary,#hospitalityGuestTools summary{cursor:pointer;min-height:35px;font-weight:750}
+#hospitalityGuestArchiveList button{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;margin:4px 0}
+#hospitalityGuestTools .action-center-head,#hospitalityGuestTools .action-metrics{display:none}
+@media(max-width:600px){
+ .hospitality-guest-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hospModal.hospitality-inline .hospgrid,#hospModal.hospitality-inline .hospitality-transport-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style></head>
 <body>
 <style>
 #hospitalityActionCenter .action-center-title{font-size:22px}
@@ -957,7 +999,7 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <div id="ptCommListV3242"></div></div>
 <div id="planningToolV3243" class="pt-tool-panel-v3242 pt-planning-v3243 hidden"><div class="pt-tool-head-v3242"><b>Public Talk Planning</b><span>Monthly schedule</span></div><div class="toolbar"><input id="search" placeholder="Search speaker, event or talk…"><select id="statusFilter"><option value="">All statuses</option><option value="speaker_needed">Speaker Needed</option><option value="details_missing">Details Missing</option><option value="confirmed">Confirmed</option><option value="special_event">Special Event</option></select></div><div class="talk-month-wrap-v3233"><div id="talkMonthNavV3233" class="talk-month-nav-v3233"></div><button id="talkCurrentMonthV3233" class="talk-current-v3233" onclick="goCurrentTalkMonthV3233()">Current month</button></div><div id="talkList" class="talklist"></div></div>
 </section>
-<section id="hospitality" class="page">
+<section id="hospitality" class="page"><div id="hospitalityGuestWorkspace" hidden><div id="hospitalityGuestNav"></div><div id="hospitalityGuestForm"></div><details id="hospitalityGuestArchive"><summary>Archived visits</summary><div id="hospitalityGuestArchiveList"></div></details><div id="hospitalityGuestTools"></div></div>
  <button id="photoReviewButton" class="mini hidden" type="button" onclick="openPhotoApprovalRequests()">Photo access requests</button>
  <dialog id="photoApprovalDialog" class="photo-portal-dialog" aria-labelledby="photoApprovalTitle">
   <div class="photo-portal-top"><h2 id="photoApprovalTitle">Photo access requests</h2><button class="mini" type="button" onclick="$('photoApprovalDialog').close()">Close</button></div>
@@ -1088,13 +1130,13 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
 <small id="specialDateHintV3249" class="fieldhint">Special Week normally runs Tuesday to Sunday. Monday can be selected when needed.</small>
 </div>
 </div><div id="specialEventLegacyTitleV3247"><label>Special event title</label><input id="eEvent" class="field" placeholder="Assembly, convention, CO visit…"></div></div></div><div id="eventCoordinationV3244" class="event-coordination-v3244 hidden"><div class="eyebrow">COORDINATION</div><label class="checkrow-v3244"><input id="eCreateTripV3244" type="checkbox"> <span><b>Create related Trip</b><small>Create a Trip card from this special event.</small></span></label><label class="checkrow-v3244"><input id="eCreateHospV3244" type="checkbox"> <span><b>Create Hospitality case</b><small>Create Hospitality coordination for this event.</small></span></label><div id="eventLinksV3246" class="event-links-v3246"></div></div><label>Admin comments</label><textarea id="eComments" class="field" rows="3"></textarea><div id="saveMsg" class="statusline"></div><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button id="saveTalk" class="primary">Save changes</button></div></div></div>
-<div id="hospModal" class="modal"><div class="sheet"><div class="sheethead"><div><div class="eyebrow">HOSPITALITY · V3.8.4.3</div><h2 id="hospHeading" style="margin:4px 0 0">Visit</h2></div><button class="close" onclick="closeHospitality()">×</button></div><input id="hVisitId" type="hidden"><div id="hSpeakerContact" class="notice"></div>
-<details class="fold"><summary>Visit & transport</summary><div class="foldbody"><div class="hospgrid"><div><label>Total visitors</label><input id="hVisitors" class="field" type="number" min="1" oninput="updateHospitalityReadiness()"><div class="fieldhint">Initially synced from Public Talks. Editable for last-minute changes; saving keeps Public Talks in sync.</div></div><div><label>Arrival by</label><select id="hArrivalMode" class="field" onchange="syncTransportFromArrival();updateTransportUI();updateHospitalityReadiness()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Arrival date</label><input id="hArrivalDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();renderCommunicationCenterV3231();updateHospitalityReadiness()"></div><div><label>Arrival time</label><input id="hArrivalTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hArrivalPlaceLabel">Arrival place</label><input id="hArrivalPlace" class="field" oninput="updateHospitalityReadiness()"></div><div><label>Departure by</label><select id="hDepartureMode" class="field" onchange="updateTransportUI()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Departure date</label><input id="hDepartureDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label>Departure time</label><input id="hDepartureTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hDeparturePlaceLabel">Departure place</label><input id="hDeparturePlace" class="field"></div></div></div></details>
-<details class="fold"><summary>Accommodation & meals</summary><div class="foldbody"><div class="hospgrid"><div><label>Accommodation needed</label><select id="hAccommodation" class="field"><option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label>Nights</label><input id="hNights" class="field" type="number" min="0"><div class="fieldhint">Calculated from arrival/departure dates when possible; editable.</div></div></div><label>Dietary requirements</label><textarea id="hDiet" class="field" rows="2"></textarea><label>Hospitality notes</label><textarea id="hNotes" class="field" rows="2"></textarea><div><h3 class="coord-form-heading">Meals by day</h3><div class="fieldhint">Based on the meeting day until travel dates are known. Each meal is Open by default; set Not required manually when appropriate.</div><div id="hMeals"></div></div><div id="hPicnic"></div></div></details>
-<details class="fold" id="hPhotoAlbumFold" ontoggle="if(this.open)loadHospitalityAlbumSettings()">
+<span id="hospitalityModalHome" hidden></span><div id="hospModal" class="modal"><div class="sheet"><div class="sheethead"><div><div class="eyebrow">HOSPITALITY · V3.8.4.3</div><h2 id="hospHeading" style="margin:4px 0 0">Visit</h2></div><button class="close" onclick="closeHospitality()">×</button></div><input id="hVisitId" type="hidden"><div id="hSpeakerContact" class="notice" data-guest-panel="admin"></div><div id="hospitalityTransportBrief" data-guest-panel="transport" hidden></div>
+<details class="fold" data-guest-panel="transport"><summary>Edit transport details</summary><div class="foldbody"><div class="hospgrid"><div><label>Total visitors</label><input id="hVisitors" class="field" type="number" min="1" oninput="updateHospitalityReadiness()"><div class="fieldhint">Initially synced from Public Talks. Editable for last-minute changes; saving keeps Public Talks in sync.</div></div><div><label>Arrival by</label><select id="hArrivalMode" class="field" onchange="if(!hospitalityGuestIsInline())syncTransportFromArrival();updateTransportUI();updateHospitalityReadiness()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Arrival date</label><input id="hArrivalDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();renderCommunicationCenterV3231();updateHospitalityReadiness()"></div><div><label>Arrival time</label><input id="hArrivalTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hArrivalPlaceLabel">Arrival place</label><input id="hArrivalPlace" class="field" oninput="updateHospitalityReadiness()"></div><div><label>Departure by</label><select id="hDepartureMode" class="field" onchange="updateTransportUI()"><option value="">Not known</option><option value="car">Car</option><option value="train">Train</option><option value="plane">Plane</option><option value="other">Other</option></select></div><div><label>Departure date</label><input id="hDepartureDate" class="field" type="date" onchange="autoNights();renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label>Departure time</label><input id="hDepartureTime" class="field" type="time" onchange="renderMeals();renderPicnic();updateHospitalityReadiness()"></div><div><label id="hDeparturePlaceLabel">Departure place</label><input id="hDeparturePlace" class="field"></div></div></div></details>
+<details class="fold" data-guest-panel="accommodation"><summary>Accommodation details</summary><div class="foldbody"><div class="hospgrid"><div><label>Accommodation needed</label><select id="hAccommodation" class="field"><option value="">Not known</option><option value="yes">Yes</option><option value="no">No</option></select></div><div><label>Nights</label><input id="hNights" class="field" type="number" min="0"><div class="fieldhint">Calculated from arrival/departure dates when possible; editable.</div></div></div><label>Dietary requirements</label><textarea id="hDiet" class="field" rows="2"></textarea><label>Hospitality notes</label><textarea id="hNotes" class="field" rows="2"></textarea></div></details><details class="fold" data-guest-panel="meal"><summary>Meals by day</summary><div class="foldbody"><div><div class="fieldhint">Based on the meeting day until travel dates are known. Each meal is Open by default; set Not required manually when appropriate.</div><div id="hMeals"></div></div></div></details><div id="hPicnic" data-guest-panel="activities"></div>
+<details class="fold" id="hPhotoAlbumFold" data-guest-panel="admin" ontoggle="if(this.open)loadHospitalityAlbumSettings()">
  <summary>Photo album</summary>
  <div class="foldbody">
-  <button type="button" class="mini" onclick="openMemoryComposer()">Prepare memory card</button>
+  <button type="button" class="mini" id="hospitalityMemoryButton" onclick="openMemoryComposer()">Prepare memory card</button><p class="fieldhint" id="hospitalityMemoryTiming" hidden>Available after the visit is archived.</p><button class="mini" type="button" onclick="openPhotoApprovalRequests()">Photo access requests</button>
   <label for="hPhotoDrive">Private Google Drive folder link</label>
   <input id="hPhotoDrive" class="field" type="url" placeholder="https://drive.google.com/drive/folders/…">
   <label for="hPhotoAccessMode">Album access</label>
@@ -1252,11 +1294,188 @@ function hospitalityDriveRpc(name, args) {
 </script>
  </div>
 </details>
-<details class="fold"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
-<details class="fold"><summary>Geneva weather & clothing</summary><div class="foldbody"><div id="hWeather" class="weatherbox"></div></div></details>
-<details class="fold"><summary>Communication Center</summary><div class="foldbody"><div id="hCommunication"></div></div></details>
+<details class="fold" id="hospitalityGuestNeeds"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
+<details class="fold" data-guest-panel="activities"><summary>Geneva weather & clothing</summary><div class="foldbody"><div id="hWeather" class="weatherbox"></div></div></details>
+<details class="fold" data-guest-panel="admin"><summary>Communication Center</summary><div class="foldbody"><div id="hCommunication"></div></div></details>
 <div id="hSaveMsg" class="statusline"></div><div class="actions"><button class="secondary" onclick="closeHospitality()">Close</button><button class="primary" onclick="saveHospitality()">Save hospitality</button></div></div></div>
 <script>
+let selectedHospitalityGuestId='';
+let selectedHospitalityGuestPanel='transport';
+const hospitalityGuestPanels=[['transport','🚐','Transport'],['accommodation','🛏','Accommodation'],['meal','🍴','Meal'],['activities','🧭','Activities'],['admin','📁','Administration']];
+const hospitalityGenevaClock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function hospitalityGuestIsInline(){return Boolean($('hospModal')?.classList.contains('hospitality-inline'));}
+function hospitalityArchiveTime(visit){
+ const talk=visit.public_talks;
+ const end=visit.departure_date||talk.special_event_end_date||talk.talk_date;
+ const day=new Date(end+'T00:00:00Z');
+ let offset=(2-day.getUTCDay()+7)%7;
+ if(offset===0&&String(visit.departure_time||'23:59').slice(0,5)>='22:00')offset=7;
+ day.setUTCDate(day.getUTCDate()+offset);
+ return day.toISOString().slice(0,10)+' 22:00';
+}
+function hospitalityVisitArchived(visit,now=new Date()){
+ return hospitalityGenevaClock.format(now)>=hospitalityArchiveTime(visit);
+}
+function sortedHospitalityGuestVisits(){
+ return hospitalityVisits.filter(v=>v.public_talks?.talk_date&&v.status!=='cancelled'&&!['cancelled','canceled'].includes(v.public_talks.admin_status))
+  .sort((a,b)=>a.public_talks.talk_date.localeCompare(b.public_talks.talk_date)||String(a.id).localeCompare(String(b.id)));
+}
+function hospitalityGuestName(visit){
+ const t=visit.public_talks;
+ return hospitalityDisplayNameV3247e(t,Array.isArray(t.speakers)?t.speakers[0]:t.speakers);
+}
+function restoreHospitalityGuestModal(){
+ const modal=$('hospModal');
+ if(!hospitalityGuestIsInline())return;
+ $('hospitalityModalHome').after(modal);
+ modal.classList.remove('hospitality-inline','open');
+ modal.querySelectorAll('[data-guest-panel],#hospitalityGuestNeeds').forEach(section=>{section.hidden=false;});
+ $('hospitalityTransportBrief').hidden=true;
+}
+function prepareHospitalityGuestForm(visit){
+ if(!canHosp()||!$('hospitality')?.classList.contains('active')){restoreHospitalityGuestModal();return;}
+ if(selectedHospitalityGuestId!==visit.id)selectedHospitalityGuestPanel='transport';
+ selectedHospitalityGuestId=visit.id;
+ const modal=$('hospModal');
+ if(!hospitalityGuestIsInline())$('hospitalityGuestForm').append(modal);
+ modal.classList.add('hospitality-inline');
+ $('hospitalityGuestWorkspace').hidden=false;
+ $('hospitality').classList.add('hospitality-page-ready');
+}
+function renderHospitalityGuestWorkspace(){
+ if(!canHosp()||!$('hospitality')?.classList.contains('active'))return;
+ const rows=sortedHospitalityGuestVisits();
+ const tools=$('hospitalityGuestTools');
+ if(!$('hospitalityActionCenter').closest('#hospitalityGuestTools')){
+  const details=document.createElement('details');
+  const label=document.createElement('summary');label.textContent='Volunteer response tools';
+  details.append(label,$('hospitalityActionCenter'),$('hospitalityTasksV3251'));
+  tools.append(details);
+ }
+ $('hospitalityGuestWorkspace').hidden=false;
+ $('hospitality').classList.add('hospitality-page-ready');
+ const current=rows.find(v=>v.id===selectedHospitalityGuestId)||rows.find(v=>!hospitalityVisitArchived(v));
+ if(current){openHospitality(current.id);}
+ else{
+  restoreHospitalityGuestModal();
+  $('hospitalityGuestNav').textContent='No upcoming visits.';
+  renderHospitalityGuestArchive(rows);
+ }
+}
+function renderHospitalityGuestArchive(rows){
+ const archived=rows.filter(v=>hospitalityVisitArchived(v)).reverse();
+ $('hospitalityGuestArchive').querySelector('summary').textContent='Archived visits · '+archived.length;
+ $('hospitalityGuestArchiveList').innerHTML=archived.map(v=>'<button type="button" class="secondary" data-archived-visit="'+esc(v.id)+'"><b>'+esc(hospitalityGuestName(v))+'</b><small>'+esc(shortNeedDateV323({need_date:v.public_talks.talk_date}))+'</small></button>').join('')||'<p class="fieldhint">No archived visits.</p>';
+}
+function finishHospitalityGuestForm(v,speaker){
+ const archived=hospitalityVisitArchived(v);
+ $('hospitalityMemoryButton').disabled=!archived;
+ $('hospitalityMemoryTiming').hidden=archived;
+ if(!hospitalityGuestIsInline())return;
+ $('hospitalityContactEmail')?.remove();
+ if(speaker?.email){
+  const email=document.createElement('a');
+  email.id='hospitalityContactEmail';email.className='mini';
+  email.href='mailto:'+encodeURIComponent(speaker.email);
+  email.textContent='Email · '+speaker.email;
+  $('hSpeakerContact').querySelector('.hospactions')?.append(email);
+ }
+ $('hospitalityContactPhone')?.remove();
+ if(speaker?.phone){
+  const call=document.createElement('a');
+  call.id='hospitalityContactPhone';call.className='mini';call.href='tel:'+String(speaker.phone).replace(/[^\d+]/g,'');call.textContent='Call';
+  $('hSpeakerContact').querySelector('.hospactions')?.append(call);
+ }
+ renderHospitalityGuestHeader(v);
+ renderHospitalityTransportBrief(v);
+ setHospitalityGuestPanel(selectedHospitalityGuestPanel);
+}
+function renderHospitalityGuestHeader(v){
+ const rows=sortedHospitalityGuestVisits();
+ const active=rows.filter(visit=>!hospitalityVisitArchived(visit));
+ const i=active.findIndex(visit=>visit.id===v.id);
+ const arrows=[
+  ['Previous visit','‹',i>0?active[i-1]:null],
+  ['Next visit','›',i===-1?active[0]:active[i+1]]
+ ].filter(row=>row[2]).map(([label,mark,visit])=>'<button class="secondary" type="button" aria-label="'+label+'" data-guest-visit="'+esc(visit.id)+'">'+mark+'</button>').join('');
+ const t=v.public_talks;
+ const count=v.total_visitors??t.total_persons;
+ const meta=[shortNeedDateV323({need_date:t.talk_date}),count?count+(count===1?' guest':' guests'):'',i<0?'Archived':''].filter(Boolean).join(' · ');
+ $('hospitalityGuestNav').innerHTML='<div class="hospitality-guest-identity"><div><p>'+esc(meta)+'</p><h1>'+esc(hospitalityGuestName(v))+'</h1></div><div class="hospitality-guest-arrows">'+arrows+'</div></div>'+
+  '<div class="hospitality-guest-tiles" role="group" aria-label="Visit sections">'+hospitalityGuestPanels.map(([id,icon,label])=>'<button type="button" class="secondary" data-hospitality-panel="'+id+'" aria-pressed="false"><span aria-hidden="true">'+icon+'</span> '+label+'</button>').join('')+'</div>';
+ renderHospitalityGuestArchive(rows);
+}
+function renderHospitalityTransportBrief(v){
+ const brief=$('hospitalityTransportBrief');
+ brief.hidden=false;
+ const facts=[['Arrival pickup','Arrival','pickup'],['Departure drop-off','Departure','dropoff']];
+ const rows=facts.map(([title,prefix,type])=>{
+  const need=hospitalityNeeds.find(n=>n.visit_id===v.id&&n.need_type===type);
+  const assignment=need?activeAssignment(need):null;
+  const when=[$('h'+prefix+'Date').value,$('h'+prefix+'Time').value].filter(Boolean).join(' · ');
+  const info=[['🕒','Date and time',when],['📍','Meeting point',$('h'+prefix+'Place').value],['🚆','Mode',$('h'+prefix+'Mode').selectedOptions[0]?.value?$('h'+prefix+'Mode').selectedOptions[0].textContent:''],['👤','Volunteer',assignment?assignedDisplay(assignment):'Unassigned']];
+  return '<section><h3>'+title+'</h3><div class="hospitality-transport-facts">'+info.map(([icon,label,value])=>'<div><span aria-hidden="true">'+icon+'</span><div><small>'+label+'</small><b>'+esc(value||'To confirm')+'</b></div></div>').join('')+'</div></section>';
+ });
+ brief.innerHTML=rows.join('');
+}
+function setHospitalityGuestPanel(panel){
+ if(!hospitalityGuestIsInline())return;
+ selectedHospitalityGuestPanel=panel;
+ const modal=$('hospModal');
+ modal.dataset.guestPanel=panel;
+ $('hospitalityGuestNav').querySelectorAll('[data-hospitality-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.hospitalityPanel===panel)));
+ modal.querySelectorAll('[data-guest-panel]').forEach(section=>{
+  section.hidden=section.dataset.guestPanel!==panel;
+  if(!section.hidden&&section.matches('details')&&panel!=='transport'&&panel!=='admin')section.open=true;
+ });
+ const needs=$('hospitalityGuestNeeds');
+ needs.hidden=panel==='admin';if(!needs.hidden)needs.open=true;
+}
+function chooseHospitalityGuest(id){
+ openHospitality(id);
+ $('hospitalityGuestNav').scrollIntoView({block:'start'});
+ $('hospitalityGuestNav').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+ const tab=event.target.closest('#hospitalityGuestNav [data-hospitality-panel]');
+ if(tab){setHospitalityGuestPanel(tab.dataset.hospitalityPanel);return;}
+ const visit=event.target.closest('#hospitalityGuestWorkspace [data-guest-visit],#hospitalityGuestWorkspace [data-archived-visit]');
+ if(visit)chooseHospitalityGuest(visit.dataset.guestVisit||visit.dataset.archivedVisit);
+});
+let hospitalitySwipeStart;
+document.addEventListener('touchstart',event=>{
+ if(event.target.closest('#hospitalityGuestNav')&&!event.target.closest('button'))hospitalitySwipeStart=event.changedTouches[0]||null;
+},{passive:true});
+document.addEventListener('touchend',event=>{
+ if(!hospitalitySwipeStart)return;
+ const start=hospitalitySwipeStart;hospitalitySwipeStart=null;
+ const finish=event.changedTouches[0];if(!finish)return;
+ const dx=finish.clientX-start.clientX,dy=finish.clientY-start.clientY;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){
+  const button=$('hospitalityGuestNav').querySelector(dx<0?'[aria-label="Next visit"]':'[aria-label="Previous visit"]');
+  if(button)chooseHospitalityGuest(button.dataset.guestVisit);
+ }
+},{passive:true});
+async function assignHospitalitySelection(needId){
+ const choice=$('assign_'+needId)?.value||'';
+ const [kind,id]=choice.split(':');
+ if(!id||!['profile','guest'].includes(kind)){alert('Select a volunteer first.');return;}
+ await quickAssign(needId,kind,id);
+}
+function confirmHospitalityAssignmentEmail(needId){
+ const need=hospitalityNeeds.find(n=>n.id===needId);
+ const assignment=need&&activeAssignment(need);
+ if(!assignment)return;
+ const guest=guestVolunteerOffers.find(o=>o.id===assignment.guest_offer_id);
+ const person=publisherProfiles.find(p=>p.id===assignment.volunteer_id);
+ const email=guest?.contact_email||person?.email;
+ if(!email){alert('No email address is recorded for this volunteer.');return;}
+ const visit=hospitalityVisits.find(v=>v.id===need.visit_id);
+ const portal=volunteerPortalUrl||location.origin+location.pathname;
+ const message=assignmentWhatsAppText(visit,need,assignment)+'\n\nIf you need to change your availability, open My Hospitality: '+portal;
+ location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Hospitality assignment confirmation')+'&body='+encodeURIComponent(message);
+}
+
 let memoryComposerState=null;
 let memoryViewerState=null;
 let memoryVolunteerVersion=0;
@@ -1338,6 +1557,8 @@ async function suggestMemoryText(button,field,status,visit){
 async function openMemoryComposer(){
  const visit=$('hVisitId').value;
  if(!visit)return;
+ const record=hospitalityVisits.find(v=>v.id===visit);
+ if(!record||!hospitalityVisitArchived(record)){alert('The memory card can be prepared after the visit is archived.');return;}
  const dialog=$('memoryComposer');
  const state={visit,urls:[]};
  if(memoryComposerState)clearMemoryComposer();
@@ -2724,7 +2945,7 @@ async function start(){
  }
 }
 function buildNav(){let items=[['dashboard','Dashboard']];if(canTalks())items.push(['talks','Public Talks']);if(canHosp()||canVolunteer())items.push(['hospitality','Hospitality']);if(canTrips())items.push(['trips','Trips']);items.push(['account','Account']);$('nav').innerHTML=items.map((x,i)=>`<button class="${i===0?'active':''}" data-page="${x[0]}">${x[1]}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>showPage(b.dataset.page,b))}
-function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='hospitality'){if(canHosp())loadHospitality();if(canVolunteer())loadVolunteerBoard()}}
+function showPage(id,btn){if(id!=='hospitality'&&hospitalityGuestIsInline())restoreHospitalityGuestModal();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='hospitality'){if(canHosp())loadHospitality();if(canVolunteer())loadVolunteerBoard()}}
 async function loadAll(){if(canTalks()){const [tr,sr,br,tc,sc,th]=await Promise.all([sb.from('public_talks').select('id,talk_date,meeting_time,speaker_id,talk_number,song_number,delivery_method,total_persons,final_prayer_mode,final_prayer_brother_id,admin_status,event_title,special_event_contact_name,special_event_contact_phone,special_event_start_date,special_event_end_date,admin_comments,speakers(full_name,congregation,city,state_region,country,timezone,email,phone)').order('talk_date'),sb.from('speakers').select('id,full_name,congregation,city,state_region,country,timezone,email,phone,active').eq('active',true).order('full_name'),sb.from('local_brothers').select('id,full_name,appointment,active').eq('active',true).order('full_name'),sb.from('talk_catalog').select('*').order('talk_number'),sb.from('song_catalog').select('song_number,title,active').eq('active',true).order('song_number'),sb.from('talk_history_entries').select('talk_date,talk_number,speaker_name,congregation,delivery_method').order('talk_date')]);if(tr.error){$('upcoming').innerHTML='<div class="card error">'+esc(tr.error.message)+'</div>';return}talks=tr.data||[];speakers=(sr.data||[]).map(x=>({...x,available_talks:x.available_talks||[]}));localBrothers=br.data||[];talkCatalog=tc.data||[];songCatalog=sc.data||[];talkHistory=th.error?[]:(th.data||[]);renderMetrics();renderTalks();fillSpeakers();fillLocalBrothers();fillCatalogs()}else{$('mNeed').textContent='—';$('mMissing').textContent='—';$('mConfirmed').textContent='—';$('mSpecial').textContent='—';$('upcoming').innerHTML='<div class="card muted">Your role does not include Public Talk management.</div>'}}
 function appTodayLocalV3232(){
  const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
@@ -3917,7 +4138,7 @@ async function bulkAssignVisit(visitId){const needs=visitNeeds({id:visitId}).fil
 async function quickAssignSilent(needId,kind,id){const old=volunteerAssignments.find(x=>x.need_id===needId&&x.active!==false);if(old)await sb.from('hospitality_volunteer_assignments').update({active:false,updated_at:new Date().toISOString()}).eq('id',old.id);const payload={need_id:needId,assigned_by:profile.id,active:true,volunteer_id:kind==='profile'?id:null,guest_offer_id:kind==='guest'?id:null};const r=await sb.from('hospitality_volunteer_assignments').insert(payload);if(!r.error)await sb.from('hospitality_needs').update({status:'assigned',updated_at:new Date().toISOString()}).eq('id',needId)}
 function renderHospitality(){const today=appTodayLocalV3232();const future=hospitalityVisits.filter(v=>v.public_talks?.talk_date>=today&&v.status==='information_needed');const past=hospitalityVisits.filter(v=>v.public_talks?.talk_date<today&&v.status!=='cancelled').sort((a,b)=>b.public_talks.talk_date.localeCompare(a.public_talks.talk_date));const incomplete=future.filter(v=>missingHospitality(v).length);$('hospitalitySummary').innerHTML=`<div class="card metric blue"><div class="t">Upcoming visits</div><div class="n">${future.length}</div></div><div class="card metric orange"><div class="t">Information needed</div><div class="n">${incomplete.length}</div></div>`;const visitCards=future.length?future.sort((a,b)=>a.public_talks.talk_date.localeCompare(b.public_talks.talk_date)).map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers,miss=missingHospitality(v);return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="pill" style="background:#e8f3ff;color:#1684e8;border:1px solid #b9dcff">NEW</span><span class="pill ${miss.length?'orange':'green'}">${miss.length?'Information needed':'Ready to save'}</span></div></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div>${miss.length?`<div class="fieldhint missing">Missing: ${esc(miss.join(' · '))}</div>`:''}</div>`}).join(''):'<div class="card"><b>No new visits to process.</b></div>';const historyBox=$('hospitalityHistoryList');if(historyBox)historyBox.innerHTML=past.length?past.map(v=>{const t=v.public_talks,sp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;return `<div class="card hospcard" onclick="openHospitality('${v.id}')"><div class="row"><div><b>${esc(new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b><div><b>${esc(hospitalityDisplayNameV3247e(t,sp))}</b></div><div class="muted">${esc(sp?.congregation||'')}</div></div><span class="pill">Archived</span></div><div class="hospmeta"><span class="quickstat">${esc(v.total_visitors||t.total_persons||'—')} visitors</span>${v.arrival_mode?`<span class="quickstat">Arrival: ${esc(v.arrival_mode)}</span>`:''}</div></div>`}).join(''):'<div class="card muted">No past visits yet.</div>';
 $('hospitalityList').innerHTML=`<div id="hospUpcomingDetails" class="hosp-disclosure"><button class="hosp-disclosure-btn" onclick="toggleHospDisclosureV3182('hospUpcomingDetails')"><span>Upcoming visits · ${future.length}</span><span class="chev">⌄</span></button><div class="hosp-disclosure-body">${visitCards}</div></div>`;
-renderHospitalityActionCenter(future)}
+renderHospitalityActionCenter(future);renderHospitalityGuestWorkspace()}
 function speakerHomeLocation(){const v=hospitalityVisits.find(x=>x.id===$('hVisitId').value),sp=Array.isArray(v?.public_talks?.speakers)?v.public_talks.speakers[0]:v?.public_talks?.speakers;return [sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ')}
 function syncTransportFromArrival(){const mode=$('hArrivalMode').value;$('hDepartureMode').value=mode;const home=speakerHomeLocation();if(home&&!$('hArrivalPlace').value)$('hArrivalPlace').value=home;if(home&&!$('hDeparturePlace').value)$('hDeparturePlace').value=home;updateTransportUI()}
 function updateTransportUI(){const cfg=(mode,which)=>{const lab=$(which+'PlaceLabel'),inp=$(which+'Place');if(!lab||!inp)return;const map={car:[which==='hArrival'?'Coming from':'Destination','City or address'],train:[which==='hArrival'?'Origin / train details':'Destination / train details','City, station or train number…'],plane:[which==='hArrival'?'Origin / flight details':'Destination / flight details','City, airport or flight number…'],other:['Arrival / departure details','Enter practical details'], '':['Place / details','']};const x=map[mode]||map[''];lab.textContent=x[0];inp.placeholder=x[1]};cfg($('hArrivalMode').value,'hArrival');cfg($('hDepartureMode').value,'hDeparture')}
@@ -3953,13 +4174,13 @@ const status=hasActiveAssignment
 
 const date=n?.need_date||defaultNeedDateV323(v,type);
  const accommodationExtra=type==='accommodation'?`<div style="margin-top:8px"><label>Total persons requiring accommodation</label><input class="field" type="number" min="0" max="100" step="1" data-accommodation-total value="${n?.quantity??v.total_visitors??''}" placeholder="e.g. 7"></div>${accommodationManagerV330(n)}`:'';
-   return `<div class="needrow"><div class="needhead"><div><b>${title}</b><div class="fieldhint">${importance.replaceAll('_',' ')}</div></div><select class="field" style="width:auto;padding:8px" data-need-type="${type}" data-importance="${importance}" onchange="updateHospitalityReadiness()"><option value="open" ${status==='open'?'selected':''}>Open</option><option value="not_required" ${status==='not_required'?'selected':''}>Not required</option><option value="offers_received" ${status==='offers_received'?'selected':''}>Offers received</option><option value="assigned" ${status==='assigned'?'selected':''}>Assigned</option><option value="completed" ${status==='completed'?'selected':''}>Completed</option></select></div><div class="need-date-v323"><label>Day</label><input class="field" type="date" data-need-date-for="${type}" value="${esc(date||'')}"></div>${type==='accommodation'?accommodationExtra:assignmentManager(n?.id,type)}</div>`
+   return `<div class="needrow" data-guest-need="${type}"><div class="needhead"><div><b>${title}</b><div class="fieldhint">${importance.replaceAll('_',' ')}</div></div><select class="field" style="width:auto;padding:8px" data-need-type="${type}" data-importance="${importance}" onchange="updateHospitalityReadiness()"><option value="open" ${status==='open'?'selected':''}>Open</option><option value="not_required" ${status==='not_required'?'selected':''}>Not required</option><option value="offers_received" ${status==='offers_received'?'selected':''}>Offers received</option><option value="assigned" ${status==='assigned'?'selected':''}>Assigned</option><option value="completed" ${status==='completed'?'selected':''}>Completed</option></select></div><div class="need-date-v323"><label>Day</label><input class="field" type="date" data-need-date-for="${type}" value="${esc(date||'')}"></div>${type==='accommodation'?accommodationExtra:assignmentManager(n?.id,type)}</div>`
  }).join('');
  $('hNeeds').innerHTML=rows;setTimeout(updateHospitalityReadiness,0)
 }
 function mealNeedType(meal,date){return 'meal_'+meal+'_'+date}
 function mealLabel(meal){return meal.charAt(0).toUpperCase()+meal.slice(1)}
-function mealDates(){const a=$('hArrivalDate').value,d=$('hDepartureDate').value;if(a&&d&&d>=a){const out=[],x=new Date(a+'T12:00:00'),end=new Date(d+'T12:00:00');while(x<=end&&out.length<15){out.push(x.toISOString().slice(0,10));x.setDate(x.getDate()+1)}return out}const visit=hospitalityVisits.find(x=>x.id===$('hVisitId').value);const talkDate=visit?.public_talks?.talk_date||'';return talkDate?[talkDate]:[]}
+function mealDates(){const a=$('hArrivalDate').value,d=$('hDepartureDate').value;if(a&&d&&d>=a){const out=[],x=new Date(a+'T12:00:00'),end=new Date(d+'T12:00:00');while(x<=end&&(hospitalityGuestIsInline()||out.length<15)){out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'));x.setDate(x.getDate()+1)}return out}const visit=hospitalityVisits.find(x=>x.id===$('hVisitId').value);const talkDate=visit?.public_talks?.talk_date||'';return talkDate?[talkDate]:[]}
 const PICNIC_LOCATIONS=['Parc Hentsch / Hippomène','Parc de la Dôle','Parc des Franchises','Parc Cayla','Other location'];
 function picnicNeedType(date){return 'picnic_'+date}
 function picnicDateOptions(){return mealDates().map(d=>`<option value="${d}">${new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</option>`).join('')}
@@ -3968,7 +4189,35 @@ function togglePicnicUI(){const on=$('hPicnicEnabled')?.value==='yes';['hPicnicD
 function toggleOtherPicnic(){const w=$('hPicnicOtherWrap');if(w)w.classList.toggle('hidden',$('hPicnicLocation')?.value!=='Other location')}
 function picnicLunchWarning(){const w=$('hPicnicWarning');if(!w)return;if($('hPicnicEnabled')?.value!=='yes'){w.textContent='';return}const d=$('hPicnicDate')?.value,type=mealNeedType('lunch',d),sel=[...document.querySelectorAll('#hMeals select[data-need-type]')].find(x=>x.dataset.needType===type);w.innerHTML=sel&&sel.value!=='not_required'?'<b>Lunch is still active for this date.</b> Saving the picnic will set that Lunch to Not required to avoid duplicate requests.':''}
 function fairnessText(volunteerId,type){const assigned=volunteerAssignments.filter(a=>a.volunteer_id===volunteerId&&a.active!==false);const same=assigned.filter(a=>{const n=hospitalityNeeds.find(x=>x.id===a.need_id);if(type?.startsWith('meal_'))return n?.need_type?.startsWith('meal_');if(type?.startsWith('picnic_'))return n?.need_type?.startsWith('picnic_');return n?.need_type===type});return `${same.length} recent ${type?.startsWith('meal_')?'meal':type?.startsWith('picnic_')?'picnic':type?.replaceAll('_',' ')} assignment${same.length===1?'':'s'} · ${assigned.length} total`}
-function renderMeals(){const box=$('hMeals');if(!box)return;const dates=mealDates();if(!dates.length){box.innerHTML='<div class="fieldhint" style="margin-top:6px">Meeting date unavailable. Add travel dates to generate meals.</div>';return}const hasTravelDates=!!($('hArrivalDate').value&&$('hDepartureDate').value&&$('hDepartureDate').value>=$('hArrivalDate').value);const at=hasTravelDates?($('hArrivalTime').value||''):'' ,dt=hasTravelDates?($('hDepartureTime').value||''):'';const notice=hasTravelDates?'':'<div class="notice" style="margin-top:7px"><b>Travel dates needed</b><div class="fieldhint">Meals are currently based on the meeting day only. Add arrival and departure dates to expand the meal plan.</div></div>';box.innerHTML=notice+dates.map((date,i)=>{let meals=['breakfast','lunch','dinner'];if(i===0&&at){if(at>='10:30')meals=meals.filter(m=>m!=='breakfast');if(at>='14:30')meals=meals.filter(m=>m!=='lunch');if(at>='21:00')meals=meals.filter(m=>m!=='dinner')}if(i===dates.length-1&&dt){if(dt<'08:00')meals=meals.filter(m=>m!=='breakfast');if(dt<'11:00')meals=meals.filter(m=>m!=='lunch');if(dt<'17:00')meals=meals.filter(m=>m!=='dinner')}const day=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});return `<div class="mealday"><div class="mealdate">${day}</div>${meals.map(meal=>{const type=mealNeedType(meal,date),n=hospitalityNeeds.find(x=>x.visit_id===$('hVisitId').value&&x.need_type===type),status=n?.status||'open';return `<div class="mealrow"><div class="mealname">${mealLabel(meal)}</div><div><select class="field" data-need-type="${type}" data-importance="important" data-meal="1" onchange="updateHospitalityReadiness()"><option value="open" ${status==='open'?'selected':''}>Open</option><option value="not_required" ${status==='not_required'?'selected':''}>Not required</option><option value="offers_received" ${status==='offers_received'?'selected':''}>Offers received</option><option value="assigned" ${status==='assigned'?'selected':''}>Assigned</option><option value="completed" ${status==='completed'?'selected':''}>Completed</option></select>${assignmentManager(n?.id,type)}</div></div>`}).join('')}</div>`}).join('')}
+function renderLegacyHospitalityMeals(){const box=$('hMeals');if(!box)return;const dates=mealDates();if(!dates.length){box.innerHTML='<div class="fieldhint" style="margin-top:6px">Meeting date unavailable. Add travel dates to generate meals.</div>';return}const hasTravelDates=!!($('hArrivalDate').value&&$('hDepartureDate').value&&$('hDepartureDate').value>=$('hArrivalDate').value);const at=hasTravelDates?($('hArrivalTime').value||''):'' ,dt=hasTravelDates?($('hDepartureTime').value||''):'';const notice=hasTravelDates?'':'<div class="notice" style="margin-top:7px"><b>Travel dates needed</b><div class="fieldhint">Meals are currently based on the meeting day only. Add arrival and departure dates to expand the meal plan.</div></div>';box.innerHTML=notice+dates.map((date,i)=>{let meals=['breakfast','lunch','dinner'];if(hospitalityGuestIsInline()&&hasTravelDates){const slots={breakfast:'08:00',lunch:'12:30',dinner:'19:30'};meals=meals.filter(meal=>!(i===0&&at&&slots[meal]<at)&&!(i===dates.length-1&&dt&&slots[meal]>dt));}else if(i===0&&at){if(at>='10:30')meals=meals.filter(m=>m!=='breakfast');if(at>='14:30')meals=meals.filter(m=>m!=='lunch');if(at>='21:00')meals=meals.filter(m=>m!=='dinner')}if(!hospitalityGuestIsInline()&&i===dates.length-1&&dt){if(dt<'08:00')meals=meals.filter(m=>m!=='breakfast');if(dt<'11:00')meals=meals.filter(m=>m!=='lunch');if(dt<'17:00')meals=meals.filter(m=>m!=='dinner')}const day=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});return `<div class="mealday"><div class="mealdate">${day}</div>${meals.map(meal=>{const type=mealNeedType(meal,date),n=hospitalityNeeds.find(x=>x.visit_id===$('hVisitId').value&&x.need_type===type),status=n?.status||'open';return `<div class="mealrow"><div class="mealname">${mealLabel(meal)}</div><div><select class="field" data-need-type="${type}" data-importance="important" data-meal="1" onchange="updateHospitalityReadiness()"><option value="open" ${status==='open'?'selected':''}>Open</option><option value="not_required" ${status==='not_required'?'selected':''}>Not required</option><option value="offers_received" ${status==='offers_received'?'selected':''}>Offers received</option><option value="assigned" ${status==='assigned'?'selected':''}>Assigned</option><option value="completed" ${status==='completed'?'selected':''}>Completed</option></select>${assignmentManager(n?.id,type)}</div></div>`}).join('')}</div>`}).join('')}
+function renderMeals(){
+ if(!hospitalityGuestIsInline()){renderLegacyHospitalityMeals();return;}
+ const box=$('hMeals');
+ if(!box)return;
+ const visitId=$('hVisitId').value;
+ const dates=mealDates();
+ const hasTravelDates=!!($('hArrivalDate').value&&$('hDepartureDate').value&&$('hDepartureDate').value>=$('hArrivalDate').value);
+ const at=hasTravelDates?$('hArrivalTime').value:'',dt=hasTravelDates?$('hDepartureTime').value:'';
+ const notice=hasTravelDates?'':'<p class="fieldhint">Add arrival and departure dates to generate the full meal plan.</p>';
+ const draft=new Map(box.dataset.activeVisit===visitId?[...box.querySelectorAll('select[data-meal]')].map(field=>[field.dataset.needType,field.value]):[]);
+ box.dataset.activeVisit=visitId;
+ const visible=new Set();
+ const slots={breakfast:'08:00',lunch:'12:30',dinner:'19:30'};
+ const dayLabel=date=>new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+ function row(meal,date){const type=mealNeedType(meal,date),n=hospitalityNeeds.find(x=>x.visit_id===$('hVisitId').value&&x.need_type===type),status=draft.get(type)||n?.status||'open';return `<div class="mealrow"><div class="mealname">${mealLabel(meal)}</div><div><select class="field" data-need-type="${type}" data-importance="important" data-meal="1" onchange="updateHospitalityReadiness()"><option value="open" ${status==='open'?'selected':''}>Open</option><option value="not_required" ${status==='not_required'?'selected':''}>Not required</option><option value="offers_received" ${status==='offers_received'?'selected':''}>Offers received</option><option value="assigned" ${status==='assigned'?'selected':''}>Assigned</option><option value="completed" ${status==='completed'?'selected':''}>Completed</option></select>${assignmentManager(n?.id,type)}</div></div>`}
+ const days=dates.map((date,i)=>{
+  const meals=Object.keys(slots).filter(meal=>!(i===0&&at&&slots[meal]<at)&&!(i===dates.length-1&&dt&&slots[meal]>dt));
+  if(!meals.length)return '';
+  for(const meal of meals)visible.add(mealNeedType(meal,date));
+  return '<div class="mealday"><div class="mealdate">'+dayLabel(date)+'</div>'+meals.map(meal=>row(meal,date)).join('')+'</div>';
+ }).join('');
+ const existing=new Set(hospitalityNeeds.filter(need=>need.visit_id===visitId).map(need=>need.need_type));
+ for(const type of draft.keys())existing.add(type);
+ const outside=[...existing].filter(type=>!visible.has(type)).map(type=>type?.match(/^meal_(breakfast|lunch|dinner)_(\d{4}-\d{2}-\d{2})$/)).filter(Boolean)
+  .sort((a,b)=>a[2].localeCompare(b[2])||slots[a[1]].localeCompare(slots[b[1]]));
+ box.innerHTML=notice+(days||'<p class="fieldhint">No meal slots fall within these travel times.</p>')+
+  (outside.length?'<details><summary>Existing meals outside the stay ('+outside.length+')</summary>'+outside.map(([,meal,date])=>'<div class="mealday"><div class="mealdate">'+dayLabel(date)+'</div>'+row(meal,date)+'</div>').join('')+'</details>':'');
+}
 function displayNeedTitle(n){if(!n)return '';if(n.need_type?.startsWith('picnic_')){const d=n.need_type.slice(7);return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · Picnic'}if(n.need_type?.startsWith('meal_')){const m=n.need_type.match(/^meal_(breakfast|lunch|dinner)_(\d{4}-\d{2}-\d{2})$/);if(m){const d=new Date(m[2]+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});return d+' · '+mealLabel(m[1])}}return n.title||n.need_type?.replaceAll('_',' ')||'Hospitality need'}
 function personName(id){const p=publisherProfiles.find(x=>x.id===id);return p?.full_name||p?.email||'Volunteer'}
 function accommodationManagerV330(need){
@@ -4034,9 +4283,13 @@ function assignmentManager(needId,type){
       <option value="">${count?'Select volunteer':'No offers yet'}</option>
       ${authOpts}${guestOpts}
     </select>
-    <button class="mini" type="button" onclick="assignVolunteer('${needId}','${esc(type)}')">Assign</button>
+    <button class="mini" type="button" onclick="assignHospitalitySelection('${needId}')">Assign</button>
   </div>
-  ${a?`<div class="voloffer">Assigned: <b>${esc(assignedName||'Volunteer')}</b></div>`:count?`<div class="voloffer">${count} offer${count>1?'s':''} received</div>`:''}`;
+  ${a?`<div class="voloffer">Assigned: <b>${esc(assignedName||'Volunteer')}</b></div><div class="hospactions">
+    <button class="mini" type="button" onclick="confirmHospitalityAssignmentEmail('${needId}')">Confirm by email</button>
+    <button class="mini" type="button" onclick="openAssignmentWhatsApp('${hospitalityNeeds.find(n=>n.id===needId)?.visit_id||''}','${needId}','confirmation')">WhatsApp</button>
+    <button class="mini" type="button" onclick="withdrawAssignment('${needId}','${a.id}','',this)">Withdraw</button>
+  </div>`:count?`<div class="voloffer">${count} offer${count>1?'s':''} received</div>`:''}`;
 }
 function volunteerNeedGroupV3223(n){
  const raw=String(n.need_type||n.need_title||'').toLowerCase();
@@ -4286,8 +4539,11 @@ if(existingPicnic){
 
   return errors;
 }
-function openHospitality(id){const v=hospitalityVisits.find(x=>x.id===id);if(!v)return;const t=v.public_talks,joinedSp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;let sp=speakers.find(s=>String(s.id)===String(t.speaker_id))||joinedSp;if(t.admin_status==='special_event'){sp={...(sp||{}),full_name:t.special_event_contact_name||hospitalityDisplayNameV3247e(t,sp||{}),phone:t.special_event_contact_phone||''}};$('hVisitId').value=v.id;$('hospHeading').textContent=hospitalityDisplayNameV3247e(t,sp)+' · '+new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('hVisitors').value=v.total_visitors||t.total_persons||'';$('hArrivalMode').value=v.arrival_mode||'';$('hArrivalDate').value=v.arrival_date||'';$('hArrivalTime').value=(v.arrival_time||'').slice(0,5);$('hArrivalPlace').value=v.arrival_place||'';$('hDepartureMode').value=v.departure_mode||'';$('hDepartureDate').value=v.departure_date||'';$('hDepartureTime').value=(v.departure_time||'').slice(0,5);$('hDeparturePlace').value=v.departure_place||'';$('hAccommodation').value=v.accommodation_needed===true?'yes':v.accommodation_needed===false?'no':'';$('hNights').value=v.nights??'';$('hDiet').value=v.dietary_requirements||'';$('hNotes').value=v.hospitality_notes||'';const home=[sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ');if(!v.departure_mode&&v.arrival_mode)$('hDepartureMode').value=v.arrival_mode;if(home&&!v.arrival_place)$('hArrivalPlace').value=home;if(home&&!v.departure_place)$('hDeparturePlace').value=home;updateTransportUI();syncDepartureDateFromArrival();renderNeeds(v);renderMeals();renderPicnic();const phone=sp?.phone||'';$('hSpeakerContact').innerHTML=`<div class="speaker-contact-v323"><div><b>Speaker contact</b><br><strong>${esc(sp?.full_name||'')}</strong> ${phone?'· '+esc(phone):'· Phone not recorded'}</div><div class="hospactions">${phone?`<button class="mini wa" onclick="openSpeakerWhatsApp('${esc(phone)}')">WhatsApp</button>`:''}<button class="mini request-info-v3253" onclick="openInfoRequestV3253('${esc(v.id)}')">Request information</button></div></div>`;const w=monthWeatherGuidance(t.talk_date);$('hWeather').innerHTML=`<b>Historical weather guidance</b><div class="muted">Long-range guidance — this is not a forecast.</div><div style="margin-top:7px"><b>${w.temp}</b> · ${esc(w.conditions)}</div><div class="fieldhint">Clothing: ${esc(w.clothes)}. When the visit is close enough, this panel can switch to the live forecast.</div>`;renderCommunication(v,sp,w);$('hPhotoAlbumFold').open=false;$('hPhotoDriveAutomation').open=false;$('hPhotoDriveSetup').classList.add('hidden');$('hPhotoDriveSetupCode').value='';$('hPhotoSave').disabled=true;$('hospModal').classList.add('open');setTimeout(updateHospitalityReadiness,0)}
-function closeHospitality(){$('hospModal').classList.remove('open')}
+function openHospitality(id){const v=hospitalityVisits.find(x=>x.id===id);if(!v)return;prepareHospitalityGuestForm(v);const t=v.public_talks,joinedSp=Array.isArray(t.speakers)?t.speakers[0]:t.speakers;let sp=speakers.find(s=>String(s.id)===String(t.speaker_id))||joinedSp;if(t.admin_status==='special_event'){sp={...(sp||{}),full_name:t.special_event_contact_name||hospitalityDisplayNameV3247e(t,sp||{}),phone:t.special_event_contact_phone||''}};$('hVisitId').value=v.id;delete $('hMeals').dataset.activeVisit;$('hospHeading').textContent=hospitalityDisplayNameV3247e(t,sp)+' · '+new Date(t.talk_date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});$('hVisitors').value=v.total_visitors||t.total_persons||'';$('hArrivalMode').value=v.arrival_mode||'';$('hArrivalDate').value=v.arrival_date||'';$('hArrivalTime').value=(v.arrival_time||'').slice(0,5);$('hArrivalPlace').value=v.arrival_place||'';$('hDepartureMode').value=v.departure_mode||'';$('hDepartureDate').value=v.departure_date||'';$('hDepartureTime').value=(v.departure_time||'').slice(0,5);$('hDeparturePlace').value=v.departure_place||'';$('hAccommodation').value=v.accommodation_needed===true?'yes':v.accommodation_needed===false?'no':'';$('hNights').value=v.nights??'';$('hDiet').value=v.dietary_requirements||'';$('hNotes').value=v.hospitality_notes||'';const home=[sp?.city,sp?.state_region,sp?.country].filter(Boolean).join(', ');if(!hospitalityGuestIsInline()){if(!v.departure_mode&&v.arrival_mode)$('hDepartureMode').value=v.arrival_mode;if(home&&!v.arrival_place)$('hArrivalPlace').value=home;if(home&&!v.departure_place)$('hDeparturePlace').value=home;}updateTransportUI();if(!hospitalityGuestIsInline())syncDepartureDateFromArrival();renderNeeds(v);renderMeals();renderPicnic();const phone=sp?.phone||'';$('hSpeakerContact').innerHTML=`<div class="speaker-contact-v323"><div><b>Speaker contact</b><br><strong>${esc(sp?.full_name||'')}</strong> ${phone?'· '+esc(phone):'· Phone not recorded'}</div><div class="hospactions">${phone?`<button class="mini wa" onclick="openSpeakerWhatsApp('${esc(phone)}')">WhatsApp</button>`:''}<button class="mini request-info-v3253" onclick="openInfoRequestV3253('${esc(v.id)}')">Request information</button></div></div>`;const w=monthWeatherGuidance(t.talk_date);$('hWeather').innerHTML=`<b>Historical weather guidance</b><div class="muted">Long-range guidance — this is not a forecast.</div><div style="margin-top:7px"><b>${w.temp}</b> · ${esc(w.conditions)}</div><div class="fieldhint">Clothing: ${esc(w.clothes)}. When the visit is close enough, this panel can switch to the live forecast.</div>`;renderCommunication(v,sp,w);$('hPhotoAlbumFold').open=false;$('hPhotoDriveAutomation').open=false;$('hPhotoDriveSetup').classList.add('hidden');$('hPhotoDriveSetupCode').value='';$('hPhotoSave').disabled=true;$('hospModal').classList.add('open');finishHospitalityGuestForm(v,sp);setTimeout(updateHospitalityReadiness,0)}
+function closeHospitality(){
+ if(hospitalityGuestIsInline()){setHospitalityGuestPanel('transport');return;}
+ $('hospModal').classList.remove('open');
+}
 function openSpeakerWhatsApp(phone){const p=String(phone||'').replace(/[^0-9]/g,'');if(p)window.open('https://wa.me/'+p,'_blank')}
 
 function renderCommunicationCenterV3231(){
@@ -4424,7 +4680,7 @@ function checkpointText(kind){return $(kind==='speaker'?'hSpeakerMessagePreview'
 function shareCheckpointMessage(kind){const {sp}=currentVisitSpeaker(),msg=checkpointText(kind);if(kind==='speaker'){const p=String(sp?.phone||'').replace(/[^0-9]/g,'');if(p)window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank')}else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
 async function copyCheckpointMessage(kind){const msg=checkpointText(kind);try{await navigator.clipboard.writeText(msg);$('hSaveMsg').textContent='Message copied.'}catch(e){$('hSaveMsg').textContent='Select and copy the message manually.'}}
 async function markCheckpointSent(kind,key){const {v,sp}=currentVisitSpeaker();if(!v)return;const msg=checkpointText(kind);if(!msg)return;const audience=kind==='speaker'?'speaker':'group';const payload={visit_id:v.id,template_id:null,audience,recipient_name:kind==='speaker'?(sp?.full_name||null):'Geneva Tagalog Group',recipient_phone:kind==='speaker'?(sp?.phone||null):null,message_text:msg,channel:'whatsapp',status:'sent',sent_at:new Date().toISOString(),sent_by:profile.id};const {error}=await sb.from('hospitality_communications').insert(payload);$('hSaveMsg').textContent=error?'Could not log communication: '+error.message:`${key} ${kind==='speaker'?'speaker':'group'} communication marked as sent.`;if(!error){await loadHospitality();setTimeout(()=>openHospitality(v.id),100)}}
-async function saveHospitality(){const id=$('hVisitId').value;const {v}=currentVisitSpeaker();const visitors=$('hVisitors').value?Number($('hVisitors').value):null;const payload={total_visitors:visitors,arrival_mode:$('hArrivalMode').value||null,arrival_date:$('hArrivalDate').value||null,arrival_time:$('hArrivalTime').value||null,arrival_place:$('hArrivalPlace').value.trim()||null,departure_mode:$('hDepartureMode').value||null,departure_date:$('hDepartureDate').value||null,departure_time:$('hDepartureTime').value||null,departure_place:$('hDeparturePlace').value.trim()||null,accommodation_needed:$('hAccommodation').value===''?null:$('hAccommodation').value==='yes',nights:$('hNights').value?Number($('hNights').value):null,dietary_requirements:$('hDiet').value.trim()||null,hospitality_notes:$('hNotes').value.trim()||null,updated_by:profile.id,updated_at:new Date().toISOString()};$('hSaveMsg').textContent='Saving hospitality and needs…';$('hSaveMsg').className='statusline';const {error}=await sb.from('hospitality_visit_details').update({...payload,status:'planning'}).eq('id',id);if(error){$('hSaveMsg').textContent='Hospitality save failed: '+error.message;$('hSaveMsg').className='statusline error';return}const needErrors=await saveNeeds(id);let syncError=null;if(v?.public_talks?.id&&visitors!==null){const r=await sb.from('public_talks').update({total_persons:visitors,updated_by:profile.id,updated_at:new Date().toISOString()}).eq('id',v.public_talks.id);syncError=r.error}if(needErrors.length){$('hSaveMsg').textContent='Visit saved, but some needs could not be saved: '+needErrors.join(' · ');$('hSaveMsg').className='statusline error';return}if(syncError){$('hSaveMsg').textContent='Hospitality and needs saved, but Public Talks visitor sync failed: '+syncError.message;$('hSaveMsg').className='statusline error'}else{$('hSaveMsg').textContent='Hospitality and needs saved successfully.';$('hSaveMsg').className='statusline success'}await loadHospitality();setTimeout(()=>openHospitality(id),150)}
+async function saveHospitality(){const id=$('hVisitId').value;const {v}=currentVisitSpeaker();const visitors=$('hVisitors').value?Number($('hVisitors').value):null;if(hospitalityGuestIsInline()&&$('hArrivalDate').value&&$('hDepartureDate').value&&($('hDepartureDate').value+'T'+($('hDepartureTime').value||'23:59'))<($('hArrivalDate').value+'T'+($('hArrivalTime').value||'00:00'))){$('hSaveMsg').textContent='Departure must be after arrival.';return;}const payload={total_visitors:visitors,arrival_mode:$('hArrivalMode').value||null,arrival_date:$('hArrivalDate').value||null,arrival_time:$('hArrivalTime').value||null,arrival_place:$('hArrivalPlace').value.trim()||null,departure_mode:$('hDepartureMode').value||null,departure_date:$('hDepartureDate').value||null,departure_time:$('hDepartureTime').value||null,departure_place:$('hDeparturePlace').value.trim()||null,accommodation_needed:$('hAccommodation').value===''?null:$('hAccommodation').value==='yes',nights:$('hNights').value?Number($('hNights').value):null,dietary_requirements:$('hDiet').value.trim()||null,hospitality_notes:$('hNotes').value.trim()||null,updated_by:profile.id,updated_at:new Date().toISOString()};$('hSaveMsg').textContent='Saving hospitality and needs…';$('hSaveMsg').className='statusline';const {error}=await sb.from('hospitality_visit_details').update({...payload,status:'planning'}).eq('id',id);if(error){$('hSaveMsg').textContent='Hospitality save failed: '+error.message;$('hSaveMsg').className='statusline error';return}const needErrors=await saveNeeds(id);let syncError=null;if(v?.public_talks?.id&&visitors!==null){const r=await sb.from('public_talks').update({total_persons:visitors,updated_by:profile.id,updated_at:new Date().toISOString()}).eq('id',v.public_talks.id);syncError=r.error}if(needErrors.length){$('hSaveMsg').textContent='Visit saved, but some needs could not be saved: '+needErrors.join(' · ');$('hSaveMsg').className='statusline error';return}if(syncError){$('hSaveMsg').textContent='Hospitality and needs saved, but Public Talks visitor sync failed: '+syncError.message;$('hSaveMsg').className='statusline error'}else{$('hSaveMsg').textContent='Hospitality and needs saved successfully.';$('hSaveMsg').className='statusline success'}const saveStatus=$('hSaveMsg').textContent,saveClass=$('hSaveMsg').className;await loadHospitality();if(hospitalityGuestIsInline()){$('hSaveMsg').textContent=saveStatus;$('hSaveMsg').className=saveClass;}else setTimeout(()=>openHospitality(id),150)}
 function currentVisitSpeaker(){const v=hospitalityVisits.find(x=>x.id===$('hVisitId').value),sp=Array.isArray(v?.public_talks?.speakers)?v.public_talks.speakers[0]:v?.public_talks?.speakers;return {v,sp}}
 function openTalkById(id){if(!canTalks()||!id)return;showPage('talks');openTalk(String(id))}
 function openTalkFromCard(card){if(!canTalks()||!card)return;const id=card.dataset.talkId;if(!id)return;showPage('talks');openTalk(id)}
