@@ -952,8 +952,8 @@ body.public-survey-active #participantSurveyV3121 .modalbox{width:min(560px,100%
     <label for="guestMealStyle">How would you like to host this meal?</label>
     <select id="guestMealStyle" class="field" required>
       <option value="">Select an option</option>
-      <option value="restaurant">Restaurant</option>
-      <option value="home">At home</option>
+      <option value="home">Host at home</option>
+      <option value="restaurant">Organise a restaurant meal</option>
       <option value="picnic">Picnic</option>
     </select>
     <div id="guestMealError" class="fieldhint" role="status"></div>
@@ -1866,40 +1866,51 @@ function guestRestaurantAttendance(meal){
   </div>
  </section>`;
 }
+function restaurantMealAvailability(meal){
+ if(!meal.is_open)return meal.extra_places?'Closed to new participants':'Invitation not open yet';
+ const places=Number(meal.places_remaining)||0;
+ return places===0?'All extra places taken':places+' extra '+(places===1?'place':'places')+' available';
+}
 function guestRestaurantCards(meals){
  if(!meals.length)return '';
- return `<section class="restaurant-meals" aria-labelledby="restaurantMealsTitle"><h3 id="restaurantMealsTitle">Restaurant meals</h3>${meals.map(meal=>{
+ return `<section class="restaurant-meals" aria-label="Restaurant meals"><h3>Restaurant meals</h3>${meals.map(meal=>{
   const id=esc(meal.id);
   const selection=meal.organizer?{name:meal.venue_name,url:meal.venue_url}:meal.my_suggestion;
   const date=new Date(meal.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const canJoin=meal.is_open&&Number(meal.places_remaining)>0&&meal.joining!==true;
   return `<article class="card restaurant-meal-card" id="restaurant_${id}">
-    <div class="restaurant-meal-meta"><span>${esc(meal.meal)}</span><time datetime="${esc(meal.date)}">${esc(date)}</time></div>
+    <div class="restaurant-meal-meta"><span>${esc(meal.meal)}</span><time datetime="${esc(meal.date)}">${esc(date)}${meal.meal_time?' · '+esc(meal.meal_time)+' Geneva time':''}</time></div>
     <div class="restaurant-meal-venue">
-     <h4>${restaurantVenueLabel(meal)}</h4>
-     <div>${esc(meal.visit)}</div>
+     <h4>${restaurantVenueLabel(meal)}</h4><div>${esc(meal.visit)}</div>
+     <p class="fieldhint">${esc(restaurantMealAvailability(meal))}${meal.joining===true?' · You’re joining':''}</p>
+     <p class="fieldhint">Each participant pays for their own meal.</p>
     </div>
     ${guestRestaurantAttendance(meal)}
-    <details class="restaurant-meal-editor">
-     <summary>${meal.organizer?(meal.venue_name?'Change restaurant':'Choose the restaurant'):'Suggest a restaurant'}</summary>
+    ${meal.organizer||meal.is_open?`<details class="restaurant-meal-editor">
+     <summary>${meal.organizer?(meal.is_open?'Edit restaurant details':'Set up restaurant invitation'):'Suggest a restaurant'}</summary>
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(restaurantMapsSearchUrl('restaurants in '+meal.city))}">Search on Google Maps</a>
      </div>
      <form style="margin-top:8px" data-organizer="${meal.organizer}" onsubmit="event.preventDefault();saveGuestRestaurantVenue('${id}',this)">
-      <label>Restaurant name<input class="field" name="venueName" required maxlength="120" placeholder="Enter any restaurant" value="${esc(selection?.name||'')}"></label>
-      <p class="fieldhint">In Google Maps, open the restaurant, choose Share, then copy the link. Return here to paste it.</p>
+      <label>Restaurant name<input class="field" name="venueName" required maxlength="120" value="${esc(selection?.name||'')}"></label>
       <label>Restaurant or Google Maps link (optional)<input class="field" name="venueUrl" type="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" onpaste="pasteRestaurantLink(event,this)" value="${esc(selection?.url||'')}"></label>
       <button type="button" class="mini" onclick="pasteRestaurantMapsLink(this.form)">Paste Google Maps link</button>
-      <button type="submit" class="mini restaurant-confirm">${meal.organizer?'Confirm restaurant':'Save suggestion'}</button>
+      ${meal.organizer?`<div class="hospgrid" style="margin:10px 0">
+       <label>Time in Geneva<input class="field" name="mealTime" type="time" required value="${esc(meal.meal_time||'')}"></label>
+       <label>Extra places for volunteers<input class="field" name="extraPlaces" type="number" inputmode="numeric" min="1" max="100" step="1" required value="${esc(meal.extra_places??'')}"></label>
+      </div>`:''}
+      <button type="submit" class="mini restaurant-confirm">${meal.organizer?(meal.is_open?'Save invitation changes':'Open to volunteers'):'Save suggestion'}</button>
+      ${meal.organizer&&meal.is_open?`<button type="button" class="mini" onclick="closeGuestRestaurantInvitation('${id}',this)">Close sign-ups</button>`:''}
       ${!meal.organizer&&meal.my_suggestion?`<button type="button" class="mini" onclick="saveGuestRestaurantChange('${id}',this,'hospitality_restaurant_suggest',{p_name:null,p_url:null})">Remove my suggestion</button>`:''}
      </form>
-    </details>
+    </details>`:''}
     ${restaurantSuggestions(meal,meal.organizer)}
     ${meal.organizer?'':`<div class="hidden" data-rsvp-name>
       <label>First name<input class="field" autocomplete="given-name" maxlength="60" data-rsvp-first></label>
       <label>Last name<input class="field" autocomplete="family-name" maxlength="59" data-rsvp-last></label>
      </div><div class="restaurant-rsvp-actions">
-      <button type="button" class="mini" aria-pressed="${meal.joining===true}" onclick="respondToRestaurant('${id}',true,this)">${meal.joining===true?'✓ ':''}Join the meal</button>
-      <button type="button" class="mini" aria-pressed="${meal.joining===false}" onclick="respondToRestaurant('${id}',false,this)">${meal.joining===false?'✓ ':''}I can’t join</button>
+      ${canJoin?`<button type="button" class="mini" onclick="respondToRestaurant('${id}',true,this)">Join the meal</button>`:''}
+      ${meal.joining===true?`<button type="button" class="mini" onclick="respondToRestaurant('${id}',false,this)">Cancel my place</button>`:''}
      </div>`}
     <div class="fieldhint" role="status" data-restaurant-message></div>
   </article>`;
@@ -1908,6 +1919,19 @@ function guestRestaurantCards(meals){
 function guestRestaurantTabCards(result,organizing){
  if(result.error)return '<p class="fieldhint">Restaurant meals could not be loaded.</p>';
  return guestRestaurantCards((result.data||[]).filter(meal=>Boolean(meal.organizer)===organizing));
+}
+function renderGuestRestaurantInvitations(result){
+ $('guestAssignedRestaurantMeals').innerHTML=guestRestaurantTabCards(result,true);
+ const fallback=$('guestRestaurantMeals');
+ if(result.error){fallback.innerHTML='<p class="fieldhint">Restaurant meals could not be loaded.</p>';return;}
+ const invitations=(result.data||[]).filter(meal=>!meal.organizer);
+ const placed=new Set();
+ document.querySelectorAll('#guest-visits [data-restaurant-visit]').forEach(container=>{
+  const meals=invitations.filter(meal=>!placed.has(meal.id)&&meal.visit_date_label===container.dataset.restaurantVisit&&meal.visit===container.dataset.restaurantSpeaker);
+  container.innerHTML=guestRestaurantCards(meals);
+  for(const meal of meals)placed.add(meal.id);
+ });
+ fallback.innerHTML=guestRestaurantCards(invitations.filter(meal=>!placed.has(meal.id)));
 }
 async function loadGuestRestaurantMeals(){
  return sb.rpc('hospitality_restaurant_meals',{p_token:guestToken,p_offer_key:guestOfferKey});
@@ -1922,12 +1946,13 @@ async function saveGuestRestaurantChange(id,button,rpc,args){
   if(error){message.textContent=error.message;return}
   const result=await loadGuestRestaurantMeals();
   if(result.error){message.textContent='Saved. Refresh to see the updated meal.';return}
-  $('guestAssignedRestaurantMeals').innerHTML=guestRestaurantTabCards(result,true);
-  $('guestRestaurantMeals').innerHTML=guestRestaurantTabCards(result,false);
+  renderGuestRestaurantInvitations(result);
   const updated=$('restaurant_'+id);
   if(updated){
-   if(editing)updated.querySelector('form').closest('details').open=true;
+   if(editing){const editor=updated.querySelector('form')?.closest('details');if(editor)editor.open=true;}
    updated.querySelector('[data-restaurant-message]').textContent=rpc==='hospitality_restaurant_respond'?'Response saved':'Saved';
+  }else if(rpc==='hospitality_restaurant_respond'){
+   $('guestRestaurantFeedback').textContent='Your place has been cancelled.';
   }
  }finally{button.disabled=false}
 }
@@ -2012,8 +2037,14 @@ async function saveGuestRestaurantVenue(id,form){
   form.closest('article').querySelector('[data-restaurant-message]').textContent='Enter a restaurant link starting with https://.';
   return;
  }
- const rpc=form.dataset.organizer==='true'?'hospitality_restaurant_save_venue':'hospitality_restaurant_suggest';
- await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),rpc,{p_name:data.get('venueName'),p_url:url});
+ const args={p_name:String(data.get('venueName')||'').trim(),p_url:url||null};
+ const organizer=form.dataset.organizer==='true';
+ const rpc=organizer?'hospitality_restaurant_publish':'hospitality_restaurant_suggest';
+ if(organizer)Object.assign(args,{p_time:data.get('mealTime'),p_places:Number(data.get('extraPlaces')),p_open:true});
+ await saveGuestRestaurantChange(id,form.querySelector('[type="submit"]'),rpc,args);
+}
+function closeGuestRestaurantInvitation(id,button){
+ return saveGuestRestaurantChange(id,button,'hospitality_restaurant_publish',{p_name:null,p_url:null,p_time:null,p_places:null,p_open:false});
 }
 function driveFolderId(value){
  try{
@@ -2548,7 +2579,6 @@ async function loadGuestNeeds(){
   p_offer_key:guestOfferKey
  }),sb.rpc('volunteer_portal_my_assignments_v2',{p_token:guestToken,p_offer_key:guestOfferKey}),sb.rpc('volunteer_portal_accommodation_progress',{p_token:guestToken}),sb.rpc('volunteer_portal_need_statuses',{p_token:guestToken}),loadGuestRestaurantMeals(),sb.rpc('volunteer_portal_next_hospitality',{p_token:guestToken})]);
  $('guestHomeProgramme').innerHTML=guestHomeHospitality(programmeResult);
- const restaurantMeals=restaurantResult.error?[]:(restaurantResult.data||[]);
  const {data,error}=needsResult;
  const myAssignments=assignedResult.error?[]:(assignedResult.data||[]);
  // Archive assignments automatically once their event date has passed.
@@ -2743,6 +2773,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
     </summary>
 
     <div style="padding:0 15px 15px">
+     ${isArchive?'':`<div data-restaurant-visit="${esc(date)}" data-restaurant-speaker="${esc(speaker)}"></div>`}
      ${body}
     </div>
    </details>
@@ -2755,7 +2786,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
  box.innerHTML=`
   <section id="guest-hospitality" data-guest-page hidden>
    <h1 class="guest-page-title">My Hospitality</h1>
-   <div id="guestAssignedRestaurantMeals">${guestRestaurantTabCards(restaurantResult,true)}</div>
+   <div id="guestAssignedRestaurantMeals"></div>
   <div id="guest-my-tasks"></div>
   ${currentAssignmentsV334.length?`<div class="card" style="margin-bottom:14px;border-color:#f2c57c"><b>Upcoming assignments</b><div class="fieldhint">You may cancel an upcoming assignment if you can no longer help. The coordinator will need to arrange a replacement.</div>${currentAssignmentsV334.map(a=>`<div id="guestAssignment_${esc(a.need_id)}" style="padding:10px 0;border-top:1px solid #e3e7eb;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="mini" target="_blank" rel="noopener noreferrer" href="${esc(guestCalendarGoogleV331(a.event_date,'Geneva TG · '+(a.need_title||a.need_type)))}">Google Calendar</a><button type="button" class="mini" onclick="guestCalendarDownloadV331('${esc(a.event_date)}','${esc(a.need_title||a.need_type)} · Geneva TG')">Apple / Outlook (.ics)</button>${restaurantMeals.some(m=>m.need_id===a.need_id&&m.organizer)?`<button type="button" class="mini" onclick="guestJumpToSectionV336('restaurant_${esc(restaurantMeals.find(m=>m.need_id===a.need_id&&m.organizer).id)}')">Manage restaurant</button>`:''}<button type="button" class="mini" onclick="guestCancelAssignment('${esc(a.need_id)}')">Cancel assignment</button></div></div>`).join('')}</div>`:''}
   ${pastAssignmentsV334.length?`<details class="card" style="margin-bottom:14px;border-color:#dce4ed"><summary style="cursor:pointer;font-weight:800">📁 Past assignments (${pastAssignmentsV334.length})</summary><div class="fieldhint" style="margin:8px 0">Completed dates are archived automatically. Your history remains available here.</div>${pastAssignmentsV334.map(a=>`<div style="padding:10px 0;border-top:1px solid #e3e7eb"><b>${esc(a.need_title||a.need_type)}</b><div class="fieldhint">${esc(a.event_date_label)}${a.need_type==='accommodation'?' · '+a.allocated_count+' place(s)':''} · Past assignment</div></div>`).join('')}</details>`:''}
@@ -2780,7 +2811,8 @@ const guests=Number(first.total_visitors||first.total_persons||0);
 
   <div id="guest-available" style="margin-bottom:10px">
   ${!guestName().first_name||!guestName().last_name?'<button type="button" class="mini" onclick="guestNavJumpV335(\'guest-more\')">Add your name to offer help</button>':''}
-  <div id="guestRestaurantMeals">${guestRestaurantTabCards(restaurantResult,false)}</div>
+  <div id="guestRestaurantFeedback" class="fieldhint" role="status"></div>
+  <div id="guestRestaurantMeals"></div>
    <b style="font-size:18px">Upcoming opportunities</b>
    <div class="fieldhint">Choose a visit to see where help is still needed.</div>
   </div>
@@ -2789,6 +2821,7 @@ const guests=Number(first.total_visitors||first.total_persons||0);
   ${past.length?'<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:800">📁 Past hospitality ('+past.length+')</summary><div style="margin-top:12px">'+archiveCards+'</div></details>':''}
   </section>
  `;
+ renderGuestRestaurantInvitations(restaurantResult);
  renderGuestPortalPage();
 }
 function guestCalendarDateV331(iso){
@@ -4175,7 +4208,11 @@ function defaultNeedDateV323(v,type){
  return talk;
 }
 function renderNeeds(v){
- const types=[['accommodation','Accommodation','essential'],['pickup','Pickup','essential'],['dropoff','Drop-off','essential'],['city_visit','City visit','nice_to_have'],['field_service','Field service','nice_to_have'],['restaurant_invitation','Restaurant invitation','nice_to_have']];
+ const types=[['accommodation','Accommodation','essential'],['pickup','Pickup','essential'],['dropoff','Drop-off','essential'],['city_visit','City visit','nice_to_have'],['field_service','Field service','nice_to_have']];
+ const legacyRestaurant=hospitalityNeeds.find(n=>n.visit_id===v.id&&n.need_type==='restaurant_invitation');
+ if(legacyRestaurant&&(activeAssignment(legacyRestaurant)||guestVolunteerOffers.some(o=>o.need_id===legacyRestaurant.id&&o.status==='offered')||volunteerOffers.some(o=>o.need_id===legacyRestaurant.id&&o.status==='offered'))){
+  types.push(['restaurant_invitation','Existing restaurant invitation','nice_to_have']);
+ }
  const rows=types.map(([type,title,importance])=>{
    const n=hospitalityNeeds.find(
   x=>String(x.visit_id)===String(v.id)&&x.need_type===type
@@ -4300,6 +4337,7 @@ function assignmentManager(needId,type){
   const count=offers.length+guests.length;
 
   const assignedName=assignedDisplay(a);
+  const restaurant=a&&coordinatorRestaurantMeals.find(meal=>meal.id===a.id);
 
   return `<div class="assignbox">
     <select class="field" id="assign_${needId}">
@@ -4308,7 +4346,10 @@ function assignmentManager(needId,type){
     </select>
     <button class="mini" type="button" onclick="assignHospitalitySelection('${needId}')">Assign</button>
   </div>
-  ${a?`<div class="voloffer">Assigned: <b>${esc(assignedName||'Volunteer')}</b></div><div class="hospactions">
+  ${a?`<div class="voloffer">Assigned: <b>${esc(assignedName||'Volunteer')}</b></div>
+  ${restaurant?`<div class="voloffer">${restaurantVenueLabel(restaurant)}${restaurant.meal_time?' · '+esc(restaurant.meal_time):''} · ${esc(restaurantMealAvailability(restaurant))}
+  ${restaurantParticipantSummary(restaurant,true)}</div>`:''}
+  <div class="hospactions">
     <button class="mini" type="button" onclick="confirmHospitalityAssignmentEmail('${needId}')">Confirm by email</button>
     <button class="mini" type="button" onclick="openAssignmentWhatsApp('${hospitalityNeeds.find(n=>n.id===needId)?.visit_id||''}','${needId}','confirmation')">WhatsApp</button>
     <button class="mini" type="button" onclick="withdrawAssignment('${needId}','${a.id}','',this)">Withdraw</button>
