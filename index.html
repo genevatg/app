@@ -1294,7 +1294,7 @@ function hospitalityDriveRpc(name, args) {
 </script>
  </div>
 </details>
-<details class="fold" id="hospitalityGuestNeeds"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div><div class="fieldhint">Safety default: every unreviewed need is Open. Change it manually to Not required when appropriate. Group messages include only needs currently marked Open; offers received, assigned, completed and not-required items are excluded. Changes are saved with Save hospitality.</div></div></details>
+<details class="fold" id="hospitalityGuestNeeds"><summary>Needs & assignments</summary><div class="foldbody"><div id="hReadiness" class="notice" style="margin-bottom:10px"></div><div id="hNeeds"></div><div class="hospactions" style="margin-top:10px"><button class="mini wa" onclick="shareOpenNeeds()">Share open needs</button><button class="mini" onclick="copyOpenNeeds()">Copy open needs</button></div></div></details>
 <details class="fold" data-guest-panel="activities"><summary>Geneva weather & clothing</summary><div class="foldbody"><div id="hWeather" class="weatherbox"></div></div></details>
 <details class="fold" data-guest-panel="admin"><summary>Communication Center</summary><div class="foldbody"><div id="hCommunication"></div></div></details>
 <div id="hSaveMsg" class="statusline"></div><div class="actions"><button class="secondary" onclick="closeHospitality()">Close</button><button class="primary" onclick="saveHospitality()">Save hospitality</button></div></div></div>
@@ -1334,10 +1334,15 @@ function restoreHospitalityGuestModal(){
 }
 function prepareHospitalityGuestForm(visit){
  if(!canHosp()||!$('hospitality')?.classList.contains('active')){restoreHospitalityGuestModal();return;}
- if(selectedHospitalityGuestId!==visit.id)selectedHospitalityGuestPanel='transport';
- selectedHospitalityGuestId=visit.id;
  const modal=$('hospModal');
- if(!hospitalityGuestIsInline())$('hospitalityGuestForm').append(modal);
+ const enteringWorkspace=!hospitalityGuestIsInline();
+ const newSheet=enteringWorkspace||selectedHospitalityGuestId!==visit.id;
+ if(newSheet){
+  selectedHospitalityGuestPanel='transport';
+  $('hospitalityGuestWorkspace').querySelectorAll('details[open]').forEach(section=>{section.open=false;});
+ }
+ if(enteringWorkspace)$('hospitalityGuestForm').append(modal);
+ selectedHospitalityGuestId=visit.id;
  modal.classList.add('hospitality-inline');
  $('hospitalityGuestWorkspace').hidden=false;
  $('hospitality').classList.add('hospitality-page-ready');
@@ -1420,16 +1425,18 @@ function renderHospitalityTransportBrief(v){
 }
 function setHospitalityGuestPanel(panel){
  if(!hospitalityGuestIsInline())return;
- selectedHospitalityGuestPanel=panel;
  const modal=$('hospModal');
+ if(selectedHospitalityGuestPanel!==panel){
+  modal.querySelectorAll('details[open]').forEach(section=>{section.open=false;});
+ }
+ selectedHospitalityGuestPanel=panel;
  modal.dataset.guestPanel=panel;
  $('hospitalityGuestNav').querySelectorAll('[data-hospitality-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.hospitalityPanel===panel)));
  modal.querySelectorAll('[data-guest-panel]').forEach(section=>{
   section.hidden=section.dataset.guestPanel!==panel;
-  if(!section.hidden&&section.matches('details')&&panel!=='transport'&&panel!=='admin')section.open=true;
  });
  const needs=$('hospitalityGuestNeeds');
- needs.hidden=panel==='admin';if(!needs.hidden)needs.open=true;
+ needs.hidden=panel==='admin';
 }
 let lastHospitalityArchiveIds='';
 setInterval(()=>{
@@ -4253,7 +4260,7 @@ function accommodationManagerV330(need){
    return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e8edf2">
     <div style="flex:1;min-width:140px"><b>${esc(o.first_name+' '+o.last_name)}</b><div class="fieldhint">Capacity ${o.accommodation_capacity} · ${esc((o.accommodation_guest_types||[]).map(t=>names[t]||t).join(', '))}</div></div>
     <input class="field" id="accAlloc_${o.id}" type="number" min="0" max="${o.accommodation_capacity}" step="1" value="${current}" style="width:76px" aria-label="Assigned places">
-    <button class="mini" type="button" onclick="saveAccommodationAllocationV330('${need.id}','${o.id}')">Confirm</button>
+    <button class="mini" type="button" onclick="saveAccommodationAllocationV330('${need.id}','${o.id}')">Save allocated places</button>
    </div>`;
   }).join('')||'<div class="fieldhint">No accommodation offers yet.</div>'}
   <div id="accAllocMsg_${need.id}" class="fieldhint"></div>
@@ -4576,7 +4583,7 @@ function renderCommunicationCenterV3231(){
    return `<div class="comm-row-v3231"><div><b>${label} <span class="comm-badge-v3231 ${sent?'sent':'pending'}">${sent?'Sent':'Pending'}</span></b><small>${sent?(r.sent_at?new Date(r.sent_at).toLocaleDateString('en-GB'):'Completed'):'Scheduled checkpoint'}</small></div>${sent?'':`<button class="mini wa" onclick="sendCheckpointV3231('${label}')">WhatsApp</button>`}</div>`;
  };
  const upToDate=phone&&open.length===0&&[30,14,7].every(d=>{const r=reminders.find(x=>Number(x.days_before)===d||String(x.reminder_type||'').includes(String(d)));return r&&(r.sent_at||r.status==='sent'||r.completed_at)});
- box.innerHTML=`<details class="comm-v3231" ${upToDate?'':'open'}>
+ box.innerHTML=`<details class="comm-v3231" ${upToDate||hospitalityGuestIsInline()?'':'open'}>
  <summary>Communication Center <span class="comm-state">${upToDate?'✓ Up to date':'Action needed'}</span></summary>
  <div class="comm-body">
   <div class="comm-row-v3231"><div><b>Speaker contact <span class="comm-badge-v3231 ${phone?'sent':'missing'}">${phone?'Available':'Phone missing'}</span></b><small>${esc(sp?.full_name||'Speaker')}${phone?' · '+esc(phone):''}</small></div><button class="mini wa" onclick="${phone?`openSpeakerWhatsApp('${esc(phone)}')`:`requestSpeakerPhoneV323('${esc(sp?.full_name||'Speaker')}','${esc(t.talk_date||'')}')`}">${phone?'WhatsApp':'Request phone'}</button></div>
